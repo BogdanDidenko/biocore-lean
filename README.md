@@ -14,6 +14,8 @@ A statement here is either derived from stated assumptions and accepted by the L
 
 **Strong form.** `BioCore/Strong/` holds impossibility theorems: statements that a state or a reported result cannot occur by any chain of processes, derived from four explicit axioms, each a definition of an admissible step: C (every element and charge is conserved in a chemical step), G (translation reads triplets through a declared code table), P (one template gives at most one copy per cycle) and D (only quantities of equal dimension add). The library has 126 theorems, all checked to depend only on the standard axioms `propext`, `Quot.sound` and `Classical.choice`; 17 false variants are refused in `BioCore/Strong/MustFail/False.lean`. See [docs/strong_form.md](docs/strong_form.md).
 
+**Test on published claims (2026-12-13).** The language was run on 45 claims from published papers; the record is in [docs/real_case_test/](docs/real_case_test/). Under the library's scope (strict proofs down to the level of chemistry), 2 of the 9 "impossible" verdicts of that test are strong-form verdicts (ion masses); the other 7 rest on notation or string-match conventions or on text consistency, and are out of scope. No case yet shows that a reported experimental result could not have happened. The audit and the proposed design rules are in [docs/real_case_test/strong_design_note.md](docs/real_case_test/strong_design_note.md).
+
 ## What is in it
 
 | Part | Content | Size |

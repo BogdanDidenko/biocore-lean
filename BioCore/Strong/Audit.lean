@@ -1,22 +1,13 @@
 import BioCore.Strong.All
 /-!
-# BioCore.Strong.Audit
-
-`#print axioms` for every theorem of the strong-form library. Generated list.
+`#print axioms` for every theorem. Generated list.
 -/
-#print axioms BioCore.Strong.after_cycles_le
-#print axioms BioCore.Strong.fold_impossible
-#print axioms BioCore.Strong.Check.ten_to_eighty
-#print axioms BioCore.Strong.Check.million_fold_in_15_impossible
-#print axioms BioCore.Strong.Check.eighty_one_from_ten_impossible
 #print axioms BioCore.Strong.ydot_combo
 #print axioms BioCore.Strong.yflux_nonpos
 #print axioms BioCore.Strong.certificate_no_flux
 #print axioms BioCore.Strong.Check.network_balanced
-#print axioms BioCore.Strong.Check.no_reaction_gains
-#print axioms BioCore.Strong.Check.network_cannot_make_atp
-#print axioms BioCore.Strong.Check.network_can_hydrolyse
 #print axioms BioCore.Strong.Check.phosphorus_certificate
+#print axioms BioCore.Strong.Check.phosphorylation_needs_a_phosphorus_source
 #print axioms BioCore.Strong.readCodons_length
 #print axioms BioCore.Strong.translateBody_length
 #print axioms BioCore.Strong.decode_length
@@ -62,46 +53,10 @@ import BioCore.Strong.All
 #print axioms BioCore.Strong.Check.caffeineH_mass
 #print axioms BioCore.Strong.Check.caffeineH_calc_ok
 #print axioms BioCore.Strong.Check.caffeineH_calc_wrong_refused
-#print axioms BioCore.Strong.differ_then_some_unit_change_separates
-#print axioms BioCore.Strong.same_dim_same_shift
-#print axioms BioCore.Strong.add_needs_same
-#print axioms BioCore.Strong.Check.michaelis_menten_admissible
-#print axioms BioCore.Strong.Check.michaelis_menten_mass_km_refused
-#print axioms BioCore.Strong.Check.specificity_constant_dim
-#print axioms BioCore.Strong.Check.specificity_in_M_per_s_refused
-#print axioms BioCore.Strong.Check.specificity_in_per_mol_per_s_refused
-#print axioms BioCore.Strong.Check.specificity_in_per_M_per_s_ok
-#print axioms BioCore.Strong.Nt.comp_comp
-#print axioms BioCore.Strong.ncount_partner
-#print axioms BioCore.Strong.chargaff_duplex
-#print axioms BioCore.Strong.unequal_AT_duplex_impossible
-#print axioms BioCore.Strong.Check.duplex_example
 #print axioms BioCore.Strong.in_frame_deletion
 #print axioms BioCore.Strong.in_frame_insertion
 #print axioms BioCore.Strong.frameshift_claimed_in_frame_impossible
 #print axioms BioCore.Strong.residues_lost
-#print axioms BioCore.Strong.isum_ind
-#print axioms BioCore.Strong.handshake
-#print axioms BioCore.Strong.isum_mod2
-#print axioms BioCore.Strong.wsum_atoms
-#print axioms BioCore.Strong.parity_sum_even
-#print axioms BioCore.Strong.odd_valence_no_structure
-#print axioms BioCore.Strong.wsum_add
-#print axioms BioCore.Strong.wsum_indicator
-#print axioms BioCore.Strong.wsum_even
-#print axioms BioCore.Strong.nitrogen_rule
-#print axioms BioCore.Strong.pairedItems_length
-#print axioms BioCore.Strong.odd_not_all_paired
-#print axioms BioCore.Strong.Check.albumin_length
-#print axioms BioCore.Strong.Check.albumin_cysteines
-#print axioms BioCore.Strong.Check.albumin_disulfides_are_cysteines
-#print axioms BioCore.Strong.Check.albumin_paired_and_free
-#print axioms BioCore.Strong.Check.albumin_all_cysteines_paired_impossible
-#print axioms BioCore.Strong.Check.water_ok
-#print axioms BioCore.Strong.Check.co2_parity_ok
-#print axioms BioCore.Strong.Check.glucose_parity_even
-#print axioms BioCore.Strong.Check.c6h13o6_no_structure
-#print axioms BioCore.Strong.Check.c8h11n4o2_no_structure
 #print axioms BioCore.Strong.Chain.trans
 #print axioms BioCore.Strong.chain_conserves
 #print axioms BioCore.Strong.impossible_of_conserved
@@ -118,15 +73,3 @@ import BioCore.Strong.All
 #print axioms BioCore.Strong.isum_succ'
 #print axioms BioCore.Strong.lsum_append
 #print axioms BioCore.Strong.isum_getD
-#print axioms BioCore.Strong.Side.flip_flip
-#print axioms BioCore.Strong.Side.flip_ne
-#print axioms BioCore.Strong.Side.after_parity
-#print axioms BioCore.Strong.termini_same_side_iff
-#print axioms BioCore.Strong.odd_crossings_same_side_impossible
-#print axioms BioCore.Strong.Check.rhodopsin_alternates
-#print axioms BioCore.Strong.Check.cftr_alternates
-#print axioms BioCore.Strong.Check.rhodopsin_domains
-#print axioms BioCore.Strong.Check.cftr_domains
-#print axioms BioCore.Strong.Check.rhodopsin_C_inside
-#print axioms BioCore.Strong.Check.rhodopsin_both_outside_impossible
-#print axioms BioCore.Strong.Check.cftr_C_outside_impossible

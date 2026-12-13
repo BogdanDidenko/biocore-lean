@@ -2,10 +2,12 @@ import BioCore.Strong.Certificate
 /-!
 # BioCore.Strong.CertificateCheck
 
-A certificate on a small real network: hexokinase (RHEA:17825), adenylate kinase (RHEA:12973, both
-directions) and ATP hydrolysis (RHEA:13065), with ChEBI release 257 species. The statement is about
-this network as written, for every choice of fluxes. It does not say that a cell lacks other
-reactions.
+A conserved quantity used as a certificate, on real species: hexokinase (RHEA:17825), adenylate kinase
+(RHEA:12973, both directions) and ATP hydrolysis (RHEA:13065), with ChEBI release 257 formulas.
+
+The certificate is the number of phosphorus atoms per molecule. Axiom C makes it zero on every balanced
+reaction, listed or not, so the refusal below does not depend on the four reactions being all there is;
+they are only the example on which the arithmetic is shown.
 -/
 namespace BioCore.Strong.Check
 open BioCore BioCore.Strong
@@ -35,26 +37,19 @@ def network : List (Nat → Int) :=
   [column speciesList hexokinase, column speciesList adenylateKinase,
    column speciesList adenylateKinaseBack, column speciesList atpHydrolysis]
 
-/-- The certificate: phosphoanhydride bonds per molecule (ATP 2, ADP 1, all others 0). -/
-def anhydride : Nat → Int := vec [2, 1, 0, 0, 0, 0, 0, 0]
+/-- Phosphorus atoms per molecule, in the order of `speciesList`. -/
+def phosphorus : Nat → Int := vec [3, 2, 1, 0, 1, 0, 1, 0]
 
-/-- No reaction of the network gains phosphoanhydride bonds. -/
-theorem no_reaction_gains : ∀ c ∈ network, ydot 8 anhydride c ≤ 0 := by decide
+/-- Phosphorus gives exactly zero on each reaction, as Axiom C says it must for any balanced reaction. -/
+theorem phosphorus_certificate : ∀ c ∈ network, ydot 8 phosphorus c = 0 := by decide
 
-/-- Net synthesis of ATP: ADP + phosphate + H+ become ATP + water, everything else unchanged. -/
-def atpSynthesis : Nat → Int := vec [1, -1, 0, 0, 0, 1, -1, -1]
+/-- Demanded net effect: one glucose becomes one glucose 6-phosphate and nothing else changes. -/
+def glcToG6pAlone : Nat → Int := vec [0, 0, 0, -1, 1, 0, 0, 0]
 
-/-- **Refused, for every choice of fluxes: this network makes ATP from ADP and phosphate.** -/
-theorem network_cannot_make_atp (vs : List Int) (hv : ∀ v ∈ vs, 0 ≤ v) :
-    ¬ (∀ i, i < 8 → combo (vs.zip network) i = atpSynthesis i) :=
-  certificate_no_flux 8 network atpSynthesis anhydride no_reaction_gains (by decide) vs hv
-
-/-- The network can do the opposite: one turn of ATP hydrolysis has the net effect of hydrolysis. -/
-theorem network_can_hydrolyse :
-    ∀ i, i < 8 → combo ([0, 0, 0, 1].zip network) i = vec [-1, 1, 0, 0, 0, -1, 1, 1] i := by decide
-
-/-- A conserved quantity is a certificate for every network: phosphorus atoms per molecule give
-exactly zero on each reaction here, as Axiom C says they must for any balanced reaction. -/
-theorem phosphorus_certificate : ∀ c ∈ network, ydot 8 (vec [3, 2, 1, 0, 1, 0, 1, 0]) c = 0 := by decide
+/-- **Refused, for every choice of fluxes: glucose becomes glucose 6-phosphate with no other net change.**
+The product holds a phosphorus atom that the demanded net effect takes from nowhere. -/
+theorem phosphorylation_needs_a_phosphorus_source (vs : List Int) (hv : ∀ v ∈ vs, 0 ≤ v) :
+    ¬ (∀ i, i < 8 → combo (vs.zip network) i = glcToG6pAlone i) :=
+  certificate_no_flux 8 network glcToG6pAlone phosphorus (by decide) (by decide) vs hv
 
 end BioCore.Strong.Check

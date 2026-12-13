@@ -26,20 +26,15 @@ Definitions a reader has to trust in addition to kernel 0.1: `consumed`, `Feasib
 
 ## Check on real molecules
 
-`BioCore/FiringCheck.lean` uses a kinase and a phosphatase acting on one serine residue (RHEA:17989, RHEA:20629, ChEBI release 257 formulas). The two enzymes are written on both sides with their composition left out; that they catalyse the reactions is an assumption written into the reactions.
-
-- Under the 0.1 rule the kinase reaction fires with no kinase present; under `FeasibleS` it does not.
-- With no enzyme in the state, the only reachable state is the starting one.
-- The mark cannot be removed without the phosphatase.
-- One turn of the cycle returns the residue and both enzymes (`ReachSC`), and a second turn is impossible because the ATP is spent.
-- False variants are refused: a wrong end state (different atoms), and a state with the same atoms but without the enzymes.
-
-`BioCore/FiringMustFail.lean` states three false variants as true and must not compile.
-
-Audit: 65 declarations of the two files depend only on `propext`, `Classical.choice` and `Quot.sound`, or on nothing. No `sorry`, no `native_decide`.
+Removed on 2026-12-13. `BioCore/FiringCheck.lean` and `BioCore/FiringMustFail.lean` showed the firing rule
+on a kinase and a phosphatase acting on one serine residue. Their statements ("with no enzyme in the state
+nothing else is reachable", "the mark cannot be removed without the phosphatase") hold only inside the two
+reactions that were listed, so they depend on that list being complete. The library now keeps only
+statements that hold for every balanced reaction, listed or not (see `docs/strong_form.md`, Scope). The
+definitions and general theorems of `BioCore/Firing.lean` are unchanged.
 
 ## What is not in kernel 0.2
 
 Site states, complexes, compartments and indexed species remain library definitions. Time, rates and amounts remain outside. `Feasible` and `Reach` of kernel 0.1 are kept as they are.
 
-Build: `lake build +BioCore.FiringCheck` (seconds).
+Build: `lake build +BioCore.Firing` (seconds).

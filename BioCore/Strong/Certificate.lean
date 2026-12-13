@@ -10,12 +10,13 @@ checking it is arithmetic. This is the easy direction of Farkas' lemma, proved h
 * `combo`: the net effect of fluxes `v` through reactions with stoichiometric columns `c`.
 * `certificate_no_flux`: with `y · c ≤ 0` for every reaction and `y · b > 0`, no non-negative fluxes
   give the net effect `b`. A reversible reaction is listed in both directions, which forces `y · c = 0`.
-* `balanced_weight_zero`: for a balanced reaction, the weighting by any conserved quantity gives
-  exactly zero. So an element or the charge is a certificate for EVERY network of balanced reactions:
-  that case is Axiom C again.
+* `wnet_balanced` (in `Conservation`): for a balanced reaction, the weighting by any conserved quantity
+  gives exactly zero. So an element, the charge, an isotope count or the mass number is a certificate for
+  EVERY network of balanced reactions: that case is Axiom C again, and it is the only use made of the
+  certificate in this library.
 
-Kind: 1c. The statement is about the network as written, for all flux values. It says nothing about
-reactions that are not in the list, unless the certificate is a conserved quantity.
+A certificate that is not a conserved quantity speaks only about the reactions that are listed, and so
+depends on the list being complete. Such statements are outside the scope of the library.
 Fluxes are whole numbers here; a rational flux vector scales to a whole one, so rational fluxes are
 covered. Real-valued fluxes follow by the same algebra and are not formalised.
 -/

@@ -1,5 +1,11 @@
 # dg_choices.md — Damage and repair library on BioCore kernel 0.2
 
+> **Note of 2026-12-13.** `BioCore/Library/Damage/General.lean` (theorems T1, T2, T4 below, on what a
+> reaction library can and cannot undo) and `BioCore/Library/Sites/Enzymes.lean` were removed from the
+> repository: their statements are relative to a listed set of reactions and so depend on that list being
+> complete. The rules below are kept as the record of what was declared; items 4 and the classes
+> `NO_ROUTE_BACK_*` are no longer part of the library.
+
 Written 2026-11-23, before any Lean file of this track was generated or compiled and before any
 classification of a reaction, cycle, species pair or site was produced. Later changes go into dated
 amendments (`dg_choices_amendment_<n>.md`) with before/after text.

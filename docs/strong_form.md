@@ -2,42 +2,62 @@
 
 A strong-form verdict says that something CANNOT be, for every chain of processes, known or unknown,
 from a few explicit axioms. It is not statistical, and it is not relative to a knowledge base.
-Kinds: **1a** pure mathematics; **1b** mathematics plus sourced data (sequences, formulas, code table);
-**1c** a statement about a published formal object (a reported value, a model, an equation).
 Laws of nature enter as the definition of an admissible step in a `World`, never as a Lean `axiom`.
 
+## Scope (2026-12-13)
+
+The library holds only statements that rest on:
+
+| Basis | Where |
+|---|---|
+| conservation of every chemical element | `Conservation` (Axiom C) |
+| conservation of electric charge | `Conservation` (quantity 0) |
+| conservation of isotopes (an isotope is a quantity of its own) | `Conservation`, `ConservationCheck` (`label_conserved`) |
+| conservation of nucleon number (a weighted sum of conserved quantities) | `Conservation` (`weight_conserved`), `Masses` (`massNumber`) |
+| molecular mass from a declared composition and a mass table | `Masses` (`monoMass`), `ConservationCheck` |
+| decoding of a sequence under a declared genetic code | `Code`, `Frame` (Axiom G) |
+| composition of these constraints | `Principle`, `Certificate` |
+
+Not in the library, because they need more than this: metabolic pathways and any statement that depends on
+a list of reactions being complete; gene expression; regulation, kinetics and protein function; the
+relation between RNA and protein levels.
+
+Removed on 2026-12-13 under this rule: `Amplification` (an axiom on copying per cycle), `Dimension`
+(dimensional homogeneity), `Topology` (membrane-crossing parity of an annotation), `Duplex` (base-pairing
+rule), `Parity` (valence parity and the nitrogen rule need valence rules; pairing of cysteines is a count
+over an annotation), and the part of `CertificateCheck` whose certificate was not a conserved quantity.
+
 Build: `lake build BioCore.Strong.All` (Lean 4.36.0, no Mathlib). `BioCore/Strong/MustFail/False.lean`
-must NOT compile: it states 17 false variants and each is refused as false.
-Audit (`BioCore/Strong/Audit.lean`): 126 theorems; all depend only on `propext`, `Quot.sound`,
-`Classical.choice` (25 on none); no `sorry`, no `native_decide`, no `axiom` declarations.
+must NOT compile: it states 9 false variants and each is refused as false.
+Audit (`BioCore/Strong/Audit.lean`): 71 theorems; all depend only on `propext`, `Quot.sound`,
+`Classical.choice` (12 on none); no `sorry`, no `native_decide`, no `axiom` declarations.
 
 ## Axioms (definitions of an admissible step)
 
 | Axiom | Module | Statement |
 |---|---|---|
-| C | `Conservation` | a chemical step changes the state by a balanced formal sum (every element and charge conserved) |
+| C | `Conservation` | a chemical step changes the state by a balanced formal sum (every element, every isotope and the charge conserved); no list of reactions is involved |
 | G | `Code` | translation reads triplets through a declared code table |
-| P | `Amplification` | one template gives at most one new copy per cycle |
-| D | `Dimension` | quantities carry integer exponents of base dimensions; only equal dimensions add |
 
-## Modules and admission status
+## Modules
 
-"Admitted" = lemma proved, a real-material example compiles, and a false variant is refused.
-"Proved, not admitted" = lemma proved; examples are illustrations only, not values from a publication.
+| Module | Content | Real material |
+|---|---|---|
+| `Principle`, `Sums` | three impossibility forms (conserved, non-decreasing, stable quantity); finite sums | none |
+| `Conservation`, `Masses` | elements, charge, weighted sums (mass number, monoisotopic mass, isotope labels), yield bound | ChEBI 257, Rhea 143, AME 2020 masses |
+| `Code` | decoded length = 3(n+1); amino-acid changes reachable by one substitution | NCBI table 1; MANE TP53 |
+| `Frame` | an in-frame deletion or insertion needs 3 to divide the length change | illustration only |
+| `Certificate` | Farkas easy direction: a weighting that no reaction gains refuses a net effect; used with a conserved quantity as the weighting | Rhea 17825, 12973, 13065 |
 
-| Module | Content | Kind | Real material | Status |
-|---|---|---|---|---|
-| Principle, Sums | three impossibility forms (conserved, non-decreasing, stable quantity); sums | 1a | - | foundation |
-| Conservation + Masses | elements, charge, weights, isotope labels, monoisotopic mass, yield bound | 1b | ChEBI 257, Rhea 143, AME 2020 masses | admitted |
-| Parity | handshake lemma, valence parity, nitrogen rule, odd number of cysteines | 1a/1b | UniProt P02768 (albumin) | admitted |
-| Code | decoded length = 3(n+1); amino-acid changes reachable by one substitution | 1b | NCBI table 1; MANE TP53 | admitted |
-| Frame | in-frame deletion/insertion needs 3 ∣ d | 1b | illustration | proved, not admitted |
-| Certificate | Farkas easy direction with integer fluxes | 1c | Rhea 17825, 12973, 13065 | admitted |
-| Dimension | dimensional homogeneity | 1c | SABIO-RK kcat/KM unit records | admitted |
-| Topology | membrane-crossing parity; alternation of an annotation | 1a/1c | UniProt 2026_04 P02699, P13569 | admitted |
-| Amplification | ≤ 2^c-fold after c cycles | 1b | illustration | proved, not admitted |
-| Duplex | Chargaff first rule for a fully paired duplex | 1a | illustration | proved, not admitted |
+## Limits
 
-Limits: kind 1b verdicts are only as good as the sourced data; an open system needs a stated boundary;
-`Certificate` covers integer or rational fluxes; `Topology` assumes one membrane and one crossing per
-transmembrane segment; `Duplex` assumes full Watson-Crick pairing.
+- Every verdict is only as good as the declared data: formulas, charges, sequences, the code table and
+  the mass table are copied from their sources and not checked against the molecule.
+- An open system needs a stated boundary: an input that is not declared lifts any conservation verdict.
+- **Axiom G has known biological exceptions.** Decoding under a declared table does not cover programmed
+  ribosomal frameshifting, stop-codon readthrough, selenocysteine and pyrrolysine recoding, RNA editing,
+  or a lesion that is not one of the four letters. `Code` covers substitutions of one nucleotide; it does
+  not cover insertions, deletions, or substitutions of two or more nucleotides. `Frame` assumes one
+  reading frame.
+- `Certificate` covers whole-number and rational fluxes. With a weighting that is not a conserved
+  quantity it would speak only about the listed reactions; that use is not in the library.

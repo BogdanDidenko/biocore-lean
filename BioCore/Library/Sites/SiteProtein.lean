@@ -5,7 +5,7 @@ import BioCore.Library.Sites.Data
 
 HAND-WRITTEN. Ported from the prototype `BioCore/Library/Events/Identity/SiteProtein.lean` onto kernel 0.2 (namespace changed, nothing else). A protein as a **sequence plus site states with a derived formula**.
 
-A `Site` is a position of the chain: its amino acid (genetic identity) and the residue species that
+A `Site` is a position of the chain: its amino acid (the unit of the chain) and the residue species that
 occupies it now (the unmodified ChEBI residue of the kernel's `peptideChem`, or a modified residue).
 The formula of the protein is DERIVED: the residues in order, plus one water for the two chain ends.
 `protFormula_plain_kernel` shows that for an unmodified chain this is the formula of the kernel's

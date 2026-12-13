@@ -1,11 +1,12 @@
 import BioCore.Polymer
-import BioCore.Sequence
+import BioCore.Alphabet
 import BioCore.Data.Monomers
-import BioCore.Data.GeneticCodes
 /-!
-# BioCore.CentralDogma
+# BioCore.Synthesis
 
-The chemistry of the three templated syntheses, and the theorems that hold for every sequence.
+The chemistry of making RNA, DNA and peptides one unit at a time, and the theorems that hold for every
+sequence of units. Only element and charge balance is stated. Which sequence is made, and from which
+template, is not part of this file: chemistry allows any sequence.
 The only chemical inputs are the ChEBI formulas in `Data/Monomers.lean`; the `step_balanced`
 fields below are checked by the kernel from those formulas, one case per building block.
 -/
@@ -35,12 +36,12 @@ def peptideChem : PolyChem AA where
 
 /-- Making an RNA of sequence `s`: the first nucleotide keeps its triphosphate; every further
 nucleotide releases one diphosphate. -/
-def transcriptionRxn : List RNt → FSum
+def rnaSynthesisRxn : List RNt → FSum
   | [] => []
   | a :: t => elongation rnaChem (rnaChem.monomer a) t "RNA"
 
-/-- Copying a DNA strand of sequence `s` from deoxynucleoside triphosphates. -/
-def replicationRxn : List DNt → FSum
+/-- Making a DNA strand of sequence `s` from deoxynucleoside triphosphates. -/
+def dnaSynthesisRxn : List DNt → FSum
   | [] => []
   | a :: t => elongation dnaChem (dnaChem.monomer a) t "DNA"
 
@@ -50,62 +51,21 @@ def peptideRxn : List AA → FSum
   | a :: t => elongation peptideChem (peptideChem.monomer a) t "peptide"
 
 /-- **Every RNA, of any sequence and length, is made without creating or destroying an atom or a charge.** -/
-theorem transcription_balanced (s : List RNt) : Balanced (transcriptionRxn s) := by
+theorem rna_synthesis_balanced (s : List RNt) : Balanced (rnaSynthesisRxn s) := by
   cases s with
   | nil => intro q; rfl
   | cons a t => exact elongation_balanced rnaChem _ t _
 
-theorem replication_balanced (s : List DNt) : Balanced (replicationRxn s) := by
+/-- The same for every DNA strand. -/
+theorem dna_synthesis_balanced (s : List DNt) : Balanced (dnaSynthesisRxn s) := by
   cases s with
   | nil => intro q; rfl
   | cons a t => exact elongation_balanced dnaChem _ t _
 
+/-- The same for every peptide made by net condensation. -/
 theorem peptide_balanced (p : List AA) : Balanced (peptideRxn p) := by
   cases p with
   | nil => intro q; rfl
   | cons a t => exact elongation_balanced peptideChem _ t _
-
-/-- From a coding strand to its RNA: balanced for every gene. -/
-theorem gene_transcription_balanced (d : List DNt) : Balanced (transcriptionRxn (transcribe d)) :=
-  transcription_balanced _
-
-/-! ## Facts about the standard genetic code, checked by the kernel -/
-
-theorem standard_stop_codons :
-    (allCodons.filter fun c => (standardCode.aa c).isNone) =
-      [(.U, .A, .A), (.U, .A, .G), (.U, .G, .A)] := by decide
-
-theorem standard_sense_codon_count :
-    (allCodons.filter fun c => (standardCode.aa c).isSome).length = 61 := by decide
-
-theorem standard_start_codons :
-    (allCodons.filter fun c => standardCode.start c) =
-      [(.U, .U, .G), (.C, .U, .G), (.A, .U, .G)] := by decide
-
-/-- The code is redundant: two different codons, one amino acid. -/
-theorem standard_code_not_injective :
-    ∃ c d : Codon, c ≠ d ∧ standardCode.aa c = standardCode.aa d :=
-  ⟨(.U, .U, .U), (.U, .U, .C), by decide, by decide⟩
-
-/-- In vertebrate mitochondria UGA is tryptophan, not stop. -/
-theorem mito_UGA_is_Trp :
-    vertMitoCode.aa (.U, .G, .A) = some .W ∧ standardCode.aa (.U, .G, .A) = none := by decide
-
-/-! ## Worked checks -/
-
-/-- AUG GCC UAA decodes to Met-Ala. -/
-example : decodeCDS standardCode [.A, .U, .G, .G, .C, .C, .U, .A, .A] = .ok [.M, .A] := by decide
-
-/-- A stop in the middle is rejected, with its position. -/
-example : decodeCDS standardCode [.A, .U, .G, .U, .G, .A, .G, .C, .C, .U, .A, .A]
-    = .rejected (.internalStop 1) := by decide
-
-/-- The same sequence is accepted under the mitochondrial code, where UGA is Trp and UAA is stop. -/
-example : decodeCDS vertMitoCode [.A, .U, .G, .U, .G, .A, .G, .C, .C, .U, .A, .A]
-    = .ok [.M, .W, .A] := by decide
-
-/-- A claim that RNA is made without releasing diphosphate is rejected: the kernel proves it false. -/
-example : ¬ Balanced [(-1, Chebi.c30616), (-1, Chebi.c46398),
-    (1, chain rnaChem Chebi.c30616 [RNt.U] "pApU")] := by decide
 
 end BioCore

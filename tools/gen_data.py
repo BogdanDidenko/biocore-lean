@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Generate BioCore/Data/Monomers.lean and BioCore/Data/GeneticCodes.lean.
+"""Generate BioCore/Data/Monomers.lean.
 
 Inputs (not part of the trusted kernel; this script only copies data into Lean terms):
   --chebi-chemical  chemical_data.tsv.gz   (ChEBI flat files, release 257)
   --chebi-compounds compounds.tsv.gz
-  --gc              gc.prt                 (NCBI genetic codes, version 4.6)
 The choice of ChEBI entry for each building block is the table MONOMERS below.
 """
 import argparse, re, sys
@@ -54,7 +53,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chebi-chemical", required=True)
     ap.add_argument("--chebi-compounds", required=True)
-    ap.add_argument("--gc", required=True)
     ap.add_argument("--out", default="BioCore/Data")
     ap.add_argument("--table", default="data_monomers_chebi257.tsv")
     a = ap.parse_args()
@@ -87,33 +85,6 @@ def main():
     lines += ["", "end BioCore.Chebi", ""]
     open(f"{a.out}/Monomers.lean", "w").write("\n".join(lines))
     pd.DataFrame(table).to_csv(a.table, sep="\t", index=False)
-
-    gc = open(a.gc).read()
-    blocks = re.findall(r'\{\s*name "([^"]+)"(?:\s*,\s*name "[^"]+")*\s*,\s*id (\d+)\s*,\s*ncbieaa\s+"([^"]+)",'
-                        r'\s*sncbieaa\s+"([^"]+)"\s*-- Base1\s+(\S+)\s*-- Base2\s+(\S+)\s*-- Base3\s+(\S+)', gc)
-    codes = {int(b[1]): b for b in blocks}
-    for i in (1, 2):
-        assert codes[i][4] == "T" * 16 + "C" * 16 + "A" * 16 + "G" * 16
-        assert codes[i][5] == ("T" * 4 + "C" * 4 + "A" * 4 + "G" * 4) * 4 and codes[i][6] == "TCAG" * 16
-    row = lambda s: ", ".join("none" if ch == "*" else f"some .{ch}" for ch in s)
-    chars = lambda s: ", ".join(f"'{ch}'" for ch in s)
-    starts = lambda s: ", ".join("true" if ch == "M" else "false" for ch in s)
-    out = ["import BioCore.Sequence", "/-!", "# BioCore.Data.GeneticCodes", "",
-           "GENERATED FILE from NCBI `gc.prt` version 4.6 (ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt).",
-           "Codon order is the NCBI order: first base T,C,A,G; then second base; then third base.",
-           "`none` is a stop codon. The `…_is_ncbi` theorems check each row against the NCBI letters.", "-/",
-           "namespace BioCore", ""]
-    for cid, nm in ((1, "standard"), (2, "vertMito")):
-        c = codes[cid]
-        out += [f"/-- NCBI translation table {cid}: {c[0].strip()}. -/",
-                f"def {nm}Row : List (Option AA) := [{row(c[2])}]",
-                f"def {nm}Starts : List Bool := [{starts(c[3])}]",
-                f"def {nm}Code : GeneticCode := GeneticCode.ofRows {nm}Row {nm}Starts",
-                f"theorem {nm}Row_length : {nm}Row.length = 64 := by decide",
-                f"theorem {nm}Starts_length : {nm}Starts.length = 64 := by decide",
-                f"theorem {nm}Row_is_ncbi : {nm}Row.map AA.letter = [{chars(c[2])}] := by decide", ""]
-    out += ["end BioCore", ""]
-    open(f"{a.out}/GeneticCodes.lean", "w").write("\n".join(out))
 
 
 if __name__ == "__main__":

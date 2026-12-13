@@ -1,4 +1,4 @@
-import BioCore.CentralDogma
+import BioCore.Synthesis
 import BioCore.Firing
 /-!
 # BioCore.Library.Sites.Base

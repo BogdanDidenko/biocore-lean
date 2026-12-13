@@ -218,7 +218,7 @@ HDR = ("GENERATED FILE (BioCore/Library/Damage/gen/dg_gen.py, track dg). Each de
        "Pairs are (quantity, amount): 0 is charge, 1..118 atomic numbers, 1000 the generic group R, 1001 the generic halogen X,\n"
        "1002 the generic hydrogen acceptor A (rx_choices_amendment_1.md).")
 def ordkey(i): return int(i[1:])
-L = ["import BioCore.CentralDogma", "/-!", "# BioCore.Library.Damage.Species", "", HDR,
+L = ["import BioCore.Synthesis", "/-!", "# BioCore.Library.Damage.Species", "", HDR,
      "Sources: ChEBI release 257 (CC BY 4.0, http://www.ebi.ac.uk/chebi). Species already in the reaction library have the same",
      "text as `results/rx_species.tsv`; species of the kernel are the kernel's constants; the others are read from the flat files.",
      "RULE-DERIVED species (section at the end) are NOT ChEBI entries: their formula is computed from a ChEBI free compound by the",

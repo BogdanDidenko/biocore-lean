@@ -1,6 +1,6 @@
 import BioCore.Core
 import BioCore.Polymer
-import BioCore.Sequence
+import BioCore.Alphabet
 import BioCore.Data.Monomers
-import BioCore.Data.GeneticCodes
-import BioCore.CentralDogma
+import BioCore.Synthesis
+import BioCore.Firing

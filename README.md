@@ -28,8 +28,6 @@ The kernel was changed on 2026-12-13 (version 0.3): see [docs/kernel_0_3.md](doc
 
 The kernel and the site and damage modules hold 1,531 theorems; all depend only on `propext`, `Quot.sound` and `Classical.choice` (16 on none); there is no `sorry` and no `native_decide`. The partial libraries were not reviewed beyond this build and axioms check. For the strong form see [docs/strong_form.md](docs/strong_form.md).
 
-**Test on published claims (2026-12-13).** An earlier version of the library was run on 45 claims from published papers; the record is in [docs/real_case_test/](docs/real_case_test/). Under the present scope, 2 of the 9 "impossible" verdicts of that test are strong-form verdicts (ion masses); the other 7 rest on notation or string-match conventions, on text consistency, or on decoding, and are out of scope. No case yet shows that a reported experimental result could not have happened. The record names modules that have since been removed.
-
 ## Results
 
 **Reaction library** (details: `reports/rx_report.md`, table: `results/rx_results.parquet`)

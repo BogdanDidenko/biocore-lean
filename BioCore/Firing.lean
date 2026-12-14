@@ -1,4 +1,6 @@
-import BioCore.Core
+module
+
+public import BioCore.Core
 /-!
 # BioCore.Firing (kernel 0.2)
 
@@ -21,6 +23,9 @@ What kernel 0.1 could not say, and what is added here:
 Definitions a reader has to trust in addition to those of `BioCore.Core`: `consumed`, `FeasibleS`,
 `ReachS`, `SameCounts`, `SameAmounts`, `StateEq`, `ReachSC`. Everything else is proved.
 -/
+
+@[expose] public section
+
 namespace BioCore
 
 deriving instance DecidableEq for Species
@@ -74,13 +79,13 @@ theorem reach_of_reachS {L : List FSum} {a b : FSum} (h : ReachS L a b) : Reach 
   | refl a => exact Reach.refl a
   | step r hr hf _ ih => exact Reach.step r hr (feasible_of_feasibleS hf) ih
 
-theorem reachS_conserves {L : List FSum} (hL : ∀ r ∈ L, Balanced r) {a b : FSum}
+theorem net_eq_of_reachS {L : List FSum} (hL : ∀ r ∈ L, FSum.IsBalanced r) {a b : FSum}
     (h : ReachS L a b) : ∀ q, net b q = net a q :=
-  reach_conserves hL (reach_of_reachS h)
+  net_eq_of_reach hL (reach_of_reachS h)
 
-theorem not_reachS_of_net_ne {L : List FSum} (hL : ∀ r ∈ L, Balanced r) {a b : FSum} {q : Qty}
+theorem not_reachS_of_net_ne {L : List FSum} (hL : ∀ r ∈ L, FSum.IsBalanced r) {a b : FSum} {q : Qty}
     (hne : net b q ≠ net a q) : ¬ ReachS L a b :=
-  fun h => hne (reachS_conserves hL h q)
+  fun h => hne (net_eq_of_reachS hL h q)
 
 theorem reach_trans {L : List FSum} {a b c : FSum} (h1 : Reach L a b) (h2 : Reach L b c) :
     Reach L a c := by
@@ -123,27 +128,27 @@ def SameCounts (a b : FSum) : Prop := ∀ nm, count a nm = count b nm
 /-- The finite check for `SameCounts`: only names that occur need to be compared. -/
 def sameCountsB (a b : FSum) : Bool := (names a ++ names b).all (fun nm => count a nm == count b nm)
 
-theorem sameCounts_of_check {a b : FSum} (h : sameCountsB a b = true) : SameCounts a b := by
-  intro nm
-  by_cases hm : nm ∈ names a ++ names b
-  · have h2 := (List.all_eq_true.mp h) nm hm
-    simpa using h2
-  · have ha : nm ∉ names a := fun m => hm (List.mem_append.mpr (Or.inl m))
-    have hb : nm ∉ names b := fun m => hm (List.mem_append.mpr (Or.inr m))
-    rw [count_eq_zero_of_not_mem ha, count_eq_zero_of_not_mem hb]
-
-theorem check_of_sameCounts {a b : FSum} (h : SameCounts a b) : sameCountsB a b = true := by
-  apply List.all_eq_true.mpr
-  intro nm _
-  simp [h nm]
+theorem sameCountsB_eq_true_iff {a b : FSum} : sameCountsB a b = true ↔ SameCounts a b := by
+  constructor
+  · intro h nm
+    by_cases hm : nm ∈ names a ++ names b
+    · have h2 := (List.all_eq_true.mp h) nm hm
+      simpa using h2
+    · have ha : nm ∉ names a := fun m => hm (List.mem_append.mpr (Or.inl m))
+      have hb : nm ∉ names b := fun m => hm (List.mem_append.mpr (Or.inr m))
+      rw [count_eq_zero_of_not_mem ha, count_eq_zero_of_not_mem hb]
+  · intro h
+    apply List.all_eq_true.mpr
+    intro nm _
+    simp [h nm]
 
 instance instDecidableSameCounts (a b : FSum) : Decidable (SameCounts a b) :=
-  decidable_of_iff (sameCountsB a b = true) ⟨sameCounts_of_check, check_of_sameCounts⟩
+  decidable_of_iff (sameCountsB a b = true) sameCountsB_eq_true_iff
 
 /-- Two states hold the same amount of every element and the same charge. -/
 def SameAmounts (a b : FSum) : Prop := ∀ q, net a q = net b q
 
-theorem sameAmounts_iff (a b : FSum) : SameAmounts a b ↔ Balanced (a ++ scale (-1) b) := by
+theorem sameAmounts_iff (a b : FSum) : SameAmounts a b ↔ FSum.IsBalanced (a ++ scale (-1) b) := by
   constructor
   · intro h q
     rw [net_append, net_scale, h q]; omega
@@ -206,14 +211,14 @@ theorem reachSC_trans {L : List FSum} {a b c : FSum} (h1 : ReachSC L a b) (h2 : 
   exact ⟨c'', reachS_trans hb hc2, hce2.symm.trans hce⟩
 
 /-- Conservation holds for reachability up to equality of states. -/
-theorem reachSC_conserves {L : List FSum} (hL : ∀ r ∈ L, Balanced r) {a b : FSum}
+theorem net_eq_of_reachSC {L : List FSum} (hL : ∀ r ∈ L, FSum.IsBalanced r) {a b : FSum}
     (h : ReachSC L a b) : ∀ q, net b q = net a q := by
   obtain ⟨b', hb, hbe⟩ := h
   intro q
-  rw [← hbe.2 q]; exact reachS_conserves hL hb q
+  rw [← hbe.2 q]; exact net_eq_of_reachS hL hb q
 
-theorem not_reachSC_of_net_ne {L : List FSum} (hL : ∀ r ∈ L, Balanced r) {a b : FSum} {q : Qty}
+theorem not_reachSC_of_net_ne {L : List FSum} (hL : ∀ r ∈ L, FSum.IsBalanced r) {a b : FSum} {q : Qty}
     (hne : net b q ≠ net a q) : ¬ ReachSC L a b :=
-  fun h => hne (reachSC_conserves hL h q)
+  fun h => hne (net_eq_of_reachSC hL h q)
 
 end BioCore

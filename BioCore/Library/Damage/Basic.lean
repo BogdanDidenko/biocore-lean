@@ -1,4 +1,6 @@
-import BioCore.Library.Sites.SiteProtein
+module
+
+public import BioCore.Library.Sites.SiteProtein
 /-!
 # BioCore.Library.Damage.Basic
 
@@ -14,24 +16,27 @@ Nothing here is an axiom and no kernel file is changed.
   step; `balanced_withEnzyme`. That the enzyme catalyses the step is an assumption of the data.
 * `protonFix`: a reaction completed with the number of hydrons that restores its charge balance.
 -/
+
+@[expose] public section
+
 namespace BioCore.Damage
 open BioCore
 
-theorem bal_nil : ∀ r ∈ ([] : List FSum), Balanced r := fun _ h => nomatch h
+theorem bal_nil : ∀ r ∈ ([] : List FSum), FSum.IsBalanced r := fun _ h => nomatch h
 
-theorem bal_cons {x : FSum} {l : List FSum} (hx : Balanced x) (hl : ∀ r ∈ l, Balanced r) :
-    ∀ r ∈ x :: l, Balanced r := fun r h => by
+theorem bal_cons {x : FSum} {l : List FSum} (hx : FSum.IsBalanced x) (hl : ∀ r ∈ l, FSum.IsBalanced r) :
+    ∀ r ∈ x :: l, FSum.IsBalanced r := fun r h => by
   cases h with
   | head => exact hx
   | tail _ h' => exact hl r h'
 
-theorem bal_append {l m : List FSum} (hl : ∀ r ∈ l, Balanced r) (hm : ∀ r ∈ m, Balanced r) :
-    ∀ r ∈ l ++ m, Balanced r := fun r h => (List.mem_append.mp h).elim (hl r) (hm r)
+theorem bal_append {l m : List FSum} (hl : ∀ r ∈ l, FSum.IsBalanced r) (hm : ∀ r ∈ m, FSum.IsBalanced r) :
+    ∀ r ∈ l ++ m, FSum.IsBalanced r := fun r h => (List.mem_append.mp h).elim (hl r) (hm r)
 
-theorem path_nil : ∀ x ∈ ([] : List (Int × FSum)), Balanced x.2 := fun _ h => nomatch h
+theorem path_nil : ∀ x ∈ ([] : List (Int × FSum)), FSum.IsBalanced x.2 := fun _ h => nomatch h
 
-theorem path_cons {k : Int} {r : FSum} {p : List (Int × FSum)} (hr : Balanced r)
-    (hp : ∀ x ∈ p, Balanced x.2) : ∀ x ∈ (k, r) :: p, Balanced x.2 := fun x h => by
+theorem path_cons {k : Int} {r : FSum} {p : List (Int × FSum)} (hr : FSum.IsBalanced r)
+    (hp : ∀ x ∈ p, FSum.IsBalanced x.2) : ∀ x ∈ (k, r) :: p, FSum.IsBalanced x.2 := fun x h => by
   cases h with
   | head => exact hr
   | tail _ h' => exact hp x h'
@@ -51,7 +56,7 @@ theorem net_fproj (r : FSum) (q : Qty) : net r q = netF (fproj r) q := by
 
 /-- **Balance does not depend on names**: two formal sums with the same coefficients and formulas, term
 by term, are balanced together. -/
-theorem balanced_congr {r r' : FSum} (h : fproj r = fproj r') : Balanced r ↔ Balanced r' := by
+theorem balanced_congr {r r' : FSum} (h : fproj r = fproj r') : FSum.IsBalanced r ↔ FSum.IsBalanced r' := by
   constructor <;> intro hb q <;> have := hb q <;> rw [net_fproj] at this ⊢
   · rw [← h]; exact this
   · rw [h]; exact this
@@ -68,7 +73,7 @@ def enzyme (name : String) : Species := ⟨name, []⟩
 def withEnzyme (E : Species) (core : FSum) : FSum := (-1, E) :: (core ++ [(1, E)])
 
 /-- Writing a catalyst on both sides does not change balance, whatever its composition. -/
-theorem balanced_withEnzyme (E : Species) (core : FSum) : Balanced (withEnzyme E core) ↔ Balanced core := by
+theorem balanced_withEnzyme (E : Species) (core : FSum) : FSum.IsBalanced (withEnzyme E core) ↔ FSum.IsBalanced core := by
   constructor <;> intro hb q <;> have := hb q <;> simp only [withEnzyme, net, net_append] at this ⊢ <;> omega
 
 /-- The catalyst is not consumed: its net count in the step is zero when the core does not contain it. -/

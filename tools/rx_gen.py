@@ -8,6 +8,21 @@ Whether a statement holds is decided by the Lean kernel. Everything computed her
 import argparse, csv, gzip, hashlib, importlib.util, json, os, re, sys
 from collections import defaultdict, OrderedDict
 import xml.etree.ElementTree as ET
+def to_module(text):
+    """Lean module header: `module`, `public import`, and `@[expose] public section` after the header comment."""
+    lines = text.split("\n"); out = ["module", ""]; i = 0
+    while i < len(lines) and (lines[i].startswith("import ") or lines[i].strip() == ""):
+        if lines[i].startswith("import "): out.append("public " + lines[i])
+        i += 1
+    if i < len(lines) and lines[i].startswith("/-!"):
+        while True:
+            out.append(lines[i])
+            if lines[i].rstrip().endswith("-/"): i += 1; break
+            i += 1
+    out += ["", "@[expose] public section", ""]
+    while i < len(lines) and lines[i].strip() == "": i += 1
+    return "\n".join(out + lines[i:])
+
 
 RH = "http://rdf.rhea-db.org/"
 RDFS = "http://www.w3.org/2000/01/rdf-schema#"
@@ -482,9 +497,9 @@ def main():
         L = ["import BioCore.Core", "/-!", f"# {MOD}.{name}", "", HEAD, "-/", "namespace BioCore.Rhea", ""]
         L += [sp_lines[acc] for acc in ok_species[i:i + SPECIES_PER_FILE]]
         L += ["", "end BioCore.Rhea", ""]
-        open(os.path.join(root, name + ".lean"), "w").write("\n".join(L)); sfiles.append(name)
-    open(os.path.join(root, "Species.lean"), "w").write(
-        "".join(f"import {MOD}.{n}\n" for n in sfiles) + "/-! GENERATED: all species of the reaction library. -/\n")
+        open(os.path.join(root, name + ".lean"), "w").write(to_module("\n".join(L))); sfiles.append(name)
+    open(os.path.join(root, "Species.lean"), "w").write(to_module(
+        "".join(f"import {MOD}.{n}\n" for n in sfiles) + "/-! GENERATED: all species of the reaction library. -/\n"))
 
     # ---------------- Lean: chunks
     expr = sorted((r for r in records if r["expressible"]), key=lambda r: r["rhea_id"])
@@ -502,7 +517,7 @@ def main():
             rid = r["rhea_id"]; r["chunk"] = cname
             body = ", ".join(f"({c}, {lname(acc)})" for c, acc in r["_terms"])
             L.append(f"def rhea_{rid} : FSum := [{body}]")
-            stmt = f"Balanced rhea_{rid}" if r["statement"] == "balanced" else f"¬ Balanced rhea_{rid}"
+            stmt = f"FSum.IsBalanced rhea_{rid}" if r["statement"] == "balanced" else f"¬ FSum.IsBalanced rhea_{rid}"
             pre = ""
             if r["tactic"] == "decide +kernel +opts":
                 pre, tac = "set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in ", "decide +kernel"
@@ -520,16 +535,16 @@ def main():
             L.append(f"def {b} : List FSum := [{', '.join(f'rhea_{x}' for x in ids)}]")
             proof = "bal_nil"
             for x in reversed(ids):
-                proof = f"bal_cons rhea_{x}_balanced ({proof})"
-            L.append(f"theorem {b}_all : ∀ r ∈ {b}, Balanced r := {proof}")
+                proof = f"bal_cons rhea_{x}_isBalanced ({proof})"
+            L.append(f"theorem {b}_all : ∀ r ∈ {b}, FSum.IsBalanced r := {proof}")
         lst, proof = "[]", "bal_nil"
         for b in reversed(blocks):
             lst = f"{b} ++ ({lst})"; proof = f"bal_append {b}_all ({proof})"
         L.append(f"/-- The reactions of this file that are proved balanced. -/")
         L.append(f"def balanced_{cname} : List FSum := {lst}")
-        L.append(f"theorem balanced_{cname}_all : ∀ r ∈ balanced_{cname}, Balanced r := {proof}")
+        L.append(f"theorem balanced_{cname}_all : ∀ r ∈ balanced_{cname}, FSum.IsBalanced r := {proof}")
         L += ["", "end BioCore.Rhea", ""]
-        text = "\n".join(L)
+        text = to_module("\n".join(L))
         open(os.path.join(root, cname + ".lean"), "w").write(text)
         manifest[cname] = dict(sha256=hashlib.sha256(text.encode()).hexdigest(), theorems=entries, n_balanced=len(bal))
     for r in records:
@@ -537,13 +552,13 @@ def main():
     lst, proof = "[]", "bal_nil"
     for cname in reversed(chunk_names):
         lst = f"balanced_{cname} ++ ({lst})"; proof = f"bal_append balanced_{cname}_all ({proof})"
-    open(os.path.join(root, "Balanced.lean"), "w").write(
+    open(os.path.join(root, "Balanced.lean"), "w").write(to_module(
         "".join(f"import {MOD}.{c}\n" for c in chunk_names) + f"import {MOD}.Basic\n" +
-        "/-! GENERATED: every reaction of the library that has a `_balanced` theorem, as one list. -/\n"
+        "/-! GENERATED: every reaction of the library that has a `_isBalanced` theorem, as one list. -/\n"
         "namespace BioCore.Rhea\nopen BioCore\n\n"
         f"def balancedLibrary : List FSum := {lst}\n\n"
         "/-- Every member of `balancedLibrary` is balanced (assembled from the per-reaction theorems). -/\n"
-        f"theorem balancedLibrary_all : ∀ r ∈ balancedLibrary, Balanced r := {proof}\n\nend BioCore.Rhea\n")
+        f"theorem balancedLibrary_all : ∀ r ∈ balancedLibrary, FSum.IsBalanced r := {proof}\n\nend BioCore.Rhea\n"))
 
     # ---------------- Lean: kernel species agree with library species
     ktext = open(os.path.join(a.kernel, "BioCore", "Data", "Monomers.lean"), encoding="utf-8").read()
@@ -564,14 +579,14 @@ def main():
         if same:
             KL.append(f"theorem kernel_{nm} : BioCore.Chebi.{nm} = {nm} := rfl")
     KL += ["", "end BioCore.Rhea", ""]
-    open(os.path.join(root, "KernelSpecies.lean"), "w").write("\n".join(KL))
+    open(os.path.join(root, "KernelSpecies.lean"), "w").write(to_module("\n".join(KL)))
     json.dump(krows, open(os.path.join(a.tables, "rx_kernel_species_check.json"), "w"), indent=1)
 
     hand = [n for n in ("Statements",) if os.path.exists(os.path.join(root, n + ".lean"))]
-    open(os.path.join(root, "All.lean"), "w").write(
+    open(os.path.join(root, "All.lean"), "w").write(to_module(
         f"import {MOD}.Basic\nimport {MOD}.Species\n" + "".join(f"import {MOD}.{c}\n" for c in chunk_names) +
         f"import {MOD}.Balanced\nimport {MOD}.KernelSpecies\n" + "".join(f"import {MOD}.{n}\n" for n in hand) +
-        "/-! GENERATED: root of the reaction library. Build: `lake build +BioCore.Library.Reactions.All`. -/\n")
+        "/-! GENERATED: root of the reaction library. Build: `lake build BioCore.Library.Reactions.All`. -/\n"))
 
     # ---------------- audit sample
     gen_thms = [r["theorem"] for r in expr]

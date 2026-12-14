@@ -24,6 +24,21 @@ No record is dropped or shortened because of its length.
 import argparse, csv, json, os, re, sys
 from collections import OrderedDict
 import pandas as pd
+def to_module(text):
+    """Lean module header: `module`, `public import`, and `@[expose] public section` after the header comment."""
+    lines = text.split("\n"); out = ["module", ""]; i = 0
+    while i < len(lines) and (lines[i].startswith("import ") or lines[i].strip() == ""):
+        if lines[i].startswith("import "): out.append("public " + lines[i])
+        i += 1
+    if i < len(lines) and lines[i].startswith("/-!"):
+        while True:
+            out.append(lines[i])
+            if lines[i].rstrip().endswith("-/"): i += 1; break
+            i += 1
+    out += ["", "@[expose] public section", ""]
+    while i < len(lines) and lines[i].strip() == "": i += 1
+    return "\n".join(out + lines[i:])
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ELEMS = ("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr "
@@ -180,7 +195,7 @@ for r in sc.itertuples():
     assert name in LIBRX and LIBRX[name][1] == body, (name, body, LIBRX.get(name))
     eq = r.equation.replace("-/", "- /")
     rx_defs.append((name, body, f"RHEA:{r.rhea_id} ({';'.join(r.dcls)}{'; EC ' + r.ec if r.ec else ''}): {eq}"))
-    row.update(outcome="PROVED_BALANCED", level="K", theorem=f"BioCore.Damage.Rx.{name}_balanced", same_text_as_reaction_library_X=True,
+    row.update(outcome="PROVED_BALANCED", level="K", theorem=f"BioCore.Damage.Rx.{name}_isBalanced", same_text_as_reaction_library_X=True,
                reaction_library_chunk=LIBRX[name][0])
     rx_rows.append(row)
 
@@ -232,7 +247,7 @@ for s in RULE:
     L.append(f'/-- RULE-DERIVED ({s["rule"]}) from {s["free"]} {s["free_name"]} ({s["free_formula"]}, charge {s["free_charge"]}): {s["formula"]}, charge {s["charge"]}. -/')
     L.append(s["line"])
 L += ["", "end BioCore.Damage.Sp", ""]
-open(os.path.join(OUT, "Species.lean"), "w", encoding="utf-8").write("\n".join(L))
+open(os.path.join(OUT, "Species.lean"), "w", encoding="utf-8").write(to_module("\n".join(L)))
 
 # ---------------------------------------------------------------- write Rx files
 files = []
@@ -249,7 +264,7 @@ for k in range(0, len(rx_defs), CHUNK):
     for name, body, doc in part:
         L.append(f"/-- {doc} -/")
         L.append(f"def {name} : FSum := {body}")
-        L.append(f"theorem {name}_balanced : Balanced {name} := by decide")
+        L.append(f"theorem {name}_isBalanced : FSum.IsBalanced {name} := by decide")
     L.append("")
     bnames = []
     for b in range(0, len(part), 25):
@@ -259,28 +274,28 @@ for k in range(0, len(rx_defs), CHUNK):
         L.append(f"def {bn} : List FSum := [{', '.join(n for n, _, _ in sub)}]")
         proof = "bal_nil"
         for n, _, _ in reversed(sub):
-            proof = f"bal_cons {n}_balanced ({proof})"
-        L.append(f"theorem {bn}_balanced : ∀ r ∈ {bn}, Balanced r := {proof}")
+            proof = f"bal_cons {n}_isBalanced ({proof})"
+        L.append(f"theorem {bn}_isBalanced : ∀ r ∈ {bn}, FSum.IsBalanced r := {proof}")
     L += ["", f"def list_{fn} : List FSum := {rassoc(bnames)}", ""]
-    proof = f"{bnames[-1]}_balanced"
+    proof = f"{bnames[-1]}_isBalanced"
     for bn in reversed(bnames[:-1]):
-        proof = f"bal_append {bn}_balanced ({proof})"
-    L += [f"theorem list_{fn}_balanced : ∀ r ∈ list_{fn}, Balanced r :=", f"  {proof}", "", "end BioCore.Damage.Rx", ""]
-    open(os.path.join(OUT, fn + ".lean"), "w", encoding="utf-8").write("\n".join(L))
+        proof = f"bal_append {bn}_isBalanced ({proof})"
+    L += [f"theorem list_{fn}_isBalanced : ∀ r ∈ list_{fn}, FSum.IsBalanced r :=", f"  {proof}", "", "end BioCore.Damage.Rx", ""]
+    open(os.path.join(OUT, fn + ".lean"), "w", encoding="utf-8").write(to_module("\n".join(L)))
     for n, _, _ in part:
         for row in rx_rows:
-            if row.get("theorem", "").endswith("." + n + "_balanced"):
+            if row.get("theorem", "").endswith("." + n + "_isBalanced"):
                 row["file"] = fn
 L = [f"import BioCore.Library.Damage.{f}" for f in files] + ["/-!", "# BioCore.Library.Damage.RxAll", "", "GENERATED. All Rhea records of the damage and repair classes that the kernel proves balanced.", "-/",
      "namespace BioCore.Damage.Rx", "open BioCore BioCore.Damage", ""]
 expr = rassoc([f"list_{f}" for f in files])
 L.append(f"def rxAll : List FSum := {expr}")
-proof = f"list_{files[-1]}_balanced"
+proof = f"list_{files[-1]}_isBalanced"
 for f in reversed(files[:-1]):
-    proof = f"bal_append list_{f}_balanced ({proof})"
-L += [f"theorem rxAll_balanced : ∀ r ∈ rxAll, Balanced r := {proof}",
+    proof = f"bal_append list_{f}_isBalanced ({proof})"
+L += [f"theorem rxAll_isBalanced : ∀ r ∈ rxAll, FSum.IsBalanced r := {proof}",
       f"theorem rxAll_length : rxAll.length = {len(rx_defs)} := by decide +kernel", "", "end BioCore.Damage.Rx", ""]
-open(os.path.join(OUT, "RxAll.lean"), "w", encoding="utf-8").write("\n".join(L))
+open(os.path.join(OUT, "RxAll.lean"), "w", encoding="utf-8").write(to_module("\n".join(L)))
 
 # ---------------------------------------------------------------- rule test (R1, R2) on ChEBI pairs
 r10 = rel[rel.relation_type_id == "10"]
@@ -320,13 +335,13 @@ for r in r10.itertuples():
                imbalance_X=";".join(f"{k}{v:+d}" for k, v in sorted(diff.items())) + (f";charge{dq:+d}" if dq else ""))
     tn = f"pair_{ix}_{iy}"
     if not diff and dq == 0:
-        row.update(outcome="RULE_AGREES", lean=f"theorem {tn} : Balanced {base} := by decide")
+        row.update(outcome="RULE_AGREES", lean=f"theorem {tn} : FSum.IsBalanced {base} := by decide")
     elif set(diff) <= {"H"} and diff.get("H", 0) == dq:
         k = -dq
         row.update(outcome="RULE_DIFFERS_BY_HYDRONS", hydrons=k,
-                   lean=f"theorem {tn} : ¬ Balanced {base} ∧ Balanced ({base} ++ [({k}, hydron)]) := by decide")
+                   lean=f"theorem {tn} : ¬ FSum.IsBalanced {base} ∧ FSum.IsBalanced ({base} ++ [({k}, hydron)]) := by decide")
     else:
-        row.update(outcome="RULE_DIFFERS", lean=f"theorem {tn} : ¬ Balanced {base} := by decide")
+        row.update(outcome="RULE_DIFFERS", lean=f"theorem {tn} : ¬ FSum.IsBalanced {base} := by decide")
     row.update(level="K", theorem=f"BioCore.Damage.RuleTest.{tn}")
     pairs.append(row)
 L = ["import BioCore.Library.Damage.Basic", "/-!", "# BioCore.Library.Damage.RuleTest", "", HDR,
@@ -348,7 +363,7 @@ for row in pairs:
                  f"-- {row['rule']} · {row['residue']} {row['residue_name']} from {row['free']} {row['free_name']}: {row['outcome']}")
         L.append(row["lean"])
 L += ["", "end BioCore.Damage.RuleTest", ""]
-open(os.path.join(OUT, "RuleTest.lean"), "w", encoding="utf-8").write("\n".join(L))
+open(os.path.join(OUT, "RuleTest.lean"), "w", encoding="utf-8").write(to_module("\n".join(L)))
 
 # ---------------------------------------------------------------- tables
 sprows = [dict(lean_ident="BioCore.Damage.Sp." + s["ident"], chebi=s["acc"], name=s["name"], formula=s["formula"], charge=s["charge"],

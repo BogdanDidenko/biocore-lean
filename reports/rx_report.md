@@ -1,5 +1,7 @@
 # rx_report.md — BioCore 0.1 reaction library (track "Reactions", prefix rx)
 
+> Note of 2026-12-14: this report was written for kernel 0.1 to 0.3. Since version 0.4 the theorems are named `rhea_N_isBalanced` (formerly `rhea_N_balanced`) and `Balanced` is `FSum.IsBalanced`; see `docs/rename_table.md`. The library was rebuilt and its axioms audit rerun after the rename; statements and counts are unchanged.
+
 Date: 2026-11-21. Kernel: BioCore 0.1 (frozen, untouched). Checker: Lean 4.36.0, no Mathlib.
 
 Three levels are kept apart throughout. **K** = accepted by the Lean kernel with at most the three

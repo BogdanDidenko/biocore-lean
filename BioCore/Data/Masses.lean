@@ -1,8 +1,10 @@
-import BioCore.Core
-/-!
-# BioCore.Strong.Masses
+module
 
-GENERATED DATA (tools/strong_gen_masses.py). For each element, the most abundant natural isotope: its
+public import BioCore.Core
+/-!
+# BioCore.Data.Masses
+
+GENERATED DATA (tools/gen_masses.py). For each element, the most abundant natural isotope: its
 mass number, and its atomic mass in nano-unified-atomic-mass-units (1 nu = 1e-9 u), rounded to the
 nearest integer. Quantity 0 (charge) carries minus the electron mass, so that the weight of an ion is
 the mass of the ion.
@@ -14,8 +16,10 @@ from the same package. Rounding error: at most 0.5 nu per atom.
 
 These are data. The kernel checks what follows from them, not that they are the true masses.
 -/
-namespace BioCore.Strong
-open BioCore
+
+@[expose] public section
+
+namespace BioCore
 
 /-- Mass number (protons plus neutrons) of the most abundant isotope; 0 for charge and for
 quantities that are not elements. -/
@@ -106,7 +110,7 @@ def massNumber : Qty → Int
   | _ => 0
 
 /-- Mass of the most abundant isotope in nano-u; charge carries minus the electron mass. -/
-def monoMass : Qty → Int
+def Nano.monoMass : Qty → Int
   | 0 => -548580  -- one unit of positive charge is one electron less
   | 1 => 1007825032  -- H-1
   | 2 => 4002603254  -- He-4
@@ -193,4 +197,4 @@ def monoMass : Qty → Int
   | 91 => 231035882500  -- Pa-231
   | _ => 0
 
-end BioCore.Strong
+end BioCore

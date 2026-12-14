@@ -1,14 +1,19 @@
-import BioCore.Core
+module
+
+public import BioCore.Core
 /-!
 # BioCore.Polymer
 
 Linear polymers made one unit at a time (RNA from nucleoside triphosphates, DNA from deoxynucleoside
 triphosphates, peptides from amino acids). One theorem covers every sequence of every length.
 -/
+
+@[expose] public section
+
 namespace BioCore
 
 /-- The chemistry of adding one unit to a linear polymer.
-`step_balanced` is the only chemical fact required: for each kind of unit, the activated monomer
+`step_isBalanced` is the only chemical fact required: for each kind of unit, the activated monomer
 has exactly the atoms and charge of the unit that stays in the chain plus the by-product. -/
 structure PolyChem (α : Type) where
   /-- activated building block consumed at each position -/
@@ -17,7 +22,7 @@ structure PolyChem (α : Type) where
   residue : α → Species
   /-- by-product released for each unit added -/
   leaving : Species
-  step_balanced : ∀ a, Balanced [(-1, monomer a), (1, residue a), (1, leaving)]
+  step_isBalanced : ∀ a, FSum.IsBalanced [(-1, monomer a), (1, residue a), (1, leaving)]
 
 /-- Composition of a starter extended by the units of `s`. -/
 def chainFormula {α : Type} (P : PolyChem α) (init : Formula) : List α → Formula
@@ -39,14 +44,14 @@ theorem elongation_core {α : Type} (P : PolyChem α) (init : Formula) (s : List
   induction s with
   | nil => simp [net, chainFormula]
   | cons a t ih =>
-    have hb := P.step_balanced a q
+    have hb := P.step_isBalanced a q
     simp only [net] at hb
     simp only [List.map_cons, net, chainFormula, amount_append]
     omega
 
 /-- **Templated synthesis conserves atoms and charge, for every sequence.** -/
-theorem elongation_balanced {α : Type} (P : PolyChem α) (init : Species) (s : List α)
-    (name : String) : Balanced (elongation P init s name) := by
+theorem elongation_isBalanced {α : Type} (P : PolyChem α) (init : Species) (s : List α)
+    (name : String) : FSum.IsBalanced (elongation P init s name) := by
   intro q
   have h := elongation_core P init.formula s q
   simp only [elongation, net_append, net, chain]

@@ -1,4 +1,6 @@
-import BioCore.Library.Reactions.Balanced
+module
+
+public import BioCore.Library.Reactions.Balanced
 /-!
 # BioCore.Library.Reactions.Statements
 
@@ -14,13 +16,16 @@ left to the kernel alone; the proof term is the same kind and uses no additional
     each step was taken from `rhea2ec.tsv` (Rhea release 143) by EC number, except step 1, which is
     RHEA:36495 (see `rx_choices_amendment_1.md`). The net conversion is written out, shown to have the
     same number of molecules of every species as the pathway, and proved balanced through
-    `pathNet_balanced`.
+    `pathNet_isBalanced`.
 (b) A `Reach` derivation: from one alpha-D-glucose and two ATP, four reactions fire one after another,
     none using a molecule that is absent.
 (c) An impossibility by conservation (`not_reach_of_net_ne`): no sequence of reactions from the whole
     list `balancedLibrary`, however long, turns the starting mixture of glycolysis into one with a
     third pyruvate.
 -/
+
+@[expose] public section
+
 namespace BioCore.Rhea
 open BioCore
 
@@ -47,24 +52,24 @@ def glycolysis : List (Int × FSum) :=
    (2, rhea_10300), (-2, rhea_14801), (-2, rhea_15901), (2, rhea_10164), (-2, rhea_18157)]
 
 /-- Every step is a library reaction with its own balance theorem. -/
-theorem glycolysis_steps_balanced : ∀ x ∈ glycolysis, Balanced x.2 := by
+theorem glycolysis_steps_isBalanced : ∀ x ∈ glycolysis, FSum.IsBalanced x.2 := by
   intro x hx
   simp only [glycolysis, List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rhea_36495_balanced
-  · exact rhea_11816_balanced
-  · exact rhea_16109_balanced
-  · exact rhea_14729_balanced
-  · exact rhea_18585_balanced
-  · exact rhea_10300_balanced
-  · exact rhea_14801_balanced
-  · exact rhea_15901_balanced
-  · exact rhea_10164_balanced
-  · exact rhea_18157_balanced
+  · exact rhea_36495_isBalanced
+  · exact rhea_11816_isBalanced
+  · exact rhea_16109_isBalanced
+  · exact rhea_14729_isBalanced
+  · exact rhea_18585_isBalanced
+  · exact rhea_10300_isBalanced
+  · exact rhea_14801_isBalanced
+  · exact rhea_15901_isBalanced
+  · exact rhea_10164_isBalanced
+  · exact rhea_18157_isBalanced
 
-/-- The pathway as a whole is balanced, by the general theorem `pathNet_balanced`. -/
-theorem glycolysis_pathway_balanced : Balanced (pathNet glycolysis) :=
-  pathNet_balanced glycolysis_steps_balanced
+/-- The pathway as a whole is balanced, by the general theorem `pathNet_isBalanced`. -/
+theorem glycolysis_pathway_isBalanced : FSum.IsBalanced (pathNet glycolysis) :=
+  pathNet_isBalanced glycolysis_steps_isBalanced
 
 /-- The net conversion, written out:
 alpha-D-glucose + 2 ADP + 2 phosphate + 2 NAD(+) → 2 pyruvate + 2 ATP + 2 NADH + 2 H2O + 2 H(+). -/
@@ -82,8 +87,8 @@ theorem glycolysis_net_amounts : ∀ q, net glycolysisNet q = net (pathNet glyco
   net_eq_of_check (by decide +kernel)
 
 /-- **The net conversion of glycolysis is balanced**, derived from the pathway theorem. -/
-theorem glycolysisNet_balanced : Balanced glycolysisNet :=
-  balanced_of_net_eq glycolysis_net_amounts glycolysis_pathway_balanced
+theorem glycolysisNet_isBalanced : FSum.IsBalanced glycolysisNet :=
+  balanced_of_net_eq glycolysis_net_amounts glycolysis_pathway_isBalanced
 
 /-! ## (b) A reachability derivation -/
 
@@ -134,6 +139,6 @@ theorem threePyruvate_unreachable : ¬ Reach balancedLibrary glycolysisStart thr
 `balancedLibrary` has exactly its 68 carbon atoms. -/
 theorem carbon_from_glycolysisStart (b : FSum) (h : Reach balancedLibrary glycolysisStart b) :
     net b 6 = 68 := by
-  rw [reach_conserves balancedLibrary_all h 6]; decide
+  rw [net_eq_of_reach balancedLibrary_all h 6]; decide
 
 end BioCore.Rhea

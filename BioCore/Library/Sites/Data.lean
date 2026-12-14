@@ -1,4 +1,6 @@
-import BioCore.Synthesis
+module
+
+public import BioCore.Synthesis
 /-!
 # BioCore.Library.Sites.Data
 
@@ -8,6 +10,9 @@ Pairs are (quantity, amount): 0 is charge, 1..118 atomic numbers, 1000 the gener
 Species are restated here (not imported from the reaction library, whose build takes about 23 minutes);
 the text of each definition is the one in `results/rx_species.tsv` where the species is there.
 -/
+
+@[expose] public section
+
 namespace BioCore.Sites.Sp
 open BioCore
 

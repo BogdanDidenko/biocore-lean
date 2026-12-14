@@ -1,5 +1,7 @@
-import BioCore.Synthesis
-import BioCore.Firing
+module
+
+public import BioCore.Synthesis
+public import BioCore.Firing
 /-!
 # BioCore.Library.Sites.Base
 
@@ -13,6 +15,9 @@ defined here. Nothing here is an axiom.
 * `natStr`, `joinStr`, `sepStr`: strings for derived names, written so that the kernel can
   evaluate them.
 -/
+
+@[expose] public section
+
 namespace BioCore.Sites
 open BioCore
 

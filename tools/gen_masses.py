@@ -1,4 +1,4 @@
-"""Regenerates BioCore/Strong/Masses.lean from the python package `periodictable` (pip install periodictable).
+"""Regenerates BioCore/Data/Masses.lean from the python package `periodictable` (pip install periodictable).
 For each element: the natural isotope of highest abundance, its mass number and its mass in nano-u."""
 import periodictable as pt, periodictable.constants as pc
 rows = []

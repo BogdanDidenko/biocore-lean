@@ -1,4 +1,6 @@
-import BioCore.Core
+module
+
+public import BioCore.Core
 /-!
 # BioCore.Library.Reactions.Species04
 
@@ -8,6 +10,9 @@ axiom copied from those files; the kernel checks what follows from it, not that 
 Pairs are (quantity, amount): 0 is charge, 1..118 atomic numbers, 1000 the generic group R, 1001 the generic halogen X,
 1002 the generic hydrogen acceptor A (rx_choices_amendment_1.md).
 -/
+
+@[expose] public section
+
 namespace BioCore.Rhea
 
 def c90768 : Species := ⟨"CHEBI:90768 3-[alpha-D-galactosyl-(1->6)-beta-D-galactosyl]-monooctanoyl-sn-glycerol", [(6, 23), (1, 42), (8, 14)]⟩

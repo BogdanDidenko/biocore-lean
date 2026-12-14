@@ -1,3 +1,5 @@
+module
+
 /-!
 # BioCore.Core
 
@@ -5,8 +7,11 @@ The trusted definitions of the chemistry layer and the general theorems about th
 Nothing here is statistical: a statement is either derived and accepted by the kernel, or it is not.
 
 Definitions a reader has to trust (about 30 lines): `Qty`, `Formula`, `amount`, `Species`, `FSum`,
-`net`, `Balanced`, `Feasible`, `Reach`. Everything else is proved from them.
+`net`, `FSum.IsBalanced`, `Feasible`, `Reach`. Everything else is proved from them.
 -/
+
+@[expose] public section
+
 namespace BioCore
 
 /-- A conserved quantity. `0` is electric charge, `1 … 118` are atomic numbers, and numbers from
@@ -38,7 +43,7 @@ def net : FSum → Qty → Int
   | (c, s) :: t, q => c * amount s.formula q + net t q
 
 /-- A reaction is balanced when it creates and destroys nothing: every element and charge nets to zero. -/
-def Balanced (r : FSum) : Prop := ∀ q, net r q = 0
+def FSum.IsBalanced (r : FSum) : Prop := ∀ q, net r q = 0
 
 /-! ## Additivity -/
 
@@ -68,16 +73,16 @@ theorem net_scale (k : Int) (r : FSum) (q : Qty) : net (scale k r) q = k * net r
     have ih' : net (List.map (fun p => (k * p.1, p.2)) t) q = k * net t q := ih
     simp [scale, net, ih', Int.mul_add, Int.mul_assoc]
 
-theorem balanced_append {a b : FSum} (ha : Balanced a) (hb : Balanced b) : Balanced (a ++ b) := by
+theorem FSum.IsBalanced.append {a b : FSum} (ha : FSum.IsBalanced a) (hb : FSum.IsBalanced b) : FSum.IsBalanced (a ++ b) := by
   intro q; rw [net_append, ha q, hb q]; rfl
 
-theorem balanced_scale (k : Int) {r : FSum} (h : Balanced r) : Balanced (scale k r) := by
+theorem FSum.IsBalanced.scale (k : Int) {r : FSum} (h : FSum.IsBalanced r) : FSum.IsBalanced (scale k r) := by
   intro q; rw [net_scale, h q]; simp
 
 /-! ## A decision procedure for balance, proved correct
 
-`balancedB` checks only the quantities that occur in the reaction. The two theorems below show
-that this finite check is equivalent to `Balanced`, which quantifies over every quantity. -/
+`FSum.isBalancedB` checks only the quantities that occur in the reaction. `FSum.isBalancedB_eq_true_iff`
+shows that this finite check is equivalent to `FSum.IsBalanced`, which quantifies over every quantity. -/
 
 /-- Quantities named in a formula. -/
 def fkeys (f : Formula) : List Qty := f.map (·.1)
@@ -110,22 +115,23 @@ theorem net_eq_zero_of_not_mem {r : FSum} {q : Qty} (h : q ∉ keys r) : net r q
     simp [net, amount_eq_zero_of_not_mem hs, ih ht]
 
 /-- The finite check: every quantity that occurs nets to zero. -/
-def balancedB (r : FSum) : Bool := (keys r).all (fun q => net r q == 0)
+def FSum.isBalancedB (r : FSum) : Bool := (keys r).all (fun q => net r q == 0)
 
-theorem balanced_of_check {r : FSum} (h : balancedB r = true) : Balanced r := by
-  intro q
-  by_cases hq : q ∈ keys r
-  · have h2 := (List.all_eq_true.mp h) q hq
-    simpa using h2
-  · exact net_eq_zero_of_not_mem hq
+/-- The finite check agrees with the definition, which quantifies over every quantity. -/
+theorem FSum.isBalancedB_eq_true_iff {r : FSum} : FSum.isBalancedB r = true ↔ FSum.IsBalanced r := by
+  constructor
+  · intro h q
+    by_cases hq : q ∈ keys r
+    · have h2 := (List.all_eq_true.mp h) q hq
+      simpa using h2
+    · exact net_eq_zero_of_not_mem hq
+  · intro h
+    apply List.all_eq_true.mpr
+    intro q _
+    simp [h q]
 
-theorem check_of_balanced {r : FSum} (h : Balanced r) : balancedB r = true := by
-  apply List.all_eq_true.mpr
-  intro q _
-  simp [h q]
-
-instance (r : FSum) : Decidable (Balanced r) :=
-  decidable_of_iff (balancedB r = true) ⟨balanced_of_check, check_of_balanced⟩
+instance (r : FSum) : Decidable (FSum.IsBalanced r) :=
+  decidable_of_iff (FSum.isBalancedB r = true) FSum.isBalancedB_eq_true_iff
 
 /-! ## Pathways and reachability -/
 
@@ -135,15 +141,15 @@ def pathNet : List (Int × FSum) → FSum
   | (k, r) :: t => scale k r ++ pathNet t
 
 /-- A pathway built from balanced reactions is balanced. -/
-theorem pathNet_balanced {p : List (Int × FSum)} (h : ∀ x ∈ p, Balanced x.2) :
-    Balanced (pathNet p) := by
+theorem pathNet_isBalanced {p : List (Int × FSum)} (h : ∀ x ∈ p, FSum.IsBalanced x.2) :
+    FSum.IsBalanced (pathNet p) := by
   induction p with
   | nil => intro q; rfl
   | cons hd t ih =>
     obtain ⟨k, r⟩ := hd
-    have hr : Balanced r := h (k, r) (by simp)
-    have ht : ∀ x ∈ t, Balanced x.2 := fun x hx => h x (by simp [hx])
-    exact balanced_append (balanced_scale k hr) (ih ht)
+    have hr : FSum.IsBalanced r := h (k, r) (by simp)
+    have ht : ∀ x ∈ t, FSum.IsBalanced x.2 := fun x hx => h x (by simp [hx])
+    exact FSum.IsBalanced.append (FSum.IsBalanced.scale k hr) (ih ht)
 
 /-- Number of molecules of the species called `nm` in a state. -/
 def count : FSum → String → Int
@@ -161,7 +167,7 @@ inductive Reach (L : List FSum) : FSum → FSum → Prop where
 
 /-- Conservation: whatever is reached through balanced reactions has exactly the atoms and the
 charge of the starting state. -/
-theorem reach_conserves {L : List FSum} (hL : ∀ r ∈ L, Balanced r) {a b : FSum}
+theorem net_eq_of_reach {L : List FSum} (hL : ∀ r ∈ L, FSum.IsBalanced r) {a b : FSum}
     (h : Reach L a b) : ∀ q, net b q = net a q := by
   induction h with
   | refl a => intro q; rfl
@@ -171,8 +177,8 @@ theorem reach_conserves {L : List FSum} (hL : ∀ r ∈ L, Balanced r) {a b : FS
 
 /-- Impossibility from conservation: a state with a different amount of any element, or a different
 charge, cannot be reached, whatever the pathway. -/
-theorem not_reach_of_net_ne {L : List FSum} (hL : ∀ r ∈ L, Balanced r) {a b : FSum} {q : Qty}
+theorem not_reach_of_net_ne {L : List FSum} (hL : ∀ r ∈ L, FSum.IsBalanced r) {a b : FSum} {q : Qty}
     (hne : net b q ≠ net a q) : ¬ Reach L a b :=
-  fun h => hne (reach_conserves hL h q)
+  fun h => hne (net_eq_of_reach hL h q)
 
 end BioCore

@@ -1,9 +1,14 @@
+module
+
 /-!
 # BioCore.Alphabet
 
 Names of the building blocks of the three linear polymers. They are labels: each label gets its ChEBI
 species in `BioCore.Synthesis`. Nothing here says how one polymer is read from another.
 -/
+
+@[expose] public section
+
 namespace BioCore
 
 /-- The four deoxynucleotide units. -/

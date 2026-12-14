@@ -1,4 +1,6 @@
-import BioCore.Core
+module
+
+public import BioCore.Core
 /-!
 # BioCore.Data.Monomers
 
@@ -8,6 +10,9 @@ http://www.ebi.ac.uk/chebi). Each line is a data axiom: the kernel checks what f
 formulas and charges, not that they describe the real molecule.
 Pairs are (quantity, amount): quantity 0 is charge, otherwise the atomic number.
 -/
+
+@[expose] public section
+
 namespace BioCore.Chebi
 
 def c15377 : Species := ⟨"CHEBI:15377 water", [(1, 2), (8, 1)]⟩

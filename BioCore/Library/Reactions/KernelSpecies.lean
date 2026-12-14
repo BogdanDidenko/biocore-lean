@@ -1,7 +1,12 @@
-import BioCore.Data.Monomers
-import BioCore.Library.Reactions.Species
+module
+
+public import BioCore.Data.Monomers
+public import BioCore.Library.Reactions.Species
 /-! GENERATED: a species of the kernel (`BioCore.Chebi`) and the library species with the same
 ChEBI accession (`BioCore.Rhea`) are the same term, wherever the library has that accession. -/
+
+@[expose] public section
+
 namespace BioCore.Rhea
 
 theorem kernel_c15377 : BioCore.Chebi.c15377 = c15377 := rfl

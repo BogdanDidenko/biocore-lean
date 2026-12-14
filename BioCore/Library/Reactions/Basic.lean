@@ -1,4 +1,6 @@
-import BioCore.Core
+module
+
+public import BioCore.Core
 /-!
 # BioCore.Library.Reactions.Basic
 
@@ -15,6 +17,9 @@ changed; every statement is proved from the definitions of `BioCore.Core`.
 * `names`, `count_eq_zero_of_not_mem`, `count_eq_of_check`, `net_eq_of_check`, `balanced_of_net_eq`:
   finite checks that two formal sums have the same molecule counts / the same net amounts.
 -/
+
+@[expose] public section
+
 namespace BioCore.Rhea
 open BioCore
 
@@ -30,16 +35,16 @@ theorem pseudo_qty_separate :
     qtyR ≠ qtyX ∧ qtyR ≠ qtyA ∧ qtyX ≠ qtyA ∧ 1000 ≤ qtyR ∧ 1000 ≤ qtyX ∧ 1000 ≤ qtyA ∧ 118 < 1000 := by
   decide
 
-theorem bal_nil : ∀ r ∈ ([] : List FSum), Balanced r := fun _ h => nomatch h
+theorem bal_nil : ∀ r ∈ ([] : List FSum), FSum.IsBalanced r := fun _ h => nomatch h
 
-theorem bal_cons {x : FSum} {l : List FSum} (hx : Balanced x) (hl : ∀ r ∈ l, Balanced r) :
-    ∀ r ∈ x :: l, Balanced r := fun r h => by
+theorem bal_cons {x : FSum} {l : List FSum} (hx : FSum.IsBalanced x) (hl : ∀ r ∈ l, FSum.IsBalanced r) :
+    ∀ r ∈ x :: l, FSum.IsBalanced r := fun r h => by
   cases h with
   | head => exact hx
   | tail _ h' => exact hl r h'
 
-theorem bal_append {l m : List FSum} (hl : ∀ r ∈ l, Balanced r) (hm : ∀ r ∈ m, Balanced r) :
-    ∀ r ∈ l ++ m, Balanced r := fun r h => (List.mem_append.mp h).elim (hl r) (hm r)
+theorem bal_append {l m : List FSum} (hl : ∀ r ∈ l, FSum.IsBalanced r) (hm : ∀ r ∈ m, FSum.IsBalanced r) :
+    ∀ r ∈ l ++ m, FSum.IsBalanced r := fun r h => (List.mem_append.mp h).elim (hl r) (hm r)
 
 instance instDecidableFeasible (st r : FSum) : Decidable (Feasible st r) := by
   unfold Feasible; infer_instance
@@ -79,7 +84,7 @@ theorem net_eq_of_check {a b : FSum}
     rw [net_eq_zero_of_not_mem ha, net_eq_zero_of_not_mem hb]
 
 /-- A formal sum with the same net amounts as a balanced one is balanced. -/
-theorem balanced_of_net_eq {a b : FSum} (h : ∀ q, net a q = net b q) (hb : Balanced b) : Balanced a :=
+theorem balanced_of_net_eq {a b : FSum} (h : ∀ q, net a q = net b q) (hb : FSum.IsBalanced b) : FSum.IsBalanced a :=
   fun q => (h q).trans (hb q)
 
 end BioCore.Rhea

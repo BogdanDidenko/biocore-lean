@@ -8,6 +8,21 @@ The choice of ChEBI entry for each building block is the table MONOMERS below.
 """
 import argparse, re, sys
 import pandas as pd
+def to_module(text):
+    """Lean module header: `module`, `public import`, and `@[expose] public section` after the header comment."""
+    lines = text.split("\n"); out = ["module", ""]; i = 0
+    while i < len(lines) and (lines[i].startswith("import ") or lines[i].strip() == ""):
+        if lines[i].startswith("import "): out.append("public " + lines[i])
+        i += 1
+    if i < len(lines) and lines[i].startswith("/-!"):
+        while True:
+            out.append(lines[i])
+            if lines[i].rstrip().endswith("-/"): i += 1; break
+            i += 1
+    out += ["", "@[expose] public section", ""]
+    while i < len(lines) and lines[i].strip() == "": i += 1
+    return "\n".join(out + lines[i:])
+
 
 ELEMS = ("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr "
          "Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb "
@@ -83,7 +98,7 @@ def main():
         lines.append(f'def c{acc.split(":")[1]} : Species := ⟨"{nm}", [{lst}]⟩')
         table.append(dict(chebi=acc, name=row.an, formula=row.formula, charge=q))
     lines += ["", "end BioCore.Chebi", ""]
-    open(f"{a.out}/Monomers.lean", "w").write("\n".join(lines))
+    open(f"{a.out}/Monomers.lean", "w").write(to_module("\n".join(lines)))
     pd.DataFrame(table).to_csv(a.table, sep="\t", index=False)
 
 

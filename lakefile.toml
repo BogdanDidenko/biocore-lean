@@ -1,5 +1,20 @@
 name = "biocore"
 defaultTargets = ["BioCore"]
 
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Theory (BioCore/Chemistry, BioCore/Bridge: on Mathlib) and data (the rest: no Mathlib import).
 [[lean_lib]]
 name = "BioCore"
+globs = ["BioCore", "BioCore.+"]
+
+# Checks on real material, the must-fail file and the axioms audit.
+[[lean_lib]]
+name = "BioCoreTest"
+globs = ["BioCoreTest.+"]

@@ -1,4 +1,6 @@
-import BioCore.Library.Sites.SiteProtein
+module
+
+public import BioCore.Library.Sites.SiteProtein
 /-!
 # BioCore.Library.Sites.Marks
 
@@ -16,7 +18,7 @@ an axiom and nothing here is data.
   bridged species (`form`) or the reverse (`break`).
 * `MarkRxn`: a residue-level lemma for a Rhea record with any number of protein participants; `bal` is
   the one chemical fact, checked by the kernel on the residues.
-* `mark_iff`, `mark_balanced`: **the reaction written on proteins, at any eligible sites of any
+* `mark_iff`, `mark_isBalanced`: **the reaction written on proteins, at any eligible sites of any
   sequences, is balanced exactly when it is balanced on the residues.** For a single internal residue
   this is `site_rxn_iff` of the shared core (`mark_at_one`).
 * Several marks on one protein: `setAll_perm` (the resulting protein, name and formula, does not depend
@@ -25,6 +27,9 @@ an axiom and nothing here is data.
   unmodified protein plus the residue differences), `one_one_commute` (two marks at different sites
   can be made in either order and each step stays eligible).
 -/
+
+@[expose] public section
+
 namespace BioCore.Sites
 open BioCore
 
@@ -33,7 +38,7 @@ open BioCore
 /-- Two formulas hold the same amount of every element and the same charge. -/
 def SameF (f g : Formula) : Prop := ∀ q, amount f q = amount g q
 
-theorem sameF_iff (f g : Formula) : SameF f g ↔ Balanced [(1, ⟨"", f⟩), (-1, ⟨"", g⟩)] := by
+theorem sameF_iff (f g : Formula) : SameF f g ↔ FSum.IsBalanced [(1, ⟨"", f⟩), (-1, ⟨"", g⟩)] := by
   constructor
   · intro h q; have := h q; simp only [net]; omega
   · intro h q; have := h q; simp only [net] at this; omega
@@ -51,7 +56,7 @@ theorem NetEq.trans {a b c : FSum} (h1 : NetEq a b) (h2 : NetEq b c) : NetEq a c
 theorem NetEq.append {a b c d : FSum} (h1 : NetEq a b) (h2 : NetEq c d) : NetEq (a ++ c) (b ++ d) := by
   intro q; rw [net_append, net_append, h1 q, h2 q]
 
-theorem netEq_iff (a b : FSum) : NetEq a b ↔ Balanced (a ++ scale (-1) b) := by
+theorem netEq_iff (a b : FSum) : NetEq a b ↔ FSum.IsBalanced (a ++ scale (-1) b) := by
   constructor
   · intro h q; rw [net_append, net_scale, h q]; omega
   · intro h q; have := h q; rw [net_append, net_scale] at this; omega
@@ -60,7 +65,7 @@ instance instDecidableNetEq (a b : FSum) : Decidable (NetEq a b) :=
   decidable_of_iff _ (netEq_iff a b).symm
 
 /-- Net-equal sums are balanced together. -/
-theorem balanced_congr {a b : FSum} (h : NetEq a b) : Balanced a ↔ Balanced b := by
+theorem balanced_congr {a b : FSum} (h : NetEq a b) : FSum.IsBalanced a ↔ FSum.IsBalanced b := by
   constructor <;> intro hb q
   · rw [← h q]; exact hb q
   · rw [h q]; exact hb q
@@ -233,7 +238,7 @@ theorem protTerms_netEq : ∀ (ps : List Part) (xs : List Place), AllEligible ps
 /-- **Any reaction on proteins, at any eligible sites, with any co-substrates, is balanced exactly
 when it is balanced on the residues.** -/
 theorem mark_iff (ps : List Part) (xs : List Place) (h : AllEligible ps xs) (co : FSum) :
-    Balanced (protTerms ps xs ++ co) ↔ Balanced (partsTerms ps ++ co) :=
+    FSum.IsBalanced (protTerms ps xs ++ co) ↔ FSum.IsBalanced (partsTerms ps ++ co) :=
   balanced_congr (NetEq.append (protTerms_netEq ps xs h) (NetEq.refl co))
 
 /-- A residue-level lemma: the protein participants of a reaction (as parts), the other terms, and
@@ -242,14 +247,14 @@ structure MarkRxn where
   name : String
   parts : List Part
   co : FSum
-  bal : Balanced (partsTerms parts ++ co)
+  bal : FSum.IsBalanced (partsTerms parts ++ co)
 
 /-- The reaction of the lemma written on proteins at the given places. -/
 def MarkRxn.at (R : MarkRxn) (xs : List Place) : FSum := protTerms R.parts xs ++ R.co
 
 /-- **The modification theorem**: at any eligible places the reaction on the proteins is balanced. -/
-theorem mark_balanced (R : MarkRxn) (xs : List Place) (h : AllEligible R.parts xs) :
-    Balanced (R.at xs) := (mark_iff R.parts xs h R.co).mpr R.bal
+theorem mark_isBalanced (R : MarkRxn) (xs : List Place) (h : AllEligible R.parts xs) :
+    FSum.IsBalanced (R.at xs) := (mark_iff R.parts xs h R.co).mpr R.bal
 
 /-- For one internal residue the statement is the one of the shared core (`site_rxn_iff`). -/
 theorem mark_at_one (aa : AA) (src dst : Species) (co : FSum) (P : SProt) (i j : Nat) :

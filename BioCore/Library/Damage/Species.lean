@@ -1,4 +1,6 @@
-import BioCore.Synthesis
+module
+
+public import BioCore.Synthesis
 /-!
 # BioCore.Library.Damage.Species
 
@@ -11,6 +13,9 @@ text as `results/rx_species.tsv`; species of the kernel are the kernel's constan
 RULE-DERIVED species (section at the end) are NOT ChEBI entries: their formula is computed from a ChEBI free compound by the
 rule named in the name string (dg_choices.md section 3), and every statement that uses one depends on that rule.
 -/
+
+@[expose] public section
+
 namespace BioCore.Damage.Sp
 open BioCore
 

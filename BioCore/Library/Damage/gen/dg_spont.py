@@ -9,6 +9,21 @@ Read depth of every PubMed source: abstract, read in this track, unless stated o
 """
 import argparse, csv, os, re, sys
 import pandas as pd
+def to_module(text):
+    """Lean module header: `module`, `public import`, and `@[expose] public section` after the header comment."""
+    lines = text.split("\n"); out = ["module", ""]; i = 0
+    while i < len(lines) and (lines[i].startswith("import ") or lines[i].strip() == ""):
+        if lines[i].startswith("import "): out.append("public " + lines[i])
+        i += 1
+    if i < len(lines) and lines[i].startswith("/-!"):
+        while True:
+            out.append(lines[i])
+            if lines[i].rstrip().endswith("-/"): i += 1; break
+            i += 1
+    out += ["", "@[expose] public section", ""]
+    while i < len(lines) and lines[i].strip() == "": i += 1
+    return "\n".join(out + lines[i:])
+
 ap = argparse.ArgumentParser(); ap.add_argument("--repo", required=True); ap.add_argument("--out", required=True)
 a = ap.parse_args()
 sp = pd.read_csv(os.path.join(a.out, "dg_species.csv"), dtype=str).fillna("")
@@ -189,7 +204,7 @@ L = ["import BioCore.Library.Damage.Species", "import BioCore.Library.Damage.Bas
      "names) and proved balanced. Each docstring names the source for the claim that the reaction occurs without an enzyme.",
      "THAT CLAIM IS AN ASSUMPTION copied from the source; the kernel checks only the element and charge balance.",
      "Read depth of every PubMed source: abstract, unless the docstring says otherwise.",
-     "For each reaction: `Balanced`, one false variant, and the proof that the false variant is refused. Reactions that are",
+     "For each reaction: `FSum.IsBalanced`, one false variant, and the proof that the false variant is refused. Reactions that are",
      "unbalanced as usually written are kept, with the proof that they are unbalanced, next to their corrected form.", "-/",
      "namespace BioCore.Damage.Spont", "open BioCore BioCore.Damage BioCore.Damage.Sp", ""]
 rows, bad = [], []
@@ -200,18 +215,18 @@ for r in R:
     L.append(f"/-- {r['cls']} · {r['title']}.\nSource (no enzyme): {r['src']}.{r['note']}\nReaction: {eqtext(r['terms'])} -/")
     L.append(f"def {r['name']} : FSum :=\n  {lean(r['terms'])}")
     if r["kind"] == "balanced":
-        L.append(f"theorem {r['name']}_balanced : Balanced {r['name']} := by decide")
+        L.append(f"theorem {r['name']}_isBalanced : FSum.IsBalanced {r['name']} := by decide")
         fw, ft = r["false"]
         if not imbalance(ft): bad.append((r["name"] + "_false", "is balanced"))
         L.append(f"/-- False variant of `{r['name']}`: {fw}.\nWritten: {eqtext(ft)} -/")
         L.append(f"def {r['name']}_false : FSum :=\n  {lean(ft)}")
-        L.append(f"theorem {r['name']}_false_refused : ¬ Balanced {r['name']}_false := by decide")
+        L.append(f"theorem {r['name']}_false_refused : ¬ FSum.IsBalanced {r['name']}_false := by decide")
         rows.append(dict(identifier="dg:" + r["name"], kind="spontaneous reaction", event_class=r["cls"], source=r["src"], outcome="PROVED_BALANCED", level="K",
-                         theorem=f"BioCore.Damage.Spont.{r['name']}_balanced", false_variant=f"BioCore.Damage.Spont.{r['name']}_false_refused ({fw})",
+                         theorem=f"BioCore.Damage.Spont.{r['name']}_isBalanced", false_variant=f"BioCore.Damage.Spont.{r['name']}_false_refused ({fw})",
                          equation=eqtext(r["terms"]), uses_rule_species=any(i.startswith("r") for _, i in r["terms"]), note=r["note"].strip()))
     else:
         L.append("/-- **Proved unbalanced as written.** -/")
-        L.append(f"theorem {r['name']}_unbalanced : ¬ Balanced {r['name']} := by decide")
+        L.append(f"theorem {r['name']}_unbalanced : ¬ FSum.IsBalanced {r['name']} := by decide")
         rows.append(dict(identifier="dg:" + r["name"], kind="spontaneous reaction as usually written", event_class=r["cls"], source=r["src"], outcome="PROVED_UNBALANCED", level="K",
                          theorem=f"BioCore.Damage.Spont.{r['name']}_unbalanced", false_variant="(the statement is itself the refused form)",
                          equation=eqtext(r["terms"]), uses_rule_species=any(i.startswith("r") for _, i in r["terms"]), note=r["note"].strip(),
@@ -222,11 +237,11 @@ L.append("/-- The spontaneous reactions of this file that are proved balanced, i
 L.append("def spont : List FSum :=\n  [" + ", ".join(bal) + "]")
 proof = "bal_nil"
 for n in reversed(bal):
-    proof = f"bal_cons {n}_balanced ({proof})"
-L.append(f"theorem spont_balanced : ∀ r ∈ spont, Balanced r :=\n  {proof}")
+    proof = f"bal_cons {n}_isBalanced ({proof})"
+L.append(f"theorem spont_isBalanced : ∀ r ∈ spont, FSum.IsBalanced r :=\n  {proof}")
 L += ["", "end BioCore.Damage.Spont", ""]
 if bad:
     print("PREDICTION MISMATCH", bad); sys.exit(1)
-open(os.path.join(a.repo, "BioCore/Library/Damage/Spontaneous.lean"), "w", encoding="utf-8").write("\n".join(L))
+open(os.path.join(a.repo, "BioCore/Library/Damage/Spontaneous.lean"), "w", encoding="utf-8").write(to_module("\n".join(L)))
 pd.DataFrame(rows).to_csv(os.path.join(a.out, "dg_spont_rows.csv"), index=False)
 print("spontaneous:", len(R), "balanced", len(bal), "unbalanced as written", len(R) - len(bal))

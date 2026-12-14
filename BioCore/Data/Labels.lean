@@ -1,11 +1,11 @@
 module
 
-public import BioCore.Data.Measure
+public import BioCore.Data.Mass
 /-!
 # BioCore.Data.Labels
 
 Isotope-labelled compositions, computable by the kernel. A heavy isotope is a quantity of its own
-(`BioCore.Data.Isotopes`), conserved in every chemical step like an element; nuclear change is outside the
+(`BioCore.Tables.Isotopes`), conserved in every chemical step like an element; nuclear change is outside the
 admitted steps.
 
 * `substitute f k n` : `n` atoms of the element of isotope `k` replaced by atoms of `k`.
@@ -16,7 +16,7 @@ admitted steps.
   `BioCore.Chemistry.Mass.exactMass_append_exchange`.
 
 Budgets of labelled atoms in every admissible world are theorems of the theory layer
-(`BioCore.Chemistry.Stoichiometry.Budget`), reached from here through `BioCore.Bridge.Species`.
+(`BioCore.Theory.Budget`), reached from here through `BioCore.Bridge`.
 
 Not stated here, because it is not absolute: product enrichment at most input enrichment (isotope
 fractionation); any statement about which positions a label can reach (it would need a declared atom map,

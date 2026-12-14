@@ -1,4 +1,4 @@
-"""Generate BioCore/Data/Isotopes.lean: masses of selected heavy stable isotopes in nano-u.
+"""Generate BioCore/Tables/Isotopes.lean: masses of selected heavy stable isotopes in nano-u.
 Source: python package periodictable (AME 2020, Wang et al. 2021, Chinese Physics C 45, 030003).
 Key of an isotope: 100000 + 1000 * Z + A."""
 import periodictable as pt, sys
@@ -23,8 +23,8 @@ for sym,A in ISO:
     el=getattr(pt,sym); iso=el[A]
     rows.append((100000+1000*el.number+A, el.number, A, round(iso.mass*1e9), f"{sym}-{A}", iso.mass))
 out=[]
-out.append("import BioCore.Data.Masses")
-out.append("/-!\n# BioCore.Data.Isotopes\n\nGENERATED DATA (tools/gen_isotopes.py). Masses of selected heavy stable isotopes in nano-u, rounded to\nthe nearest integer (rounding error at most 0.5 nu per atom). An isotope of element `Z` with mass number `A`\nhas the quantity key `100000 + 1000 * Z + A`; the plain element key `Z` stands for the most abundant isotope\n(see `Masses`).\n\nSource: python package `periodictable` " + pt.__version__ + " (AME 2020 atomic mass evaluation, Wang et al. 2021, Chinese\nPhysics C 45, 030003).\n\nThese are data. The kernel checks what follows from them, not that they are the true masses.\n-/\nnamespace BioCore\n")
+out.append("import BioCore.Tables.Masses")
+out.append("/-!\n# BioCore.Tables.Isotopes\n\nGENERATED DATA (tools/gen_isotopes.py). Masses of selected heavy stable isotopes in nano-u, rounded to\nthe nearest integer (rounding error at most 0.5 nu per atom). An isotope of element `Z` with mass number `A`\nhas the quantity key `100000 + 1000 * Z + A`; the plain element key `Z` stands for the most abundant isotope\n(see `Masses`).\n\nSource: python package `periodictable` " + pt.__version__ + " (AME 2020 atomic mass evaluation, Wang et al. 2021, Chinese\nPhysics C 45, 030003).\n\nThese are data. The kernel checks what follows from them, not that they are the true masses.\n-/\nnamespace BioCore\n")
 out.append("/-- Key of the isotope of element `z` with mass number `a`. -/\ndef isoKey (z a : Nat) : Qty := 100000 + 1000 * z + a\n")
 out.append("/-- The heavy isotopes in the table: (key, element, mass number). -/\ndef heavyIsotopes : List (Qty × Qty × Int) := [" + ", ".join(f"({k}, {z}, {a})" for k,z,a,_,_,_ in rows) + "]\n")
 out.append("/-- Mass in nano-u: the heavy isotopes of the table, otherwise `Nano.monoMass`. -/\ndef Nano.isoMass : Qty → Int")

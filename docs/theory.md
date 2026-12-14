@@ -1,0 +1,83 @@
+# Theory: impossibility theorems over the real numbers
+
+A verdict of this library says that something CANNOT be, for every chain of processes, known or unknown, from one explicit axiom. It is not statistical, and it is not relative to a knowledge base. The law enters as the definition of an admissible step, never as a Lean `axiom`.
+
+The theorems are in `BioCore/Theory/`, stated on Mathlib over commutative rings, ordered rings and the real numbers, with the names of Mathlib and of `facebookresearch/atlas-lean` where the notion exists there.
+
+## What the statements rest on
+
+| Basis | Where |
+|---|---|
+| conservation of every chemical element | `Theory/Conservation.lean` (Axiom C: a row of the composition matrix per element) |
+| conservation of electric charge | the charge row of the composition matrix (quantity 0 of the data layer) |
+| conservation of isotopes (an isotope is a row of its own) | `Theory/Budget.lean`; data: `Tables/Isotopes.lean`, `Data/Labels.lean` |
+| conservation of nucleon number and of every other weighted sum of conserved totals | `dotProduct_mulVec_eq_of_reflTransGen`, `netMass_eq_zero_of_isBalanced` |
+| molecular mass from a declared composition and a mass table | `Theory/ExactMass.lean`, `Theory/PolymerMass.lean` |
+| composition of these constraints | `Theory/Impossibility.lean`, `Theory/Certificate.lean` |
+
+## The axiom (definition of an admissible step)
+
+Species are indexed by a finite type `ι`, balance coordinates by a type `κ`, and `A : Matrix κ ι R` is the composition matrix. A state is a vector of amounts `ι → R`.
+
+| Axiom | Definition | Statement |
+|---|---|---|
+| C | `ChemStep A a b := ∃ ν, IsBalanced A ν ∧ b = a + ν` | a chemical step changes the state by a vector with zero total of every balance coordinate; no list of reactions is involved, and amounts and extents are real numbers |
+
+A chain is `Relation.ReflTransGen (ChemStep A) a b`. A world is any relation `r` on states; it is admissible when every step of it is a chemical step (`IsAdmissible A r`).
+
+## Files
+
+| File | Namespace | Content |
+|---|---|---|
+| `Theory/Balance.lean` | `BioCore.Chemistry.Stoichiometry` | `IsBalanced A ν := A *ᵥ ν = 0`; `amountAfterExtents`; balanced reactions advanced by arbitrary extents conserve every coordinate (`mulVec_amountAfterExtents_of_isBalanced`); a reaction balanced over `ℤ` is balanced over every commutative ring (`IsBalanced.intCast`) |
+| `Theory/Impossibility.lean` | same | three impossibility forms for any relation: a conserved, a monotone, a stable quantity (`not_reflTransGen_of_conserved`, `not_reflTransGen_of_monotone`, `not_reflTransGen_of_stable`) |
+| `Theory/Conservation.lean` | same | Axiom C; conservation along every chain; the limit theorems below; admissible worlds; weighted sums; no combination of balanced reactions changes a total (`not_exists_mulVec_eq_of_isBalanced`) |
+| `Theory/Budget.lean` | same | products observed next to an unknown non-negative remainder hold at most the starting total of each non-negative coordinate, in every admissible world (`budget_bound`, `not_observed_of_budget_lt`); the converse (`exists_observed_iff`) |
+| `Theory/Certificate.lean` | same | certificates for systems of linear constraints (`not_exists_flux_of_certificate`, `not_exists_le_of_certificate`); budget rows derived from Axiom C combined with measurement rows (`not_observed_of_composite_certificate`); two amounts that share an unknown factor (`not_exists_shared_factor`) |
+| `Theory/ExactMass.lean` | `BioCore.Chemistry.Mass` | `exactMass m f` for a real mass table; error bound under a table within an allowance (`abs_exactMass_sub_le`); refusal for every such table (`exactMass_notMem_Icc`); two masses that share an unknown composition (`pair_impossible`); isotope exchange (`exactMass_append_exchange`); mass is a function of the amounts (`exactMass_congr`); a balanced reaction has zero net mass under every mass table (`netMass_eq_zero_of_isBalanced`); the mass range of every unknown composition change within declared bounds (`exactMass_mem_Icc_of_bounds`) |
+| `Theory/PolymerMass.lean` | `BioCore.Chemistry.Polymer` | for every sequence of units and every mass table: mass of a chain from its residues and from its monomers; zero net mass of the synthesis |
+| `Bridge.lean` | `BioCore.Bridge` | `isBalanced_iff : FSum.IsBalanced r ↔ IsBalanced (compositionMatrix r) (coeff r)`, `isBalanced_real`; a kernel-checked difference of one total excludes every chain over `ℝ` (`not_reflTransGen_of_net_ne`); a kernel-checked budget excess excludes the observation (`not_observed_of_net_lt`); a kernel-checked mass miss in whole nano-u is a refusal for every real mass table within the allowance (`exactMass_notMem_Icc_of_misses`, `pair_impossible_of_misses`, `Refuted`, `PairRefuted`) |
+
+## What the limit theorems say
+
+- **Axiom C is exactly conservation of totals** (`reflTransGen_chemStep_iff`): a state is reachable by some chain if and only if every balance coordinate agrees. It excludes a claimed state if and only if some conserved total differs, and it excludes nothing else.
+- **A verdict holds in every admissible world** (`IsAdmissible.not_reflTransGen`), whatever reactions that world contains; the world generated by any set of balanced reactions is admissible (`isAdmissible_reactionStep`). Adding unknown reactions never overturns a verdict.
+- **A verdict is relative to the declared boundary** (`exists_input_reflTransGen`): for every start and every claimed state there is an added input that makes the claim reachable.
+- **Budgets are all that Axiom C says about a partial observation** (`exists_observed_iff`): if every coordinate has a unit species, products are observable next to some non-negative remainder exactly when they fit the budget of every coordinate.
+- **A single mass excludes nothing when the composition is unknown** (`Nano.exists_formula_exactMass_eq`, data layer): every whole mass in nano-u is the table mass of some signed composition of hydrogen and oxygen.
+- **Differences and bounds survive** (`pair_impossible`, `add_exactMass_notMem_Icc_of_bounds`): two masses that share an unknown composition cannot both hold when their difference misses the mass of the declared composition difference; an unknown change within declared bounds has a bounded mass.
+
+## The data layer
+
+`BioCore/Data/` is integer and decided by kernel computation; it does not import Mathlib.
+
+| File | Content |
+|---|---|
+| `Data/Core.lean` | `Qty` (0 = charge, atomic numbers, isotope keys, generic groups from 1000), `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced` with a decision procedure proved correct (`FSum.isBalancedB_eq_true_iff`); `Feasible`, `Reach` and conservation along it (`net_eq_of_reach`, `not_reach_of_net_ne`) |
+| `Data/Polymer.lean` | `PolyChem`: adding one unit to a linear polymer; `elongation_isBalanced` for every sequence of units |
+| `Data/Synthesis.lean` | the unit names (`DNt`, `RNt`, `AA`, labels only) and their ChEBI species; `rnaSynthesisRxn_isBalanced`, `dnaSynthesisRxn_isBalanced`, `peptideRxn_isBalanced` |
+| `Data/Mass.lean` | `weightedSum`; `Nano.exactMass`, `nominalMass`; a printed mass as `Nano.Interval`; `Nano.Misses` (decidable) and `Nano.Agrees`; the allowances |
+| `Data/Labels.lean` | isotope-labelled compositions: `substitute`, `le_amount_of_substitute`, `Nano.exactMass_substitute` |
+| `Data/Peptide.lean` | `peptideFormula`, `neutral`, `protonated`, `Nano.exactMass_protonated` |
+
+## What has to be trusted
+
+1. The Lean kernel (release 4.36.0), and Mathlib at tag `v4.36.0`, whose proofs the same kernel checks.
+2. The definitions: `Qty`, `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced`, `PolyChem`, `weightedSum`, `Nano.allowance`, `Nano.Misses` in the data layer; `IsBalanced`, `ChemStep`, `IsAdmissible`, `Observed`, `exactMass` in the theory.
+3. The data in `BioCore/Tables/` and in the species files: formulas and charges copied from ChEBI, masses from the AME 2020 evaluation. The kernel checks what follows from them, not that they describe the real molecule.
+
+The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+
+## Tests
+
+`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses. 18 named theorems and 48 examples. Each file ends with false variants of its claims, proved false.
+
+## Limits
+
+- Every verdict is only as good as the declared data: formulas, charges and the mass table are copied from their sources and not checked against the molecule.
+- An open system needs a stated boundary: an input that is not declared lifts any conservation verdict.
+- Nuclear change is outside the admitted steps. Mass defects of chemical binding are outside the mass model.
+- Measurement statements rest on stated assumptions: how a printed value is turned into an interval, and the allowance per atom between the library mass table and the true masses (`Nano.stdAllowance`, `Nano.softAllowance`, `Nano.hWideAllowance`).
+- The amounts in the tests are illustrations, not measurements. No test states that a published result is wrong.
+- A certificate whose weighting is not a conserved total speaks only about the listed reactions. `not_exists_mulVec_eq_of_isBalanced` is the form that holds for every set of balanced reactions.
+- Not taken over from `atlas-lean`: valence, bond graphs and the nitrogen rule; isotope patterns as distributions; the proton condition.

@@ -1,7 +1,7 @@
 module
 
 public import BioCore.Data.Labels
-public import BioCore.Synthesis
+public import BioCore.Data.Synthesis
 /-!
 # BioCore.Data.Peptide
 

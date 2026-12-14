@@ -1,20 +1,21 @@
 name = "biocore"
-defaultTargets = ["BioCore"]
+defaultTargets = ["BioCore", "BioCoreTest"]
 
 [leanOptions]
 autoImplicit = false
+warningAsError = true
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.36.0"
 
-# Theory (BioCore/Chemistry, BioCore/Bridge: on Mathlib) and data (the rest: no Mathlib import).
+# The library. `BioCore/Data`, `Tables`, `Rhea` and `Sites` do not import Mathlib.
 [[lean_lib]]
 name = "BioCore"
 globs = ["BioCore", "BioCore.+"]
 
-# Checks on real material, the must-fail file and the axioms audit.
+# Tests on real material and the axioms check. `lake build` fails if any of them fails.
 [[lean_lib]]
 name = "BioCoreTest"
 globs = ["BioCoreTest.+"]

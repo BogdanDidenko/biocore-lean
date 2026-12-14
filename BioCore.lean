@@ -1,39 +1,32 @@
 module
 
-public import BioCore.Core
-public import BioCore.Polymer
-public import BioCore.Alphabet
-public import BioCore.Synthesis
-public import BioCore.Firing
-public import BioCore.Data.Monomers
-public import BioCore.Data.Weights
-public import BioCore.Data.Masses
-public import BioCore.Data.Isotopes
-public import BioCore.Data.Measure
+public import BioCore.Data.Core
+public import BioCore.Data.Polymer
+public import BioCore.Data.Synthesis
+public import BioCore.Data.Mass
 public import BioCore.Data.Labels
 public import BioCore.Data.Peptide
-public import BioCore.Data.PTM
-public import BioCore.Chemistry.Stoichiometry.Balance
-public import BioCore.Chemistry.Stoichiometry.Impossibility
-public import BioCore.Chemistry.Stoichiometry.Conservation
-public import BioCore.Chemistry.Stoichiometry.Budget
-public import BioCore.Chemistry.Stoichiometry.Certificate
-public import BioCore.Chemistry.Mass.Exact
-public import BioCore.Chemistry.Mass.Conservation
-public import BioCore.Chemistry.Mass.Bounds
-public import BioCore.Chemistry.Polymer.Mass
-public import BioCore.Bridge.Balance
-public import BioCore.Bridge.Species
-public import BioCore.Bridge.Mass
+public import BioCore.Tables.Monomers
+public import BioCore.Tables.Masses
+public import BioCore.Tables.Isotopes
+public import BioCore.Tables.PTM
+public import BioCore.Theory.Balance
+public import BioCore.Theory.Impossibility
+public import BioCore.Theory.Conservation
+public import BioCore.Theory.Budget
+public import BioCore.Theory.Certificate
+public import BioCore.Theory.ExactMass
+public import BioCore.Theory.PolymerMass
+public import BioCore.Bridge
+public import BioCore.Sites.Marks
 /-!
 # BioCore
 
-Root of the library.
+Root of the library. The reaction library is separate: `import BioCore.Rhea`.
 
-* Data layer (no Mathlib import; integer, decided by the kernel): `Core`, `Polymer`, `Alphabet`, `Synthesis`,
-  `Firing`, `Data.*`. The reaction, site and damage libraries (`Library.*`) are built on it and are not
-  imported here; build them by name.
-* Theory layer (on Mathlib; over commutative rings, ordered rings and the real numbers):
-  `Chemistry.Stoichiometry.*`, `Chemistry.Mass.*`, `Chemistry.Polymer.*`.
-* Bridge (one theorem per notion, no cost per reaction): `Bridge.*`.
+* `Data`: definitions decided by kernel computation, over the integers. No Mathlib import.
+* `Tables`: generated data (formulas, masses). Do not edit by hand.
+* `Theory`: theorems for every reaction and every chain, on Mathlib, over rings and the real numbers.
+* `Bridge`: carries a kernel-checked fact of `Data` to a statement of `Theory`.
+* `Sites`: proteins as chains of residues with site states.
 -/

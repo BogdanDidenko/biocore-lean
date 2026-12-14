@@ -26,6 +26,7 @@ The law enters as the definition of an admissible step (`ChemStep`), never as a 
 | Tables | `BioCore/Tables/` | `Data.Core`; never Mathlib | `BioCore`, `BioCore.Chebi` |
 | Theory | `BioCore/Theory/` | Mathlib, `Theory`, `Data` | `BioCore.Chemistry.Stoichiometry`, `BioCore.Chemistry.Mass`, `BioCore.Chemistry.Polymer` |
 | Bridge | `BioCore/Bridge.lean` | everything above | `BioCore.Bridge` |
+| Plan | `BioCore/Plan.lean` | everything above | `BioCore.Plan` |
 | Reaction library | `BioCore/Rhea/`, root `BioCore/Rhea.lean` | `Data.Core`, `Tables.Monomers`; never Mathlib | `BioCore.Rhea` |
 | Sites | `BioCore/Sites/` | `Data`, `Tables`; never Mathlib | `BioCore.Sites` |
 | Tests | `BioCoreTest/` | anything | `BioCoreTest.*` |
@@ -35,7 +36,8 @@ Where a new item goes:
 - a computable definition or a fact decided by `decide` on integers: `Data`;
 - a theorem for every reaction, every chain or every mass table: `Theory`, stated over a ring or over `ℝ`;
 - a theorem that turns a `Data` fact into a `Theory` statement: `Bridge.lean`;
-- a statement about concrete molecules or numbers: a test in `BioCoreTest/`.
+- a statement about concrete molecules or numbers: a test in `BioCoreTest/`;
+- a statement that is planned and not proved: a `def … : Prop` in `BioCore/Plan.lean`, with a row in the README section "Planned theorems". It asserts nothing and nothing may depend on it. When it is proved, the theorem goes to its layer and the definition and the row are removed. When it turns out to be false, the corrected statement replaces it and the counterexample becomes a test.
 
 Keep the tree flat: one level of directories under `BioCore/`, file names unique in the repository.
 

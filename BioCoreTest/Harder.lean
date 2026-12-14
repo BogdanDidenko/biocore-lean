@@ -157,6 +157,29 @@ The theorem gives its existence; here one is "minus the amount of glucose". -/
 example : ∃ y : Fin 3 → ℝ, y ᵥ* fermentation ≤ 0 ∧ 0 < y ⬝ᵥ ![3, -6, -6] :=
   (not_exists_flux_iff_exists_certificate fermentation ![3, -6, -6]).1 lactate_to_glucose_refused
 
+/-- **Whole non-negative extents are another question.** One conserved total, two reactions that change
+it by 2 and by 3, demanded change 1 (an illustration): non-negative real extents exist, whole extents
+exist, non-negative whole extents do not. Neither a certificate for non-negative extents nor a
+certificate for whole extents refuses this demand. -/
+theorem whole_nonneg_gap :
+    (∃ v : Fin 2 → ℝ, 0 ≤ v ∧ (!![2, 3] : Matrix (Fin 1) (Fin 2) ℝ) *ᵥ v = ![1]) ∧
+    (∃ v : Fin 2 → ℤ, (!![2, 3] : Matrix (Fin 1) (Fin 2) ℤ) *ᵥ v = ![1]) ∧
+    ¬ ∃ v : Fin 2 → ℤ, 0 ≤ v ∧ (!![2, 3] : Matrix (Fin 1) (Fin 2) ℤ) *ᵥ v = ![1] := by
+  refine ⟨⟨![1 / 2, 0], fun i => ?_, ?_⟩, ⟨![-1, 1], ?_⟩, ?_⟩
+  · fin_cases i <;> simp
+  · funext i
+    fin_cases i
+    simp [mulVec, dotProduct, Fin.sum_univ_two]
+  · funext i
+    fin_cases i
+    simp [mulVec, dotProduct, Fin.sum_univ_two]
+  · rintro ⟨v, hv, h⟩
+    have h₀ := congrFun h 0
+    have hv₀ : (0 : ℤ) ≤ v 0 := hv 0
+    have hv₁ : (0 : ℤ) ≤ v 1 := hv 1
+    simp [mulVec, dotProduct, Fin.sum_univ_two] at h₀
+    omega
+
 /-! ## 5. Enrichment -/
 
 open BioCoreTest.Stoichiometry in

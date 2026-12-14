@@ -78,7 +78,7 @@ The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem 
 
 ## Tests
 
-`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses. 24 named theorems and 66 examples. Each file ends with false variants of its claims, proved false.
+`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses. 25 named theorems and 66 examples. Each file ends with false variants of its claims, proved false.
 
 ## Limits
 

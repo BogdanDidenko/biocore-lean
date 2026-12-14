@@ -35,20 +35,20 @@ Put the Lean 4.36.0 `bin` directory on `PATH` and run
 
 This one command builds the library and the tests and runs the axioms check. It succeeds only if every proof is accepted, there is no warning, and every theorem depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound` (so no `sorry`, no `native_decide`, no declared `axiom`).
 
-The first build clones Mathlib (pinned to tag `v4.36.0`) and compiles the part of it that the theory imports: about 2,600 modules, a few minutes on 16 cores (`lake exe cache get` fetches prebuilt files where the network allows). After that, a clean build of this repository takes about 80 s on 16 cores.
+The first build clones Mathlib (pinned to tag `v4.36.0`) and compiles the part of it that the theory imports: about 3,500 modules, a few minutes on 16 cores (`lake exe cache get` fetches prebuilt files where the network allows). After that, a clean build of this repository takes about 80 s on 16 cores.
 
 ## What is checked
 
 | Part | Named theorems |
 |---|---|
-| Data | 29 |
-| Theory | 52 |
-| Bridge | 14 |
+| Data | 32 |
+| Theory | 87 |
+| Bridge | 27 |
 | Sites | 51 |
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
-| Tests | 18, and 48 examples (among them the refused false variants) |
+| Tests | 24, and 66 examples (among them the refused false variants) |
 
-The axioms check reports 20,017 theorems (the count includes the lemmas that Lean generates for definitions).
+The axioms check reports 20,089 theorems (the count includes the lemmas that Lean generates for definitions).
 
 ## How to read the results
 

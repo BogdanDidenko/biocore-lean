@@ -3,6 +3,7 @@ import BioCore.Rhea
 import BioCoreTest.Stoichiometry
 import BioCoreTest.Species
 import BioCoreTest.Mass
+import BioCoreTest.Harder
 /-!
 # Axioms check
 

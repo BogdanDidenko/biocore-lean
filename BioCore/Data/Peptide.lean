@@ -35,6 +35,17 @@ def protonated (f : Formula) (z : Int) : Formula := neutral f ++ [(1, z), (0, z)
 theorem amount_protonated_zero (f : Formula) (z : Int) : amount (protonated f z) 0 = z := by
   simp [protonated, amount_append, amount, amount_neutral_zero]
 
+/-- The ion of a composition depends on the composition only through its amounts. -/
+theorem amount_protonated_congr {f g : Formula} (h : ∀ q, amount f q = amount g q) (z : Int) (q : Qty) :
+    amount (protonated f z) q = amount (protonated g z) q := by
+  simp only [protonated, neutral, amount_append, amount, h q, h 0]
+
+/-- **Peptides with the same residues in another order have ions of the same composition**, at every
+charge. -/
+theorem amount_protonated_peptideFormula_perm {p p' : List AA} (h : p.Perm p') (z : Int) (q : Qty) :
+    amount (protonated (peptideFormula p) z) q = amount (protonated (peptideFormula p') z) q :=
+  amount_protonated_congr (fun q => amount_chainFormula_perm peptideChem _ h q) z q
+
 namespace Nano
 
 /-- The mass of the ion is the uncharged mass plus `z` hydron masses. -/

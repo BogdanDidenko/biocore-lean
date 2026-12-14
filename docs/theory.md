@@ -13,7 +13,7 @@ The theorems are in `BioCore/Theory/`, stated on Mathlib over commutative rings,
 | conservation of isotopes (an isotope is a row of its own) | `Theory/Budget.lean`; data: `Tables/Isotopes.lean`, `Data/Labels.lean` |
 | conservation of nucleon number and of every other weighted sum of conserved totals | `dotProduct_mulVec_eq_of_reflTransGen`, `netMass_eq_zero_of_isBalanced` |
 | molecular mass from a declared composition and a mass table | `Theory/ExactMass.lean`, `Theory/PolymerMass.lean` |
-| composition of these constraints | `Theory/Impossibility.lean`, `Theory/Certificate.lean` |
+| composition of these constraints | `Theory/Impossibility.lean`, `Theory/Certificate.lean`, `Theory/Completeness.lean`, `Theory/Farkas.lean`, `Theory/Enrichment.lean`, `Theory/SharedUnknown.lean` |
 
 ## The axiom (definition of an admissible step)
 
@@ -34,9 +34,13 @@ A chain is `Relation.ReflTransGen (ChemStep A) a b`. A world is any relation `r`
 | `Theory/Conservation.lean` | same | Axiom C; conservation along every chain; the limit theorems below; admissible worlds; weighted sums; no combination of balanced reactions changes a total (`not_exists_mulVec_eq_of_isBalanced`) |
 | `Theory/Budget.lean` | same | products observed next to an unknown non-negative remainder hold at most the starting total of each non-negative coordinate, in every admissible world (`budget_bound`, `not_observed_of_budget_lt`); the converse (`exists_observed_iff`) |
 | `Theory/Certificate.lean` | same | certificates for systems of linear constraints (`not_exists_flux_of_certificate`, `not_exists_le_of_certificate`); budget rows derived from Axiom C combined with measurement rows (`not_observed_of_composite_certificate`); two amounts that share an unknown factor (`not_exists_shared_factor`) |
+| `Theory/Completeness.lean` | same | over a field, extents of any sign: a net change is an effect of the listed reactions exactly when every linear quantity conserved by all of them is unchanged by it (`exists_mulVec_eq_iff_forall_conserved`); so every net change that is not such an effect has a conserved quantity as its certificate (`not_exists_mulVec_eq_iff_exists_certificate`) |
+| `Theory/Farkas.lean` | same | over a linearly ordered field, non-negative extents: the converse of `not_exists_flux_of_certificate` (`exists_nonneg_mulVec_eq_iff`, `not_exists_flux_iff_exists_certificate`); proved here by eliminating one variable at a time from a finite system of linear inequalities (`Elimination.exists_sat_or_cone`), because Mathlib `v4.36.0` has no such statement for matrices |
+| `Theory/Enrichment.lean` | same | in every admissible world, some species present at the end is at least as enriched in a label as the starting mixture, and some species is at most as enriched (`exists_enrichment_ge_of_reflTransGen`, `exists_enrichment_le_of_reflTransGen`) |
+| `Theory/SharedUnknown.lean` | `BioCore.Chemistry.Mass` | any number of measured masses that share one unknown composition: an integer combination with zero sum of weights removes the unknown (`sum_mul_exactMass_mem_Icc`, `not_forall_mem_Icc_of_combination`); a second shared unknown, the repeating unit of a series (`not_forall_mem_Icc_of_copies`); for one shared unknown, the pairs already decide (`exists_shared_iff_pairwise`) |
 | `Theory/ExactMass.lean` | `BioCore.Chemistry.Mass` | `exactMass m f` for a real mass table; error bound under a table within an allowance (`abs_exactMass_sub_le`); refusal for every such table (`exactMass_notMem_Icc`); two masses that share an unknown composition (`pair_impossible`); isotope exchange (`exactMass_append_exchange`); mass is a function of the amounts (`exactMass_congr`); a balanced reaction has zero net mass under every mass table (`netMass_eq_zero_of_isBalanced`); the mass range of every unknown composition change within declared bounds (`exactMass_mem_Icc_of_bounds`) |
-| `Theory/PolymerMass.lean` | `BioCore.Chemistry.Polymer` | for every sequence of units and every mass table: mass of a chain from its residues and from its monomers; zero net mass of the synthesis |
-| `Bridge.lean` | `BioCore.Bridge` | `isBalanced_iff : FSum.IsBalanced r ↔ IsBalanced (compositionMatrix r) (coeff r)`, `isBalanced_real`; a kernel-checked difference of one total excludes every chain over `ℝ` (`not_reflTransGen_of_net_ne`); a kernel-checked budget excess excludes the observation (`not_observed_of_net_lt`); a kernel-checked mass miss in whole nano-u is a refusal for every real mass table within the allowance (`exactMass_notMem_Icc_of_misses`, `pair_impossible_of_misses`, `Refuted`, `PairRefuted`) |
+| `Theory/PolymerMass.lean` | `BioCore.Chemistry.Polymer` | for every sequence of units and every mass table: mass of a chain from its residues and from its monomers; zero net mass of the synthesis; chains with the same units in another order have the same mass, and the same m/z as ions (`exactMass_chainFormula_perm`, `exactMass_protonated_peptideFormula_perm`) |
+| `Bridge.lean` | `BioCore.Bridge` | `isBalanced_iff : FSum.IsBalanced r ↔ IsBalanced (compositionMatrix r) (coeff r)`, `isBalanced_real`; a kernel-checked difference of one total excludes every chain over `ℝ` (`not_reflTransGen_of_net_ne`); a kernel-checked budget excess excludes the observation (`not_observed_of_net_lt`); a kernel-checked mass miss in whole nano-u is a refusal for every real mass table within the allowance (`exactMass_notMem_Icc_of_misses`, `pair_impossible_of_misses`, `Refuted`, `PairRefuted`); the total mass of a state over a list of species is the same along every chain, for every real mass table (`stateMass_eq_of_reflTransGen`; the balance coordinates are an infinite type, the proof restricts to the quantities named in the formulas); a chain of whole-molecule firings of the data layer is a chain of chemical steps between its amount vectors (`amounts`, `reflTransGen_of_reach`) |
 
 ## What the limit theorems say
 
@@ -46,6 +50,10 @@ A chain is `Relation.ReflTransGen (ChemStep A) a b`. A world is any relation `r`
 - **Budgets are all that Axiom C says about a partial observation** (`exists_observed_iff`): if every coordinate has a unit species, products are observable next to some non-negative remainder exactly when they fit the budget of every coordinate.
 - **A single mass excludes nothing when the composition is unknown** (`Nano.exists_formula_exactMass_eq`, data layer): every whole mass in nano-u is the table mass of some signed composition of hydrogen and oxygen.
 - **Differences and bounds survive** (`pair_impossible`, `add_exactMass_notMem_Icc_of_bounds`): two masses that share an unknown composition cannot both hold when their difference misses the mass of the declared composition difference; an unknown change within declared bounds has a bounded mass.
+- **Certificates are complete for a listed set of reactions** (`exists_mulVec_eq_iff_forall_conserved`, `exists_nonneg_mulVec_eq_iff`): when a net change is not an effect of the listed reactions, with extents of any sign or with non-negative extents, a certificate exists. This is a statement about the listed reactions, not about the world.
+- **Enrichment cannot fall, or rise, in every species at once** (`exists_enrichment_ge_of_reflTransGen`, `exists_enrichment_le_of_reflTransGen`).
+- **For one shared unknown composition, pairs of observations decide** (`exists_shared_iff_pairwise`): real numbers within the stated intervals that differ by the declared mass differences exist exactly when they exist for every pair. A combination of more than two observations refuses more only when a second unknown is shared (`not_forall_mem_Icc_of_copies`).
+- **A mass never fixes a sequence** (`amount_chainFormula_perm`, `exactMass_chainFormula_mem_iff_of_perm`): chains with the same units in another order have the same composition and the same mass under every mass table.
 
 ## The data layer
 
@@ -54,7 +62,7 @@ A chain is `Relation.ReflTransGen (ChemStep A) a b`. A world is any relation `r`
 | File | Content |
 |---|---|
 | `Data/Core.lean` | `Qty` (0 = charge, atomic numbers, isotope keys, generic groups from 1000), `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced` with a decision procedure proved correct (`FSum.isBalancedB_eq_true_iff`); `Feasible`, `Reach` and conservation along it (`net_eq_of_reach`, `not_reach_of_net_ne`) |
-| `Data/Polymer.lean` | `PolyChem`: adding one unit to a linear polymer; `elongation_isBalanced` for every sequence of units |
+| `Data/Polymer.lean` | `PolyChem`: adding one unit to a linear polymer; `elongation_isBalanced` for every sequence of units; the composition of a chain does not depend on the order of its units (`amount_chainFormula_perm`) |
 | `Data/Synthesis.lean` | the unit names (`DNt`, `RNt`, `AA`, labels only) and their ChEBI species; `rnaSynthesisRxn_isBalanced`, `dnaSynthesisRxn_isBalanced`, `peptideRxn_isBalanced` |
 | `Data/Mass.lean` | `weightedSum`; `Nano.exactMass`, `nominalMass`; a printed mass as `Nano.Interval`; `Nano.Misses` (decidable) and `Nano.Agrees`; the allowances |
 | `Data/Labels.lean` | isotope-labelled compositions: `substitute`, `le_amount_of_substitute`, `Nano.exactMass_substitute` |
@@ -70,7 +78,7 @@ The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem 
 
 ## Tests
 
-`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses. 18 named theorems and 48 examples. Each file ends with false variants of its claims, proved false.
+`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses. 24 named theorems and 66 examples. Each file ends with false variants of its claims, proved false.
 
 ## Limits
 

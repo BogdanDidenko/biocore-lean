@@ -127,6 +127,11 @@ theorem mulVec_speciesMatrixReal (sp : List Species) (v : Fin sp.length → ℤ)
   rw [← mulVec_speciesMatrix]
   simp [speciesMatrixReal, mulVec, dotProduct]
 
+/-- The matrix product with a real amount vector, written out. -/
+theorem mulVec_speciesMatrixReal_apply (sp : List Species) (v : Fin sp.length → ℝ) (q : Qty) :
+    (speciesMatrixReal sp *ᵥ v) q = ∑ i, (amount (sp.get i).formula q : ℝ) * v i := by
+  simp [speciesMatrixReal, speciesMatrix, mulVec, dotProduct]
+
 /-- **A kernel-checked difference of one total excludes every chain over the real numbers.** -/
 theorem not_reflTransGen_of_net_ne {sp : List Species} {a b : Fin sp.length → ℤ} {q : Qty}
     (h : net (ofAmounts sp a) q ≠ net (ofAmounts sp b) q) :
@@ -232,5 +237,142 @@ def PairRefuted (w E : Qty → ℤ) (δ : Formula) (I₁ I₂ : Nano.Interval) :
 theorem pairRefuted_of_misses {w E : Qty → ℤ} {δ : Formula} {I₁ I₂ : Nano.Interval}
     (hm : Nano.Misses w E δ ⟨I₂.lo - I₁.hi, I₂.hi - I₁.lo⟩) : PairRefuted w E δ I₁ I₂ :=
   fun t ht => pair_impossible_of_misses hm t ht
+
+end BioCore.Bridge
+
+/-! ## Mass along a chain, for every real mass table -/
+
+namespace BioCore.Bridge
+
+open Matrix Relation BioCore BioCore.Chemistry.Stoichiometry BioCore.Chemistry.Mass
+
+/-- Total mass of a state over a declared species list, under the mass table `m`. Amounts are real. -/
+noncomputable def stateMass (m : Qty → ℝ) (sp : List Species) (a : Fin sp.length → ℝ) : ℝ :=
+  ∑ i, a i * exactMass m (sp.get i).formula
+
+/-- The quantities named in the formulas of a species list. -/
+def keySet (sp : List Species) : Finset Qty := (sp.flatMap fun x => fkeys x.formula).toFinset
+
+lemma mem_keySet {sp : List Species} (i : Fin sp.length) {p : Qty × ℤ}
+    (hp : p ∈ (sp.get i).formula) : p.1 ∈ keySet sp := by
+  simp only [keySet, List.mem_toFinset, List.mem_flatMap]
+  exact ⟨sp.get i, List.get_mem sp i, by simp only [fkeys, List.mem_map]; exact ⟨p, hp, rfl⟩⟩
+
+/-- The mass of a state is a weighted sum of finitely many balance coordinates. The coordinates are indexed
+by `Qty`, an infinite type; only those named in the species list contribute. -/
+lemma stateMass_eq_sum (m : Qty → ℝ) (sp : List Species) (a : Fin sp.length → ℝ) :
+    stateMass m sp a = ∑ q ∈ keySet sp, m q * (speciesMatrixReal sp *ᵥ a) q := by
+  unfold stateMass
+  have h1 : ∀ i : Fin sp.length, a i * exactMass m (sp.get i).formula
+      = ∑ q ∈ keySet sp, m q * ((amount (sp.get i).formula q : ℝ) * a i) := by
+    intro i
+    rw [exactMass_eq_sum m _ (keySet sp) (fun p hp => mem_keySet i hp), Finset.mul_sum]
+    exact Finset.sum_congr rfl fun q _ => by ring
+  rw [Finset.sum_congr rfl fun i _ => h1 i, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [← Finset.mul_sum]
+  simp [speciesMatrixReal, speciesMatrix, mulVec, dotProduct]
+
+/-- **Mass is conserved along every chain of chemical steps, for every real mass table.** Amounts and
+extents are real; no list of reactions is involved. With mass numbers as the table this is the
+conservation of the nucleon number. -/
+theorem stateMass_eq_of_reflTransGen (m : Qty → ℝ) {sp : List Species} {a b : Fin sp.length → ℝ}
+    (h : ReflTransGen (ChemStep (speciesMatrixReal sp)) a b) : stateMass m sp a = stateMass m sp b := by
+  rw [stateMass_eq_sum, stateMass_eq_sum, mulVec_eq_of_reflTransGen h]
+
+/-- The same in every admissible world. -/
+theorem stateMass_eq_of_isAdmissible (m : Qty → ℝ) {sp : List Species}
+    {r : (Fin sp.length → ℝ) → (Fin sp.length → ℝ) → Prop} (hr : IsAdmissible (speciesMatrixReal sp) r)
+    {a b : Fin sp.length → ℝ} (h : ReflTransGen r a b) : stateMass m sp a = stateMass m sp b :=
+  stateMass_eq_of_reflTransGen m (hr.reflTransGen h)
+
+/-- **Impossible: a state with another total mass**, under any one mass table. -/
+theorem not_reflTransGen_of_stateMass_ne (m : Qty → ℝ) {sp : List Species} {a b : Fin sp.length → ℝ}
+    (hne : stateMass m sp a ≠ stateMass m sp b) :
+    ¬ ReflTransGen (ChemStep (speciesMatrixReal sp)) a b :=
+  fun h => hne (stateMass_eq_of_reflTransGen m h)
+
+end BioCore.Bridge
+
+/-! ## The integer reachability relation embeds in the real theory -/
+
+namespace BioCore.Bridge
+
+open Matrix Relation BioCore BioCore.Chemistry.Stoichiometry
+
+/-- Total coefficient of each listed species in a formal sum. -/
+def amounts (sp : List Species) (s : FSum) : Fin sp.length → ℤ :=
+  fun i => ((s.filter fun x => x.2 = sp.get i).map (·.1)).sum
+
+lemma amounts_nil (sp : List Species) : amounts sp [] = 0 := by
+  funext i; simp [amounts]
+
+lemma amounts_cons (sp : List Species) (c : ℤ) (x : Species) (t : FSum) (i : Fin sp.length) :
+    amounts sp ((c, x) :: t) i = (if x = sp.get i then c else 0) + amounts sp t i := by
+  unfold amounts
+  rw [List.filter_cons]
+  by_cases h : x = sp.get i
+  · have hd : decide ((c, x).2 = sp.get i) = true := by simpa using h
+    rw [ite_eq_left hd, ite_eq_left h]; simp
+  · have hd : ¬ decide ((c, x).2 = sp.get i) = true := by simpa using h
+    rw [ite_eq_right hd, ite_eq_right h]; simp
+
+lemma amounts_append (sp : List Species) (a r : FSum) :
+    amounts sp (a ++ r) = amounts sp a + amounts sp r := by
+  funext i; simp [amounts, List.filter_append, List.map_append, List.sum_append]
+
+/-- The net amount of a formal sum, from its amount vector over a species list that holds all its species. -/
+lemma net_eq_sum_amounts {sp : List Species} (hsp : sp.Nodup) (q : Qty) :
+    ∀ (s : FSum), (∀ x ∈ s, x.2 ∈ sp) →
+      net s q = ∑ i, amount (sp.get i).formula q * amounts sp s i
+  | [], _ => by simp [net, amounts_nil]
+  | (c, x) :: t, hs => by
+    have ht : ∀ y ∈ t, y.2 ∈ sp := fun y hy => hs y (List.mem_cons_of_mem _ hy)
+    have hx : x ∈ sp := hs (c, x) (List.mem_cons_self ..)
+    obtain ⟨j, hj⟩ := List.get_of_mem hx
+    have hsingle : ∑ i, amount (sp.get i).formula q * (if x = sp.get i then c else 0)
+        = c * amount x.formula q := by
+      rw [Finset.sum_eq_single j]
+      · rw [hj, ite_eq_left rfl, mul_comm]
+      · intro i _ hij
+        have hne : x ≠ sp.get i := by
+          rw [← hj]; intro e
+          exact hij ((List.Nodup.get_inj_iff hsp).1 e).symm
+        rw [ite_eq_right hne, mul_zero]
+      · intro h; exact absurd (Finset.mem_univ j) h
+    rw [net, net_eq_sum_amounts hsp q t ht, ← hsingle, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [amounts_cons, mul_add]
+
+theorem mulVec_speciesMatrixReal_amounts {sp : List Species} (hsp : sp.Nodup) {s : FSum}
+    (hs : ∀ x ∈ s, x.2 ∈ sp) (q : Qty) :
+    (speciesMatrixReal sp *ᵥ fun i => (amounts sp s i : ℝ)) q = (net s q : ℝ) := by
+  rw [net_eq_sum_amounts hsp q s hs]
+  simp [speciesMatrixReal, speciesMatrix, mulVec, dotProduct]
+
+/-- Reachability keeps every species inside a list that holds the start and the reactions. -/
+lemma mem_of_reach {L : List FSum} {sp : List Species} (hLsp : ∀ r ∈ L, ∀ x ∈ r, x.2 ∈ sp)
+    {a b : FSum} (h : Reach L a b) (ha : ∀ x ∈ a, x.2 ∈ sp) : ∀ x ∈ b, x.2 ∈ sp := by
+  induction h with
+  | refl a => exact ha
+  | step r hr _ _ ih =>
+    refine ih fun x hx => ?_
+    rcases List.mem_append.1 hx with h1 | h2
+    · exact ha x h1
+    · exact hLsp r hr x h2
+
+/-- **The integer reachability relation of the data layer embeds in the real theory.** If a state is
+reached from another by firing balanced reactions of a list, one at a time and with whole molecules, then
+the amount vectors of the two states are joined by a chain of chemical steps over the real numbers. Every
+impossibility theorem of the theory therefore applies to `Reach`. -/
+theorem reflTransGen_of_reach {L : List FSum} (hL : ∀ r ∈ L, FSum.IsBalanced r) {a b : FSum}
+    (h : Reach L a b) {sp : List Species} (hsp : sp.Nodup) (ha : ∀ x ∈ a, x.2 ∈ sp)
+    (hLsp : ∀ r ∈ L, ∀ x ∈ r, x.2 ∈ sp) :
+    ReflTransGen (ChemStep (speciesMatrixReal sp))
+      (fun i => (amounts sp a i : ℝ)) (fun i => (amounts sp b i : ℝ)) := by
+  rw [reflTransGen_chemStep_iff]
+  funext q
+  rw [mulVec_speciesMatrixReal_amounts hsp ha, mulVec_speciesMatrixReal_amounts hsp (mem_of_reach hLsp h ha),
+    net_eq_of_reach hL h q]
 
 end BioCore.Bridge

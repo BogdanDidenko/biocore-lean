@@ -57,4 +57,15 @@ theorem elongation_isBalanced {α : Type} (P : PolyChem α) (init : Species) (s 
   simp only [elongation, net_append, net, chain]
   omega
 
+/-- **Chains with the same units in another order have the same composition**, for every kind of linear
+polymer. -/
+theorem amount_chainFormula_perm {α : Type} (P : PolyChem α) (init : Formula) {s s' : List α}
+    (h : s.Perm s') (q : Qty) :
+    amount (chainFormula P init s) q = amount (chainFormula P init s') q := by
+  induction h with
+  | nil => rfl
+  | cons a _ ih => simp only [chainFormula, amount_append, ih]
+  | swap a b l => simp only [chainFormula, amount_append]; omega
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+
 end BioCore

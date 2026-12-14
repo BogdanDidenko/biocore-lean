@@ -17,6 +17,10 @@ public import BioCore.Theory.Budget
 public import BioCore.Theory.Certificate
 public import BioCore.Theory.ExactMass
 public import BioCore.Theory.PolymerMass
+public import BioCore.Theory.Completeness
+public import BioCore.Theory.Farkas
+public import BioCore.Theory.Enrichment
+public import BioCore.Theory.SharedUnknown
 public import BioCore.Bridge
 public import BioCore.Sites.Marks
 /-!

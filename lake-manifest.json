@@ -15,6 +15,42 @@
    "configFile": "lakefile.lean"
   },
   {
+   "url": "https://github.com/facebookresearch/atlas-lean",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "2e04be24f8f987230120bb39cf7448a51cb2217a",
+   "name": "atlas",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "2e04be24f8f987230120bb39cf7448a51cb2217a",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/leanprover-community/physlib",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "7d983883c51c3b2519026b9fff4a1d9d6bc44ad2",
+   "name": "Physlib",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "v4.36.0",
+   "inherited": true,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/leanprover/cslib",
+   "type": "git",
+   "subDir": null,
+   "scope": "leanprover",
+   "rev": "22b39634cb3dc80d829683ad1f65c5680b722309",
+   "name": "cslib",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "v4.36.0",
+   "inherited": true,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/leanprover-community/plausible",
    "type": "git",
    "subDir": null,

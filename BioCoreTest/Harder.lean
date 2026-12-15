@@ -134,11 +134,11 @@ example : FSum.IsBalanced [(-1, glucose), (2, lactate), (2, hydron)] := by decid
 /-- The statement over the real numbers. -/
 example {ι ρ : Type*} [Fintype ι] [Fintype ρ] (N : Matrix ι ρ ℝ) (b : ι → ℝ) :
     (∃ v : ρ → ℝ, 0 ≤ v ∧ N *ᵥ v = b) ↔ ∀ y : ι → ℝ, y ᵥ* N ≤ 0 → y ⬝ᵥ b ≤ 0 :=
-  exists_nonneg_mulVec_eq_iff N b
+  BioCore.Chemistry.Stoichiometry.exists_nonneg_mulVec_eq_iff N b
 
 /-- Three glucose give six lactate, so no weighting that gains on no reaction gains on this change. -/
 example : ∀ y : Fin 3 → ℝ, y ᵥ* fermentation ≤ 0 → y ⬝ᵥ ![-3, 6, 6] ≤ 0 :=
-  (exists_nonneg_mulVec_eq_iff fermentation ![-3, 6, 6]).1
+  (BioCore.Chemistry.Stoichiometry.exists_nonneg_mulVec_eq_iff fermentation ![-3, 6, 6]).1
     ⟨![3], fun i => by fin_cases i; simp, by
       funext i
       fin_cases i <;> simp [fermentation, mulVec, dotProduct] <;> norm_num⟩

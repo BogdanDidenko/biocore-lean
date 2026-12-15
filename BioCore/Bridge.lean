@@ -84,7 +84,7 @@ theorem isBalanced_iff (r : FSum) : FSum.IsBalanced r ↔ IsBalanced (compositio
 /-- A reaction checked balanced by the kernel is balanced over the real numbers. -/
 theorem isBalanced_real {r : FSum} (h : FSum.IsBalanced r) :
     IsBalanced ((compositionMatrix r).map (Int.cast : ℤ → ℝ)) (fun i => (coeff r i : ℝ)) :=
-  ((isBalanced_iff r).1 h).intCast ℝ
+  ((isBalanced_iff r).1 h).intCastRing ℝ
 
 end BioCore.Bridge
 

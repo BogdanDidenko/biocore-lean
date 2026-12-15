@@ -7,6 +7,7 @@ module
 public import BioCore.Bridge
 public import BioCore.Data.Peptide
 public import BioCore.Theory.SharedUnknown
+public import BioCore.Laws.Direction
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Data.Rat.Cast.Defs
@@ -34,7 +35,17 @@ becomes a test.
   formulas.
 - `PairsDoNotDecideWithAllowance`, `CombinationCertificateComplete` : several observations that share an
   unknown, under a mass table known within an allowance.
-- `PeptideCompositionLattice` : all coincidences of composition between peptides.
+- `PeptideCompositionLattice` : all coincidences of composition between peptides (declared-charge model;
+  to be restated for neutral residues and protonated ions).
+- `ReactionDataConsistent` : declared Gibbs energies, equilibrium constants or enthalpies of reactions come
+  from species values exactly when every cycle sums to zero (laws S and E).
+- `DirectionWithBoundsComplete` : law S when the chemical potentials are known within bounds.
+
+Ingredients available in atlas-lean (commit 2e04be2): for `IntegerCertificateComplete`,
+`Submodule.exists_smith_normal_form_dvd_chain`; for `BalancedSpanOfCertificate`,
+`MathlibExt.LinearAlgebra.Matrix.FourSubspaces.stoichiometricFourSubspace_conservationPools` (the kernel
+has dimension `r - rank`) and `Matrix.le_rank_of_det_submatrix_ne_zero`; for `DirectionWithBoundsComplete`,
+`Matrix.exists_nonneg_mulVec_le_iff`.
 
 The README says for each what is known and where the difficulty is expected.
 
@@ -95,18 +106,21 @@ def IsBalancedIffOnKeySet : Prop :=
     IsBalanced (speciesMatrixReal sp) ν ↔
       IsBalanced (Matrix.of fun (q : keySet sp) (i : Fin sp.length) => speciesMatrixReal sp q i) ν
 
-/-! ## 5. Observations that share an unknown, under a mass table known within an allowance -/
+/-! ## 5. Observations that share a calibration offset, under a mass table known within an allowance -/
 
-/-- There are three observations, a library table `w` and an allowance `E` such that every two
-observations hold together for some table within the allowance and some shared real mass, and the three
-do not. (Compare `exists_shared_iff_pairwise`: with an exact table, pairs decide.) -/
+/-- **Pairs do not decide under an allowance.** Readings `o i` of ions with declared formulas `f i`, taken
+in one run, share an unknown calibration offset `c` with `|c| ≤ C`; each reading agrees with its ion within
+a relative tolerance `p` (`p = 5e-6` is 5 ppm): `|o i - (exactMass t (f i) + c)| ≤ p * o i`, for a mass
+table `t` within the allowance `E` of `w`. Statement: there are three readings such that every two hold
+together for some table and offset, and the three do not. (Compare `exists_shared_iff_pairwise`: with an
+exact table, pairs decide.) Restated in this form in Stage 2: the earlier version used an unbounded shared
+unknown mass, which absorbs the offset. -/
 def PairsDoNotDecideWithAllowance : Prop :=
-  ∃ (w E : Qty → ℝ) (δ : Fin 3 → Formula) (lo hi : Fin 3 → ℝ),
-    (∀ i j : Fin 3, ∃ (t : Qty → ℝ) (x : ℝ), (∀ q, |t q - w q| ≤ E q) ∧
-        x + exactMass t (δ i) ∈ Set.Icc (lo i) (hi i) ∧
-        x + exactMass t (δ j) ∈ Set.Icc (lo j) (hi j)) ∧
-    ¬ ∃ (t : Qty → ℝ) (x : ℝ), (∀ q, |t q - w q| ≤ E q) ∧
-        ∀ i, x + exactMass t (δ i) ∈ Set.Icc (lo i) (hi i)
+  ∃ (w E : Qty → ℝ) (f : Fin 3 → Formula) (o : Fin 3 → ℝ) (C p : ℝ), 0 ≤ C ∧ 0 ≤ p ∧
+    (∀ i j : Fin 3, ∃ (t : Qty → ℝ) (c : ℝ), (∀ q, |t q - w q| ≤ E q) ∧ |c| ≤ C ∧
+        |o i - (exactMass t (f i) + c)| ≤ p * o i ∧ |o j - (exactMass t (f j) + c)| ≤ p * o j) ∧
+    ¬ ∃ (t : Qty → ℝ) (c : ℝ), (∀ q, |t q - w q| ≤ E q) ∧ |c| ≤ C ∧
+        ∀ i, |o i - (exactMass t (f i) + c)| ≤ p * o i
 
 /-- Observations `x + exactMass t (δ i) ∈ [lo i, hi i]` with one shared real mass `x` and a table `t`
 within the allowance `E` of `w` are jointly impossible exactly when some real weights `c` with zero sum
@@ -167,5 +181,31 @@ def PeptideCompositionLattice : Prop :=
   ∀ s s' : List AA, (∀ q, amount (peptideFormula s) q = amount (peptideFormula s') q) ↔
     residueCount s - residueCount s' ∈
       AddSubgroup.closure {v : AA → ℤ | ∃ l ∈ compositionRelations, v = ofPairs l}
+
+/-! ## 7. Thermodynamic data and law S with bounds -/
+
+/-- **Consistency of declared reaction data.** Declared values `g j` of a quantity that is a difference of
+species values along each reaction (standard Gibbs energies of reaction, or `-RT ln K` for declared
+equilibrium constants, for law S; reaction enthalpies for law E) come from some species values `f`
+exactly when every steady combination `w` of the reactions (`S *ᵥ w = 0`) has `w ⬝ᵥ g = 0`. Known results:
+the Wegscheider conditions (1901) and Hess's law. The certificate of inconsistency is a cycle of reactions
+whose declared values do not sum to zero. -/
+def ReactionDataConsistent : Prop :=
+  ∀ (m n : ℕ) (S : Matrix (Fin m) (Fin n) ℝ) (g : Fin n → ℝ),
+    (∃ f : Fin m → ℝ, Sᵀ *ᵥ f = g) ↔ ∀ w : Fin n → ℝ, S *ᵥ w = 0 → w ⬝ᵥ g = 0
+
+/-- **Law S with bounds on the chemical potentials.** A pattern of rates `v` is admissible for no potentials
+in the box `lo ≤ μ ≤ hi` (`lo ≤ hi`) exactly when there are a combination `w` of the active reactions taken
+in their active directions and non-negative `a`, `b` with `S *ᵥ w + a - b = 0` and either `w ≠ 0` and
+`a ⬝ᵥ hi - b ⬝ᵥ lo ≤ 0`, or `a ⬝ᵥ hi - b ⬝ᵥ lo < 0`. Known result: Motzkin's transposition theorem. With
+`lo = -∞` and `hi = ∞` it is the loop law of `BioCore.Laws.Direction`. Bounds come from declared standard
+potentials and concentration ranges. -/
+def DirectionWithBoundsComplete : Prop :=
+  ∀ (m n : ℕ) (S : Matrix (Fin m) (Fin n) ℝ) (v : Fin n → ℝ) (lo hi : Fin m → ℝ),
+    (∀ i, lo i ≤ hi i) →
+    ((¬ ∃ μ : Fin m → ℝ, (∀ i, lo i ≤ μ i ∧ μ i ≤ hi i) ∧ BioCore.Laws.Direction.Admissible S μ v) ↔
+      ∃ (w : Fin n → ℝ) (a b : Fin m → ℝ), 0 ≤ a ∧ 0 ≤ b ∧
+        (∀ j, 0 ≤ w j * v j ∧ (v j = 0 → w j = 0)) ∧ S *ᵥ w + a - b = 0 ∧
+        ((w ≠ 0 ∧ a ⬝ᵥ hi - b ⬝ᵥ lo ≤ 0) ∨ a ⬝ᵥ hi - b ⬝ᵥ lo < 0))
 
 end BioCore.Plan

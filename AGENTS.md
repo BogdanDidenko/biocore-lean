@@ -12,11 +12,16 @@ A statement may enter the library only if it follows from
 
 - conservation of every chemical element, of electric charge, of isotopes, of nucleon number;
 - the mass of a declared composition under a mass table;
+- the direction of reactions under the second law (law S): a reaction with a nonzero net rate runs down its Gibbs energy of reaction, computed from chemical potentials that are unknown or declared;
 - compositions of these.
 
 Do not add: anything at the level of genes (transcription, complement, the genetic code, decoding, reading frames); metabolic pathways or any statement that depends on a list of reactions being complete; gene expression, regulation, kinetics, protein function; valence or bonding rules; checks of notation or text. If a statement needs a further axiom, it does not belong here.
 
-The law enters as the definition of an admissible step (`ChemStep`), never as a Lean `axiom`.
+A law enters as the definition of an admissible step or pattern (`ChemStep`, `Laws.Direction.Admissible`), never as a Lean `axiom`.
+
+## Reuse before proving
+
+The library depends on `facebookresearch/atlas-lean`, pinned to one commit in `lakefile.toml`. Before proving a result, search atlas-lean at that commit (and Mathlib). If it is there and public, import it; change only what is needed (names, index types, ring, sign convention) and state each change in the docstring. A ported or imported result is labelled as a known result, with its classical name, a reference, and the atlas module and commit. Many atlas helper lemmas are private: use the public theorems. Changing the pinned commit is a change of its own, with a full build.
 
 ## Layers and imports
 
@@ -24,7 +29,8 @@ The law enters as the definition of an admissible step (`ChemStep`), never as a 
 |---|---|---|---|
 | Data | `BioCore/Data/` | `Data`, `Tables`; never Mathlib | `BioCore`, `BioCore.Nano` (masses in nano-u) |
 | Tables | `BioCore/Tables/` | `Data.Core`; never Mathlib | `BioCore`, `BioCore.Chebi` |
-| Theory | `BioCore/Theory/` | Mathlib, `Theory`, `Data` | `BioCore.Chemistry.Stoichiometry`, `BioCore.Chemistry.Mass`, `BioCore.Chemistry.Polymer` |
+| Theory | `BioCore/Theory/` | Mathlib, atlas-lean, `Theory`, `Data` | `BioCore.Chemistry.Stoichiometry`, `BioCore.Chemistry.Mass`, `BioCore.Chemistry.Polymer` |
+| Laws | `BioCore/Laws/` | Mathlib, atlas-lean, `Theory` | `BioCore.Laws.*` |
 | Bridge | `BioCore/Bridge.lean` | everything above | `BioCore.Bridge` |
 | Plan | `BioCore/Plan.lean` | everything above | `BioCore.Plan` |
 | Reaction library | `BioCore/Rhea/`, root `BioCore/Rhea.lean` | `Data.Core`, `Tables.Monomers`; never Mathlib | `BioCore.Rhea` |
@@ -43,7 +49,7 @@ Keep the tree flat: one level of directories under `BioCore/`, file names unique
 
 ## Conventions
 
-- **Names** follow Mathlib. Where a notion exists in `facebookresearch/atlas-lean`, use its name (`IsBalanced`, `amountAfterExtents`, `mulVec_amountAfterExtents_of_isBalanced`, `exactMass`, `nominalMass`, `massNumber`). A balance theorem is `<reaction>_isBalanced`. A boolean check comes with one `…_eq_true_iff` theorem and `decidable_of_iff`.
+- **Names** follow Mathlib. Where a notion exists in `facebookresearch/atlas-lean`, import it or use its name (`IsBalanced`, `amountAfterExtents`, `mulVec_amountAfterExtents_of_isBalanced` are imported; `exactMass`, `nominalMass`, `massNumber` are BioCore's own on its formula type). A balance theorem is `<reaction>_isBalanced`. A boolean check comes with one `…_eq_true_iff` theorem and `decidable_of_iff`.
 - **Files** are Lean modules: `module`, `public import …`, a `/-! … -/` header that says what the file states, then `@[expose] public section`. Theory headers have an Overview and a Key results list.
 - **Proofs**: no `sorry`, no `native_decide`, no `axiom`. Data facts use `decide` or `decide +kernel`. `autoImplicit` is off and warnings are errors.
 - **Docstrings** state what is proved and under which premises. A data definition is an assumption copied from its source; say which source.

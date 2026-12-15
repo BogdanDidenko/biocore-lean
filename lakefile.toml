@@ -10,6 +10,12 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.36.0"
 
+# Proved results reused from atlas-lean (see NOTICE.md). Pinned to one commit.
+[[require]]
+name = "atlas"
+git = "https://github.com/facebookresearch/atlas-lean"
+rev = "2e04be24f8f987230120bb39cf7448a51cb2217a"
+
 # The library. `BioCore/Data`, `Tables`, `Rhea` and `Sites` do not import Mathlib.
 [[lean_lib]]
 name = "BioCore"

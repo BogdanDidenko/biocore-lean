@@ -1,14 +1,21 @@
 # BioCore
 
-Proof-checked chemistry bookkeeping for molecular biology, in Lean 4 (release 4.36.0) on Mathlib.
+BioCore is a formal framework for deductive reasoning in biochemistry, grounded in fundamental physical laws and designed to remain valid under incomplete biological knowledge. It is written in Lean 4 (release 4.36.0) on Mathlib and reuses proved results of atlas-lean.
 
-A statement here is either derived from stated assumptions and accepted by the Lean kernel, or it is not in the library. The library can say "this cannot be": a state with another total of any element, isotope or charge is reached by no chain of chemical steps, known or unknown. The price is scope: it covers conservation in chemical change and masses of declared compositions, and nothing about what happens in a cell.
+The question behind it: how much of biochemistry can be derived deductively from fundamental physical laws alone? Progress is counted in observation models with a proved exact characterisation: an observation is excluded exactly when a certificate exists, and not excluded exactly when a witness exists. Laws enter as definitions of admissible steps, never as Lean axioms. Compositions, mass tables and thermodynamic data are declared premises, and a verdict holds for every world that obeys the stated laws and agrees with the stated data.
+
+A statement here is either derived from stated assumptions and accepted by the Lean kernel, or it is not in the library. The library can say "this cannot be": a state with another total of any element, isotope or charge is reached by no chain of chemical steps, known or unknown. The price is scope: it covers conservation in chemical change, masses of declared compositions and the direction of reactions under the second law, and nothing about what happens in a cell.
 
 ## Scope
 
-Statements rest on conservation in chemical change (every element, the electric charge, isotopes, nucleon number), on the mass of a declared composition under a mass table, and on compositions of these.
+Statements rest on two admitted laws and on declared data:
 
-Out of scope, because chemistry allows other outcomes or more is needed than chemistry: anything at the level of genes (transcription, the genetic code, decoding), metabolic pathways and any statement that depends on a list of reactions being complete, gene expression, regulation, kinetics, protein function, compartments.
+- **Law C, conservation in chemical change**: every element, the electric charge, isotopes, nucleon number. With it, the mass of a declared composition under a mass table.
+- **Law S, the direction of reactions** (second law at fixed temperature and pressure): a reaction with a nonzero net rate runs down its Gibbs energy of reaction, computed from the chemical potentials of the species. The potentials are unknown real numbers, so a verdict holds for every assignment of them (`BioCore/Laws/Direction.lean`). A verdict about the rates of listed reactions does not depend on the list being complete: other reactions do not change the condition on the listed ones.
+
+Planned next: law E, the first law in thermochemical form (Hess, Kirchhoff), with declared enthalpies.
+
+Out of scope, because chemistry allows other outcomes or more is needed than chemistry: anything at the level of genes (transcription, the genetic code, decoding), metabolic pathways and any statement that depends on a list of reactions being complete, gene expression, regulation, kinetics (rate laws are empirical), protein function, compartments, rules of valence and bonding.
 
 ## Layout
 
@@ -17,6 +24,7 @@ Out of scope, because chemistry allows other outcomes or more is needed than che
 | `BioCore/Data/` | definitions decided by kernel computation, over the integers: formulas, reactions, balance, polymers, masses in nano-u, isotope labels | no Mathlib import |
 | `BioCore/Tables/` | generated data: ChEBI formulas, AME 2020 masses, the UniProt table of residue modifications | generated, do not edit |
 | `BioCore/Theory/` | theorems for every reaction and every chain, over rings and the real numbers | on Mathlib |
+| `BioCore/Laws/` | admitted laws beyond conservation, as definitions of admissible patterns: law S (`Direction.lean`, the loop law) | on Mathlib and atlas-lean |
 | `BioCore/Bridge.lean` | carries a kernel-checked fact of `Data` to a statement of `Theory` | one theorem per notion |
 | `BioCore/Rhea/` | every master reaction of Rhea release 143, one theorem per expressible reaction | generated, no Mathlib import |
 | `BioCore/Sites/` | proteins as chains of residues with site states | no Mathlib import |
@@ -36,20 +44,23 @@ Put the Lean 4.36.0 `bin` directory on `PATH` and run
 
 This one command builds the library and the tests and runs the axioms check. It succeeds only if every proof is accepted, there is no warning, and every theorem depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound` (so no `sorry`, no `native_decide`, no declared `axiom`).
 
-The first build clones Mathlib (pinned to tag `v4.36.0`) and compiles the part of it that the theory imports: about 3,700 modules, a few minutes on 16 cores (`lake exe cache get` fetches prebuilt files where the network allows). After that, a clean build of this repository takes about 80 s on 16 cores.
+The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned to commit `2e04be2`, which brings its own dependencies cslib and Physlib at the same Lean release) and compiles the part of them that the theory imports: about 3,700 modules, a few minutes on 16 cores (`lake exe cache get` fetches prebuilt files where the network allows). After that, a clean build of this repository takes about 80 s on 16 cores.
 
 ## What is checked
 
 | Part | Named theorems |
 |---|---|
 | Data | 32 |
-| Theory | 87 |
+| Theory | 73 |
+| Laws | 5 |
 | Bridge | 27 |
 | Sites | 51 |
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
-| Tests | 25, and 66 examples (among them the refused false variants) |
+| Tests | 31, and 69 examples (among them the refused false variants) |
 
-The axioms check reports 20,090 theorems (the count includes the lemmas that Lean generates for definitions).
+The axioms check reports 20,179 BioCore theorems and 64 theorems of the imported atlas-lean modules (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+
+**Law S in the tests** (`BioCoreTest/LoopLaw.lean`, an illustrative network of succinate dehydrogenase, fumarate reductase and quinol oxidase): any rates in which the dehydrogenase and the reductase both run forward are refused for every assignment of chemical potentials, because the two form a loop through the quinone pool; dehydrogenase and oxidase forward is admissible, with an integer potential vector checked by the kernel as witness; the oxidase run backward is admissible too, which shows what law S without bounds on the potentials cannot refuse.
 
 ## Planned theorems
 
@@ -61,19 +72,24 @@ Statements that the library does not prove yet. Each is a definition of a propos
 | 2 | `BalancedSpanOfCertificate` | `k` balanced whole-number vectors with a non-zero `k × k` minor, and a non-zero `d × d` minor of the composition matrix of `k + d` species, show that the balanced real vectors over these species are exactly the combinations of the `k` vectors | every balanced vector over a declared species list; no list of reactions |
 | 3 | `ReachIffExtentsUpToPool` | a change of amounts is reached by firing listed reactions, from a start enlarged by some pool of molecules, exactly when it is a combination of the reactions with non-negative whole extents | a listed set of reactions |
 | 4 | `IsBalancedIffOnKeySet` | a real vector over a species list is balanced exactly when it is balanced in the quantities named in the formulas | any vector; no reactions |
-| 5 | `PairsDoNotDecideWithAllowance` | there are three observations that share one unknown mass such that every two hold together for some mass table within the allowance, and the three do not | measured masses; no reactions |
+| 5 | `PairsDoNotDecideWithAllowance` | there are three readings of ions with declared formulas, taken in one run with one unknown calibration offset (bounded) and a relative tolerance (ppm), such that every two hold together for some mass table within the allowance and some offset, and the three do not | measured masses; no reactions |
 | 6 | `CombinationCertificateComplete` | observations that share one unknown real mass, under a mass table within an allowance, are jointly impossible exactly when some real weights with zero sum refuse them | measured masses; no reactions |
-| 7 | `PeptideCompositionLattice` | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations (Leu = Ile, Asn = 2 Gly, Gln = Ala + Gly, and eleven more) | the declared residue formulas |
+| 7 | `PeptideCompositionLattice` | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations (Leu = Ile, Gln = Ala + Gly, and twelve more; Asn = 2 Gly is not one of them, it is the difference of relations 4 and 5) | the declared residue formulas |
+| 8 | `ReactionDataConsistent` | declared Gibbs energies of reaction (or equilibrium constants), or declared reaction enthalpies, come from values of the species exactly when every steady combination of the reactions sums them to zero | declared thermodynamic data of listed reactions |
+| 9 | `DirectionWithBoundsComplete` | a pattern of rates is admissible under law S for no chemical potentials within given bounds exactly when a combination of the active reactions and two non-negative vectors give a certificate (Motzkin's alternative) | listed reactions, bounds on potentials |
 
 What is known, and where the difficulty is expected:
 
-1. **Whole-number extents.** The integer counterpart of `exists_mulVec_eq_iff_forall_conserved`; a classical result on systems of linear Diophantine equations (the integer analogue of the Farkas lemma). Its certificates are invariants modulo a number, for example a parity. The usual proof goes through the Hermite or Smith normal form of an integer matrix with explicit unimodular transformations. Mathlib `v4.36.0` has the Smith normal form for submodules of free modules over a principal ideal domain, not this statement for matrices.
-2. **Forced stoichiometry.** `BioCoreTest.Harder.combustion_forced` is one instance (`k = 1`, `d = 3`), proved by hand. The statement follows from rank and nullity. The work is to connect the two minors to `Matrix.rank` when the rows are an infinite type (`Qty`), and to make the premises convenient to discharge by kernel computation.
+1. **Whole-number extents.** The integer counterpart of `exists_mulVec_eq_iff_forall_conserved`; a classical result on systems of linear Diophantine equations (the integer analogue of the Farkas lemma). Its certificates are invariants modulo a number, for example a parity. The usual proof goes through the Hermite or Smith normal form of an integer matrix with explicit unimodular transformations. Mathlib `v4.36.0` has the Smith normal form for submodules of free modules over a principal ideal domain, not this statement for matrices; atlas-lean adds the divisibility chain (`Submodule.exists_smith_normal_form_dvd_chain`), the expected base of the proof.
+2. **Forced stoichiometry.** `BioCoreTest.Harder.combustion_forced` is one instance (`k = 1`, `d = 3`), proved by hand. The statement follows from rank and nullity, both available in atlas-lean (the kernel of `S` has dimension `r - rank S`; a non-zero minor of order `k` gives rank at least `k`). The work is to connect the two minors to `Matrix.rank` when the rows are an infinite type (`Qty`), and to make the premises convenient to discharge by kernel computation.
 3. **Reachability with whole molecules.** `reflTransGen_of_reach` goes from the data layer to the real theory. The plain converse is false: a chain of chemical steps needs no reaction list and ignores whether a molecule is there. The statement here is a candidate; it may need further premises, and finding its right form is part of the work. Without the added pool the question is reachability in a Petri net, which is decidable but has no elementary bound on its cost, so no simple exact criterion is expected.
 4. **Finitely many rows.** Small. The rows outside `keySet sp` are zero. Once proved, the theorems that need finitely many rows (weighted sums, both completeness theorems) apply to `speciesMatrixReal`; today `stateMass_eq_of_reflTransGen` carries its own argument for this.
 5. **Pairs do not decide under an allowance.** Small. With an exact table, pairs decide (`exists_shared_iff_pairwise`). A witness to try: observations of the unknown species with 0, 1 and 2 added hydrogen atoms, intervals of zero width at `a`, `a + w - e` and `a + 2 w`, where `w` is the library mass of hydrogen and `e > 0` its allowance.
 6. **Completeness of combination certificates.** Expected from `exists_nonneg_mulVec_eq_iff`: write the observations and the allowance as one system of linear inequalities and read the weights off the multipliers. The allowance enters through the combined composition, which is sharper than the bound of `not_forall_mem_Icc_of_combination` (that theorem is sound and not complete). Evidence so far: a numerical comparison on random instances by linear programming agreed in every case; that is not a proof. The shared mass is a real number, so this is the statement for the relaxed problem.
-7. **Coincidences of composition between peptides.** The converse of `amount_chainFormula_perm` is false: Asn and Gly-Gly are not rearrangements of each other and have the same composition. The fourteen relations were computed outside Lean by lattice reduction. The kernel checks that each is a relation and that the residues name no other quantity (two `example`s in the file); that they generate every relation is the planned theorem. Expected route: a whole-number matrix with a whole-number inverse that carries the composition matrix of the 21 residues to a triangular form, checked by kernel computation.
+7. **Coincidences of composition between peptides.** The statement uses residue formulas with declared charges. For neutral residues the relations span a space of dimension 15, not 14: Lys-Tyr and Pro-Pro-Pro have the same neutral composition and different declared compositions. What a mass spectrometer compares is neutral residues plus protons, so the statement is to be restated for neutral residues and protonated ions before it is proved. The converse of `amount_chainFormula_perm` is false: Asn and Gly-Gly are not rearrangements of each other and have the same composition. The fourteen relations were computed outside Lean by lattice reduction. The kernel checks that each is a relation and that the residues name no other quantity (two `example`s in the file); that they generate every relation is the planned theorem. Expected route: a whole-number matrix with a whole-number inverse that carries the composition matrix of the 21 residues to a triangular form, checked by kernel computation.
+
+8. **Consistency of declared reaction data.** Linear algebra: the dual form of `exists_mulVec_eq_iff_forall_conserved`, applied to the transpose. Known as the Wegscheider conditions (equilibrium constants) and Hess's law (enthalpies). Small; the open part is the choice of a data source.
+9. **Law S with bounds.** Motzkin's transposition theorem, expected from the linear-programming duality of atlas-lean. Without bounds it is the loop law, which is proved (`BioCore.Laws.Direction.excluded_iff_containsLoop`).
 
 **Not planned as a theorem: non-negative whole extents.** Whether listed reactions reach a net effect with non-negative whole extents is the feasibility problem of integer programming, which is NP-complete in general, so no family of short certificates that is complete for it is expected. `BioCoreTest.Harder.whole_nonneg_gap` is a proved instance in which non-negative real extents exist, whole extents exist, and non-negative whole extents do not: neither kind of certificate refuses it.
 
@@ -87,12 +103,13 @@ What is known, and where the difficulty is expected:
 
 ## Prior work
 
-The general theorems have precedents: element balance with a proved boolean check in Coq (`CharlesCNorton/rfna-verified`); balance with a charge coordinate, reaction extents and exact and nominal masses in Lean 4 on Mathlib (`facebookresearch/atlas-lean`, whose names this library uses for those notions); reaction-network theory and kinetics in Lean 4 (`marpaia/crnt-lean`, `humanfia/chemlib`); database-scale balance checks by ordinary programs (for example doi:10.1186/1471-2105-7-517). A search on 2026-11-21 and 22 did not find a curated reaction database checked by a proof-assistant kernel; that is a statement about that search and its limits (its record is in the git history, `docs/prior_work/` at commit `e8ee07d`).
+The general theorems have precedents: element balance with a proved boolean check in Coq (`CharlesCNorton/rfna-verified`); balance with a charge coordinate, reaction extents and exact and nominal masses in Lean 4 on Mathlib (`facebookresearch/atlas-lean`, now a dependency: BioCore imports its stoichiometric balance, its linear-programming duality, its loop law and its feasible-flux definition, and its thermochemistry module (Hess, Kirchhoff) is the planned base of law E); Farkas' lemma and linear-programming duality over linearly ordered fields in Lean 4 (`madvorak/duality`, Dvorak and Kolmogorov, Annals of Formalized Mathematics 2026, doi:10.46298/afm.14253); reaction-network theory and kinetics in Lean 4 (`marpaia/crnt-lean`, `humanfia/chemlib`); database-scale balance checks by ordinary programs (for example doi:10.1186/1471-2105-7-517). A search on 2026-11-21 and 22 did not find a curated reaction database checked by a proof-assistant kernel; that is a statement about that search and its limits (its record is in the git history, `docs/prior_work/` at commit `e8ee07d`).
 
 ## Licence
 
 - **Code** (`.lean`, `.py`, `.toml` and other build files): Apache License 2.0, see `LICENSE`.
 - **Text and result tables written for this project:** Creative Commons Attribution 4.0 International, see `LICENSE-CC-BY-4.0.txt`.
 - **Third-party data** embedded in generated files and tables stay under the terms of their sources, see `NOTICE.md`.
+- **atlas-lean** is a build dependency, fetched by `lake`; no file of it is included here. Its `LICENSE` is the Apache License 2.0 preceded by one line of its own: "Codebase is not intended for use to train, fine-tune, distill, evaluate, or otherwise develop ML models". Users of BioCore should read it; see `NOTICE.md`.
 
 Copyright 2026 Bogdan Didenko.

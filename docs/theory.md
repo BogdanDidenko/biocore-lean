@@ -1,6 +1,6 @@
 # Theory: impossibility theorems over the real numbers
 
-A verdict of this library says that something CANNOT be, for every chain of processes, known or unknown, from one explicit axiom. It is not statistical, and it is not relative to a knowledge base. The law enters as the definition of an admissible step, never as a Lean `axiom`.
+A verdict of this library says that something CANNOT be, for every chain of processes, known or unknown, from explicit laws: conservation (Axiom C) and, for the direction of reactions, the second law (law S). It is not statistical, and it is not relative to a knowledge base. The law enters as the definition of an admissible step, never as a Lean `axiom`.
 
 The theorems are in `BioCore/Theory/`, stated on Mathlib over commutative rings, ordered rings and the real numbers, with the names of Mathlib and of `facebookresearch/atlas-lean` where the notion exists there.
 
@@ -29,18 +29,33 @@ A chain is `Relation.ReflTransGen (ChemStep A) a b`. A world is any relation `r`
 
 | File | Namespace | Content |
 |---|---|---|
-| `Theory/Balance.lean` | `BioCore.Chemistry.Stoichiometry` | `IsBalanced A ν := A *ᵥ ν = 0`; `amountAfterExtents`; balanced reactions advanced by arbitrary extents conserve every coordinate (`mulVec_amountAfterExtents_of_isBalanced`); a reaction balanced over `ℤ` is balanced over every commutative ring (`IsBalanced.intCast`) |
+| `Theory/Balance.lean` | `BioCore.Chemistry.Stoichiometry` (re-exports `Chemistry.Stoichiometry` of atlas-lean) | `IsBalanced A ν := A *ᵥ ν = 0`, `amountAfterExtents`, and conservation by balanced reactions advanced by arbitrary extents (`mulVec_amountAfterExtents_of_isBalanced`, `mulVec_add_smul_of_isBalanced`) are imported from atlas-lean; BioCore adds that a reaction balanced over `ℤ` is balanced over every commutative ring (`Chemistry.Stoichiometry.IsBalanced.intCastRing`; atlas has the case `ℚ`) |
 | `Theory/Impossibility.lean` | same | three impossibility forms for any relation: a conserved, a monotone, a stable quantity (`not_reflTransGen_of_conserved`, `not_reflTransGen_of_monotone`, `not_reflTransGen_of_stable`) |
 | `Theory/Conservation.lean` | same | Axiom C; conservation along every chain; the limit theorems below; admissible worlds; weighted sums; no combination of balanced reactions changes a total (`not_exists_mulVec_eq_of_isBalanced`) |
 | `Theory/Budget.lean` | same | products observed next to an unknown non-negative remainder hold at most the starting total of each non-negative coordinate, in every admissible world (`budget_bound`, `not_observed_of_budget_lt`); the converse (`exists_observed_iff`) |
 | `Theory/Certificate.lean` | same | certificates for systems of linear constraints (`not_exists_flux_of_certificate`, `not_exists_le_of_certificate`); budget rows derived from Axiom C combined with measurement rows (`not_observed_of_composite_certificate`); two amounts that share an unknown factor (`not_exists_shared_factor`) |
 | `Theory/Completeness.lean` | same | over a field, extents of any sign: a net change is an effect of the listed reactions exactly when every linear quantity conserved by all of them is unchanged by it (`exists_mulVec_eq_iff_forall_conserved`); so every net change that is not such an effect has a conserved quantity as its certificate (`not_exists_mulVec_eq_iff_exists_certificate`) |
-| `Theory/Farkas.lean` | same | over a linearly ordered field, non-negative extents: the converse of `not_exists_flux_of_certificate` (`exists_nonneg_mulVec_eq_iff`, `not_exists_flux_iff_exists_certificate`); proved here by eliminating one variable at a time from a finite system of linear inequalities (`Elimination.exists_sat_or_cone`), because Mathlib `v4.36.0` has no such statement for matrices |
+| `Theory/Farkas.lean` | same | over `ℝ`, non-negative extents: the converse of `not_exists_flux_of_certificate` (`exists_nonneg_mulVec_eq_iff`, `not_exists_flux_iff_exists_certificate`); Farkas' lemma, imported from atlas-lean (`Matrix.exists_nonneg_mulVec_eq_iff`, stated for `Fin` indices) through a reindexing and a change of sign |
 | `Theory/Enrichment.lean` | same | in every admissible world, some species present at the end is at least as enriched in a label as the starting mixture, and some species is at most as enriched (`exists_enrichment_ge_of_reflTransGen`, `exists_enrichment_le_of_reflTransGen`) |
 | `Theory/SharedUnknown.lean` | `BioCore.Chemistry.Mass` | any number of measured masses that share one unknown composition: an integer combination with zero sum of weights removes the unknown (`sum_mul_exactMass_mem_Icc`, `not_forall_mem_Icc_of_combination`); a second shared unknown, the repeating unit of a series (`not_forall_mem_Icc_of_copies`); for one shared unknown, the pairs already decide (`exists_shared_iff_pairwise`) |
 | `Theory/ExactMass.lean` | `BioCore.Chemistry.Mass` | `exactMass m f` for a real mass table; error bound under a table within an allowance (`abs_exactMass_sub_le`); refusal for every such table (`exactMass_notMem_Icc`); two masses that share an unknown composition (`pair_impossible`); isotope exchange (`exactMass_append_exchange`); mass is a function of the amounts (`exactMass_congr`); a balanced reaction has zero net mass under every mass table (`netMass_eq_zero_of_isBalanced`); the mass range of every unknown composition change within declared bounds (`exactMass_mem_Icc_of_bounds`) |
 | `Theory/PolymerMass.lean` | `BioCore.Chemistry.Polymer` | for every sequence of units and every mass table: mass of a chain from its residues and from its monomers; zero net mass of the synthesis; chains with the same units in another order have the same mass, and the same m/z as ions (`exactMass_chainFormula_perm`, `exactMass_protonated_peptideFormula_perm`) |
 | `Bridge.lean` | `BioCore.Bridge` | `isBalanced_iff : FSum.IsBalanced r ↔ IsBalanced (compositionMatrix r) (coeff r)`, `isBalanced_real`; a kernel-checked difference of one total excludes every chain over `ℝ` (`not_reflTransGen_of_net_ne`); a kernel-checked budget excess excludes the observation (`not_observed_of_net_lt`); a kernel-checked mass miss in whole nano-u is a refusal for every real mass table within the allowance (`exactMass_notMem_Icc_of_misses`, `pair_impossible_of_misses`, `Refuted`, `PairRefuted`); the total mass of a state over a list of species is the same along every chain, for every real mass table (`stateMass_eq_of_reflTransGen`; the balance coordinates are an infinite type, the proof restricts to the quantities named in the formulas); a chain of whole-molecule firings of the data layer is a chain of chemical steps between its amount vectors (`amounts`, `reflTransGen_of_reach`) |
+
+## Law S: the direction of reactions
+
+| Law | Definition | Statement |
+|---|---|---|
+| S | `Admissible S μ v := ∀ j, v j ≠ 0 → v j * (Sᵀ *ᵥ μ) j < 0` (`Laws/Direction.lean`; the atlas-lean definition `IsThermodynamicallyFeasibleFor` with every listed reaction internal) | a reaction with a nonzero net rate runs down its Gibbs energy of reaction, computed from the chemical potentials `μ` of the species; the potentials are unknown real numbers |
+
+| Theorem | Says |
+|---|---|
+| `excluded_iff_containsLoop` | a pattern of rates is admissible for no assignment of potentials exactly when it contains a loop: a nonzero `x` with `S *ᵥ x = 0` whose nonzero entries have the signs of the rates (certificate) |
+| `admissible_iff_not_containsLoop` | it is admissible for some assignment exactly when it contains no loop (the assignment is the witness) |
+| `admissible_iff_sign` | admissibility depends only on the signs of the rates |
+| `not_admissible_of_loop` | a loop refutes the pattern for every assignment of potentials |
+
+Known result: the loop law (Beard, Liang and Qian 2002; Noor, Lewis and Milo 2012). The characterisation `not_containsLoop_iff_certificates` is imported from atlas-lean (`Domains/Biology/Dynamics/LooplessFluxNotContainsLoopIffCertificates.lean`, commit `2e04be2`); BioCore proves the bridge to the definition of admissibility. A verdict about the rates of listed reactions holds whatever other reactions exist: the condition on a listed reaction involves only its own rate and the potentials.
 
 ## What the limit theorems say
 
@@ -70,15 +85,15 @@ A chain is `Relation.ReflTransGen (ChemStep A) a b`. A world is any relation `r`
 
 ## What has to be trusted
 
-1. The Lean kernel (release 4.36.0), and Mathlib at tag `v4.36.0`, whose proofs the same kernel checks.
-2. The definitions: `Qty`, `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced`, `PolyChem`, `weightedSum`, `Nano.allowance`, `Nano.Misses` in the data layer; `IsBalanced`, `ChemStep`, `IsAdmissible`, `Observed`, `exactMass` in the theory.
+1. The Lean kernel (release 4.36.0), Mathlib at tag `v4.36.0` and atlas-lean at commit `2e04be2`, whose proofs the same kernel checks.
+2. The definitions: `Qty`, `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced`, `PolyChem`, `weightedSum`, `Nano.allowance`, `Nano.Misses` in the data layer; `IsBalanced`, `ChemStep`, `IsAdmissible`, `Observed`, `exactMass` in the theory; `Admissible` (law S) and the atlas-lean definitions it unfolds to (`IsThermodynamicallyFeasibleFor`, `ContainsLoop`).
 3. The data in `BioCore/Tables/` and in the species files: formulas and charges copied from ChEBI, masses from the AME 2020 evaluation. The kernel checks what follows from them, not that they describe the real molecule.
 
-The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem declared in a BioCore module or in an imported atlas-lean module depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Tests
 
-`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses. 25 named theorems and 66 examples. Each file ends with false variants of its claims, proved false.
+`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses; law S on an illustrative respiratory network (`LoopLaw.lean`). 31 named theorems and 69 examples. Each file ends with false variants of its claims, proved false.
 
 ## Limits
 
@@ -88,4 +103,5 @@ The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem 
 - Measurement statements rest on stated assumptions: how a printed value is turned into an interval, and the allowance per atom between the library mass table and the true masses (`Nano.stdAllowance`, `Nano.softAllowance`, `Nano.hWideAllowance`).
 - The amounts in the tests are illustrations, not measurements. No test states that a published result is wrong.
 - A certificate whose weighting is not a conserved total speaks only about the listed reactions. `not_exists_mulVec_eq_of_isBalanced` is the form that holds for every set of balanced reactions.
-- Not taken over from `atlas-lean`: valence, bond graphs and the nitrogen rule; isotope patterns as distributions; the proton condition.
+- Not taken over from `atlas-lean`: valence, bond graphs and the nitrogen rule; isotope patterns as distributions; the proton condition; kinetics and mass action.
+- Law S here has no bounds on the potentials, so it refuses only patterns that contain a loop. Bounds from standard Gibbs energies and concentration ranges are planned (`DirectionWithBoundsComplete`).

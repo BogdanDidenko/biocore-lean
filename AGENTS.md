@@ -13,6 +13,7 @@ A statement may enter the library only if it follows from
 - conservation of every chemical element, of electric charge, of isotopes, of nucleon number;
 - the mass of a declared composition under a mass table;
 - the direction of reactions under the second law (law S): a reaction with a nonzero net rate runs down its Gibbs energy of reaction, computed from chemical potentials that are unknown or declared;
+- enthalpy, and standard Gibbs energy, as functions of state (law E and the Wegscheider conditions), with declared values;
 - compositions of these.
 
 Do not add: anything at the level of genes (transcription, complement, the genetic code, decoding, reading frames); metabolic pathways or any statement that depends on a list of reactions being complete; gene expression, regulation, kinetics, protein function; valence or bonding rules; checks of notation or text. If a statement needs a further axiom, it does not belong here.
@@ -21,7 +22,7 @@ A law enters as the definition of an admissible step or pattern (`ChemStep`, `La
 
 ## Reuse before proving
 
-The library depends on `facebookresearch/atlas-lean`, pinned to one commit in `lakefile.toml`. Before proving a result, search atlas-lean at that commit (and Mathlib). If it is there and public, import it; change only what is needed (names, index types, ring, sign convention) and state each change in the docstring. A ported or imported result is labelled as a known result, with its classical name, a reference, and the atlas module and commit. Many atlas helper lemmas are private: use the public theorems. Changing the pinned commit is a change of its own, with a full build.
+The library depends on `facebookresearch/atlas-lean`, pinned to one commit in `lakefile.toml`. Before proving a result, search atlas-lean at that commit (and Mathlib). If it is there and public, import it through a module in `BioCore/Imported/` (the only place that may import atlas-lean; the build enforces it), add it to the allowlist and classification in `BioCoreTest/Boundary.lean` and to `docs/reused.md`, and change only what is needed (names, index types, ring, sign convention) and state each change in the docstring. A ported or imported result is labelled as a known result, with its classical name, a reference, and the atlas module and commit. Many atlas helper lemmas are private: use the public theorems. Changing the pinned commit is a change of its own: run `tools/upstream_modules.py <old commit> <new commit>` to list the new, removed and renamed modules in the areas BioCore draws on, then a full build. An imported physics definition (a law) may be used directly only in the BioCore law that admits it; everything else goes through that law.
 
 ## Layers and imports
 
@@ -29,8 +30,9 @@ The library depends on `facebookresearch/atlas-lean`, pinned to one commit in `l
 |---|---|---|---|
 | Data | `BioCore/Data/` | `Data`, `Tables`; never Mathlib | `BioCore`, `BioCore.Nano` (masses in nano-u) |
 | Tables | `BioCore/Tables/` | `Data.Core`; never Mathlib | `BioCore`, `BioCore.Chebi` |
-| Theory | `BioCore/Theory/` | Mathlib, atlas-lean, `Theory`, `Data` | `BioCore.Chemistry.Stoichiometry`, `BioCore.Chemistry.Mass`, `BioCore.Chemistry.Polymer` |
-| Laws | `BioCore/Laws/` | Mathlib, atlas-lean, `Theory` | `BioCore.Laws.*` |
+| Theory | `BioCore/Theory/` | Mathlib, `Imported`, `Theory`, `Data` | `BioCore.Chemistry.Stoichiometry`, `BioCore.Chemistry.Mass`, `BioCore.Chemistry.Polymer` |
+| Imported | `BioCore/Imported/` | atlas-lean (allowlisted modules only) | re-exports into `BioCore.*` |
+| Laws | `BioCore/Laws/` | Mathlib, `Imported`, `Theory` | `BioCore.Laws.*` |
 | Bridge | `BioCore/Bridge.lean` | everything above | `BioCore.Bridge` |
 | Plan | `BioCore/Plan.lean` | everything above | `BioCore.Plan` |
 | Reaction library | `BioCore/Rhea/`, root `BioCore/Rhea.lean` | `Data.Core`, `Tables.Monomers`; never Mathlib | `BioCore.Rhea` |

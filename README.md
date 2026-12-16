@@ -13,7 +13,7 @@ Statements rest on two admitted laws and on declared data:
 - **Law C, conservation in chemical change**: every element, the electric charge, isotopes, nucleon number. With it, the mass of a declared composition under a mass table.
 - **Law S, the direction of reactions** (second law at fixed temperature and pressure): a reaction with a nonzero net rate runs down its Gibbs energy of reaction, computed from the chemical potentials of the species. The potentials are unknown real numbers, so a verdict holds for every assignment of them (`BioCore/Laws/Direction.lean`). A verdict about the rates of listed reactions does not depend on the list being complete: other reactions do not change the condition on the listed ones.
 
-Planned next: law E, the first law in thermochemical form (Hess, Kirchhoff), with declared enthalpies.
+- **Law E, enthalpy as a function of state** (first law): declared reaction enthalpies are admissible when some enthalpies of formation give all of them (`BioCore/Laws/StateFunctions.lean`). The same statement for standard Gibbs energies or equilibrium constants gives the Wegscheider conditions of law S.
 
 Out of scope, because chemistry allows other outcomes or more is needed than chemistry: anything at the level of genes (transcription, the genetic code, decoding), metabolic pathways and any statement that depends on a list of reactions being complete, gene expression, regulation, kinetics (rate laws are empirical), protein function, compartments, rules of valence and bonding.
 
@@ -24,7 +24,8 @@ Out of scope, because chemistry allows other outcomes or more is needed than che
 | `BioCore/Data/` | definitions decided by kernel computation, over the integers: formulas, reactions, balance, polymers, masses in nano-u, isotope labels | no Mathlib import |
 | `BioCore/Tables/` | generated data: ChEBI formulas, AME 2020 masses, the UniProt table of residue modifications | generated, do not edit |
 | `BioCore/Theory/` | theorems for every reaction and every chain, over rings and the real numbers | on Mathlib |
-| `BioCore/Laws/` | admitted laws beyond conservation, as definitions of admissible patterns: law S (`Direction.lean`, the loop law) | on Mathlib and atlas-lean |
+| `BioCore/Imported/` | the only modules that import atlas-lean, one per topic, re-exported under BioCore names; the map is [docs/reused.md](docs/reused.md) | thin; no proofs |
+| `BioCore/Laws/` | admitted laws beyond conservation, as definitions of admissible patterns or data: law S (`Direction.lean`, the loop law), law E and the Wegscheider conditions (`StateFunctions.lean`) | on Mathlib and `Imported` |
 | `BioCore/Bridge.lean` | carries a kernel-checked fact of `Data` to a statement of `Theory` | one theorem per notion |
 | `BioCore/Rhea/` | every master reaction of Rhea release 143, one theorem per expressible reaction | generated, no Mathlib import |
 | `BioCore/Sites/` | proteins as chains of residues with site states | no Mathlib import |
@@ -52,13 +53,15 @@ The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned 
 |---|---|
 | Data | 32 |
 | Theory | 73 |
-| Laws | 5 |
+| Laws | 10 |
 | Bridge | 27 |
 | Sites | 51 |
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
-| Tests | 31, and 69 examples (among them the refused false variants) |
+| Tests | 33, and 71 examples (among them the refused false variants) |
 
-The axioms check reports 20,179 BioCore theorems and 64 theorems of the imported atlas-lean modules (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+The axioms check reports 20,187 BioCore theorems and 80 theorems of the imported atlas-lean modules, 50 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+
+The import-boundary check (`BioCoreTest/Boundary.lean`) fails the build unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 57 atlas-lean constants are reached, 46 of them private helpers, all from allowlisted modules.
 
 **Law S in the tests** (`BioCoreTest/LoopLaw.lean`, an illustrative network of succinate dehydrogenase, fumarate reductase and quinol oxidase): any rates in which the dehydrogenase and the reductase both run forward are refused for every assignment of chemical potentials, because the two form a loop through the quinone pool; dehydrogenase and oxidase forward is admissible, with an integer potential vector checked by the kernel as witness; the oxidase run backward is admissible too, which shows what law S without bounds on the potentials cannot refuse.
 
@@ -75,8 +78,7 @@ Statements that the library does not prove yet. Each is a definition of a propos
 | 5 | `PairsDoNotDecideWithAllowance` | there are three readings of ions with declared formulas, taken in one run with one unknown calibration offset (bounded) and a relative tolerance (ppm), such that every two hold together for some mass table within the allowance and some offset, and the three do not | measured masses; no reactions |
 | 6 | `CombinationCertificateComplete` | observations that share one unknown real mass, under a mass table within an allowance, are jointly impossible exactly when some real weights with zero sum refuse them | measured masses; no reactions |
 | 7 | `PeptideCompositionLattice` | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations (Leu = Ile, Gln = Ala + Gly, and twelve more; Asn = 2 Gly is not one of them, it is the difference of relations 4 and 5) | the declared residue formulas |
-| 8 | `ReactionDataConsistent` | declared Gibbs energies of reaction (or equilibrium constants), or declared reaction enthalpies, come from values of the species exactly when every steady combination of the reactions sums them to zero | declared thermodynamic data of listed reactions |
-| 9 | `DirectionWithBoundsComplete` | a pattern of rates is admissible under law S for no chemical potentials within given bounds exactly when a combination of the active reactions and two non-negative vectors give a certificate (Motzkin's alternative) | listed reactions, bounds on potentials |
+| 8 | `DirectionWithBoundsComplete` | a pattern of rates is admissible under law S for no chemical potentials within given bounds exactly when a combination of the active reactions and two non-negative vectors give a certificate (Motzkin's alternative) | listed reactions, bounds on potentials |
 
 What is known, and where the difficulty is expected:
 
@@ -88,8 +90,7 @@ What is known, and where the difficulty is expected:
 6. **Completeness of combination certificates.** Expected from `exists_nonneg_mulVec_eq_iff`: write the observations and the allowance as one system of linear inequalities and read the weights off the multipliers. The allowance enters through the combined composition, which is sharper than the bound of `not_forall_mem_Icc_of_combination` (that theorem is sound and not complete). Evidence so far: a numerical comparison on random instances by linear programming agreed in every case; that is not a proof. The shared mass is a real number, so this is the statement for the relaxed problem.
 7. **Coincidences of composition between peptides.** The statement uses residue formulas with declared charges. For neutral residues the relations span a space of dimension 15, not 14: Lys-Tyr and Pro-Pro-Pro have the same neutral composition and different declared compositions. What a mass spectrometer compares is neutral residues plus protons, so the statement is to be restated for neutral residues and protonated ions before it is proved. The converse of `amount_chainFormula_perm` is false: Asn and Gly-Gly are not rearrangements of each other and have the same composition. The fourteen relations were computed outside Lean by lattice reduction. The kernel checks that each is a relation and that the residues name no other quantity (two `example`s in the file); that they generate every relation is the planned theorem. Expected route: a whole-number matrix with a whole-number inverse that carries the composition matrix of the 21 residues to a triangular form, checked by kernel computation.
 
-8. **Consistency of declared reaction data.** Linear algebra: the dual form of `exists_mulVec_eq_iff_forall_conserved`, applied to the transpose. Known as the Wegscheider conditions (equilibrium constants) and Hess's law (enthalpies). Small; the open part is the choice of a data source.
-9. **Law S with bounds.** Motzkin's transposition theorem, expected from the linear-programming duality of atlas-lean. Without bounds it is the loop law, which is proved (`BioCore.Laws.Direction.excluded_iff_containsLoop`).
+8. **Law S with bounds.** Motzkin's transposition theorem, expected from the linear-programming duality of atlas-lean. Without bounds it is the loop law, which is proved (`BioCore.Laws.Direction.excluded_iff_containsLoop`).
 
 **Not planned as a theorem: non-negative whole extents.** Whether listed reactions reach a net effect with non-negative whole extents is the feasibility problem of integer programming, which is NP-complete in general, so no family of short certificates that is complete for it is expected. `BioCoreTest.Harder.whole_nonneg_gap` is a proved instance in which non-negative real extents exist, whole extents exist, and non-negative whole extents do not: neither kind of certificate refuses it.
 

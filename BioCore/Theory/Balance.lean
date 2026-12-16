@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Matrix.Basic
-public import PhyslibExt.Chemistry.Stoichiometry.Balance
+public import BioCore.Imported.StoichiometricBalance
 /-!
 
 # Stoichiometric balance and reaction extents
@@ -18,7 +18,7 @@ products. It is balanced when `A *ᵥ ν = 0`.
 
 The definitions and the two conservation lemmas are imported from atlas-lean
 (facebookresearch/atlas-lean, commit 2e04be2, `PhyslibExt/Chemistry/Stoichiometry/Balance.lean`,
-namespace `Chemistry.Stoichiometry`). They are re-exported here under the BioCore namespace, so the names
+namespace `Chemistry.Stoichiometry`). They are re-exported under the BioCore namespace by `BioCore/Imported/StoichiometricBalance.lean`, so the names
 `BioCore.Chemistry.Stoichiometry.IsBalanced` and so on keep working. Earlier BioCore versions carried copies
 with the same bodies; the copies are removed.
 
@@ -61,10 +61,3 @@ lemma IsBalanced.intCastRing {κ ι : Type*} [Fintype ι] (R : Type*) [CommRing 
   exact_mod_cast congrArg (Int.cast : ℤ → R) hb
 
 end Chemistry.Stoichiometry
-
-namespace BioCore.Chemistry.Stoichiometry
-
-export _root_.Chemistry.Stoichiometry (IsBalanced amountAfterExtents mulVec_add_smul_of_isBalanced
-  mulVec_amountAfterExtents_of_isBalanced)
-
-end BioCore.Chemistry.Stoichiometry

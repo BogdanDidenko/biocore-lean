@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import BioCore.Theory.Certificate
-public import MathlibExt.Analysis.Convex.LinearProgrammingDuality
+public import BioCore.Imported.LinearProgramming
 
 /-!
 # Certificates are complete for non-negative extents

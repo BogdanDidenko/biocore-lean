@@ -1,7 +1,6 @@
 module
 
-public import Domains.Biology.Dynamics.LooplessFluxNotContainsLoopIffCertificates
-public import Domains.Biology.Dynamics.ThermodynamicallyFeasibleFlux
+public import BioCore.Imported.LoopCertificates
 public import Mathlib.LinearAlgebra.Dimension.Free
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
@@ -47,8 +46,6 @@ statements, the dependence on signs only, and the strong-form reading.
 namespace BioCore.Laws.Direction
 
 open Matrix
-open WantedExt.Biology.LooplessFluxWanted (ContainsLoop not_containsLoop_iff_certificates)
-open WantedExt.Biology.ThermodynamicallyFeasibleFluxWanted (IsThermodynamicallyFeasibleFor)
 
 variable {m n : ℕ}
 

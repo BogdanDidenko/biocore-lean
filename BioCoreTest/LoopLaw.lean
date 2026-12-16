@@ -117,7 +117,7 @@ theorem reverseOxidase_admissible (v : Fin 3 → ℝ) (hv : ∀ j, Real.sign (v 
 /-! ## False variants, refused -/
 
 /-- False: "the respiring pattern contains a loop". -/
-example : ¬ WantedExt.Biology.LooplessFluxWanted.ContainsLoop respSR (fun j => (respiring j : ℝ)) :=
+example : ¬ ContainsLoop respSR (fun j => (respiring j : ℝ)) :=
   (admissible_iff_not_containsLoop respSR _).1 ⟨_, admissible_of_int respiring_checks⟩
 
 /-- False: "the witness potentials also admit dehydrogenase and reductase both forward". -/

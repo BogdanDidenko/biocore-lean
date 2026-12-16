@@ -5,6 +5,7 @@ import BioCoreTest.Species
 import BioCoreTest.Mass
 import BioCoreTest.Harder
 import BioCoreTest.LoopLaw
+import BioCoreTest.StateFunctions
 /-!
 # Axioms check
 
@@ -45,6 +46,7 @@ elab "#assert_standard_axioms" : command => do
     throwError "theorems with other axioms ({bad.size}): {toString (bad.toList.take 20)}"
   if ours.size < 20000 then
     throwError "only {ours.size} theorems found; the check did not see the whole library"
-  logInfo m!"{ours.size} BioCore theorems and {atlas.size} theorems of imported atlas-lean modules checked: only propext, Classical.choice, Quot.sound ({free} use no axiom)"
+  let priv := (atlas.filter isPrivateName).size
+  logInfo m!"{ours.size} BioCore theorems and {atlas.size} theorems of imported atlas-lean modules ({priv} of them private) checked: only propext, Classical.choice, Quot.sound ({free} use no axiom)"
 
 #assert_standard_axioms

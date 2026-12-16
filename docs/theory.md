@@ -57,6 +57,20 @@ A chain is `Relation.ReflTransGen (ChemStep A) a b`. A world is any relation `r`
 
 Known result: the loop law (Beard, Liang and Qian 2002; Noor, Lewis and Milo 2012). The characterisation `not_containsLoop_iff_certificates` is imported from atlas-lean (`Domains/Biology/Dynamics/LooplessFluxNotContainsLoopIffCertificates.lean`, commit `2e04be2`); BioCore proves the bridge to the definition of admissibility. A verdict about the rates of listed reactions holds whatever other reactions exist: the condition on a listed reaction involves only its own rate and the potentials.
 
+## Law E and the Wegscheider conditions: values that are functions of state
+
+| Law | Definition | Statement |
+|---|---|---|
+| E | `EnthalpyAdmissible S ΔH := ∃ Hf, ∀ j, ΔH j = reactionEnthalpy Hf (S · j)` (`Laws/StateFunctions.lean`; `reactionEnthalpy` from atlas-lean) | enthalpy is a function of state: declared reaction enthalpies come from enthalpies of formation |
+
+| Theorem | Says |
+|---|---|
+| `fromSpeciesValues_iff_cycles`, `excluded_iff_cycle` | declared reaction values are differences of species values exactly when every cycle of the reactions (`S *ᵥ w = 0`) sums them to zero; otherwise such a cycle is the certificate |
+| `enthalpy_excluded_iff_cycle` | law E, strong form: declared reaction enthalpies are admissible for no enthalpies of formation exactly when a cycle has a nonzero total enthalpy |
+| `equilibriumConstants_consistent_iff` | the Wegscheider conditions: positive equilibrium constants come from species values (`ln K = Sᵀ f`) exactly when every cycle has `∑ w j * ln K j = 0` |
+
+Known results: Hess's law (1840), the Wegscheider conditions (1901). The linear algebra is `exists_mulVec_eq_iff_forall_conserved`, applied to the transpose.
+
 ## What the limit theorems say
 
 - **Axiom C is exactly conservation of totals** (`reflTransGen_chemStep_iff`): a state is reachable by some chain if and only if every balance coordinate agrees. It excludes a claimed state if and only if some conserved total differs, and it excludes nothing else.
@@ -86,14 +100,14 @@ Known result: the loop law (Beard, Liang and Qian 2002; Noor, Lewis and Milo 201
 ## What has to be trusted
 
 1. The Lean kernel (release 4.36.0), Mathlib at tag `v4.36.0` and atlas-lean at commit `2e04be2`, whose proofs the same kernel checks.
-2. The definitions: `Qty`, `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced`, `PolyChem`, `weightedSum`, `Nano.allowance`, `Nano.Misses` in the data layer; `IsBalanced`, `ChemStep`, `IsAdmissible`, `Observed`, `exactMass` in the theory; `Admissible` (law S) and the atlas-lean definitions it unfolds to (`IsThermodynamicallyFeasibleFor`, `ContainsLoop`).
+2. The definitions: `Qty`, `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced`, `PolyChem`, `weightedSum`, `Nano.allowance`, `Nano.Misses` in the data layer; `IsBalanced`, `ChemStep`, `IsAdmissible`, `Observed`, `exactMass` in the theory; `Admissible` (law S) and the atlas-lean definitions it unfolds to (`IsThermodynamicallyFeasibleFor`, `ContainsLoop`); `EnthalpyAdmissible` and `FromSpeciesValues` (law E) and the atlas-lean `reactionEnthalpy`.
 3. The data in `BioCore/Tables/` and in the species files: formulas and charges copied from ChEBI, masses from the AME 2020 evaluation. The kernel checks what follows from them, not that they describe the real molecule.
 
-The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem declared in a BioCore module or in an imported atlas-lean module depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem declared in a BioCore module or in an imported atlas-lean module depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound`. `BioCoreTest/Boundary.lean` fails unless atlas-lean enters only through `BioCore/Imported/`, from allowlisted modules, and its physics definitions are used directly only in the law that admits them (see [reused.md](reused.md)).
 
 ## Tests
 
-`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses; law S on an illustrative respiratory network (`LoopLaw.lean`). 31 named theorems and 69 examples. Each file ends with false variants of its claims, proved false.
+`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses; law S on an illustrative respiratory network (`LoopLaw.lean`); law E on an illustrative cycle with a broken variant refused (`StateFunctions.lean`). 33 named theorems and 71 examples. Each file ends with false variants of its claims, proved false.
 
 ## Limits
 

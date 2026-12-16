@@ -37,15 +37,13 @@ becomes a test.
   unknown, under a mass table known within an allowance.
 - `PeptideCompositionLattice` : all coincidences of composition between peptides (declared-charge model;
   to be restated for neutral residues and protonated ions).
-- `ReactionDataConsistent` : declared Gibbs energies, equilibrium constants or enthalpies of reactions come
-  from species values exactly when every cycle sums to zero (laws S and E).
 - `DirectionWithBoundsComplete` : law S when the chemical potentials are known within bounds.
 
 Ingredients available in atlas-lean (commit 2e04be2): for `IntegerCertificateComplete`,
 `Submodule.exists_smith_normal_form_dvd_chain`; for `BalancedSpanOfCertificate`,
 `MathlibExt.LinearAlgebra.Matrix.FourSubspaces.stoichiometricFourSubspace_conservationPools` (the kernel
 has dimension `r - rank`) and `Matrix.le_rank_of_det_submatrix_ne_zero`; for `DirectionWithBoundsComplete`,
-`Matrix.exists_nonneg_mulVec_le_iff`.
+`Matrix.exists_nonneg_mulVec_le_iff` (through `BioCore/Imported/LinearProgramming.lean`).
 
 The README says for each what is known and where the difficulty is expected.
 
@@ -182,17 +180,7 @@ def PeptideCompositionLattice : Prop :=
     residueCount s - residueCount s' ∈
       AddSubgroup.closure {v : AA → ℤ | ∃ l ∈ compositionRelations, v = ofPairs l}
 
-/-! ## 7. Thermodynamic data and law S with bounds -/
-
-/-- **Consistency of declared reaction data.** Declared values `g j` of a quantity that is a difference of
-species values along each reaction (standard Gibbs energies of reaction, or `-RT ln K` for declared
-equilibrium constants, for law S; reaction enthalpies for law E) come from some species values `f`
-exactly when every steady combination `w` of the reactions (`S *ᵥ w = 0`) has `w ⬝ᵥ g = 0`. Known results:
-the Wegscheider conditions (1901) and Hess's law. The certificate of inconsistency is a cycle of reactions
-whose declared values do not sum to zero. -/
-def ReactionDataConsistent : Prop :=
-  ∀ (m n : ℕ) (S : Matrix (Fin m) (Fin n) ℝ) (g : Fin n → ℝ),
-    (∃ f : Fin m → ℝ, Sᵀ *ᵥ f = g) ↔ ∀ w : Fin n → ℝ, S *ᵥ w = 0 → w ⬝ᵥ g = 0
+/-! ## 7. Law S with bounds -/
 
 /-- **Law S with bounds on the chemical potentials.** A pattern of rates `v` is admissible for no potentials
 in the box `lo ≤ μ ≤ hi` (`lo ≤ hi`) exactly when there are a combination `w` of the active reactions taken

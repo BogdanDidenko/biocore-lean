@@ -10,6 +10,7 @@ public import BioCore.Tables.Monomers
 public import BioCore.Tables.Masses
 public import BioCore.Tables.Isotopes
 public import BioCore.Tables.PTM
+public import BioCore.Tables.Equilibrium
 public import BioCore.Theory.Balance
 public import BioCore.Theory.Impossibility
 public import BioCore.Theory.Conservation

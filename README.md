@@ -13,7 +13,7 @@ Statements rest on two admitted laws and on declared data:
 - **Law C, conservation in chemical change**: every element, the electric charge, isotopes, nucleon number. With it, the mass of a declared composition under a mass table.
 - **Law S, the direction of reactions** (second law at fixed temperature and pressure): a reaction with a nonzero net rate runs down its Gibbs energy of reaction, computed from the chemical potentials of the species. The potentials are unknown real numbers, so a verdict holds for every assignment of them (`BioCore/Laws/Direction.lean`). A verdict about the rates of listed reactions does not depend on the list being complete: other reactions do not change the condition on the listed ones.
 
-- **Law E, enthalpy as a function of state** (first law): declared reaction enthalpies are admissible when some enthalpies of formation give all of them (`BioCore/Laws/StateFunctions.lean`). The same statement for standard Gibbs energies or equilibrium constants gives the Wegscheider conditions of law S.
+- **Law E, enthalpy as a function of state** (first law): declared reaction enthalpies are admissible when some enthalpies of formation give all of them (`BioCore/Laws/StateFunctions.lean`). The same statement for standard Gibbs energies or equilibrium constants gives the Wegscheider conditions of law S. Measured values enter with bounds: declared values within `[lo, hi]` come from species values exactly when no cycle, run forward on `p` and backward on `q`, has `q ⬝ hi < p ⬝ lo` (`fromSpeciesValuesWithin_iff`, Farkas).
 
 Out of scope, because chemistry allows other outcomes or more is needed than chemistry: anything at the level of genes (transcription, the genetic code, decoding), metabolic pathways and any statement that depends on a list of reactions being complete, gene expression, regulation, kinetics (rate laws are empirical), protein function, compartments, rules of valence and bonding.
 
@@ -22,7 +22,7 @@ Out of scope, because chemistry allows other outcomes or more is needed than che
 | Path | What it holds | Rule |
 |---|---|---|
 | `BioCore/Data/` | definitions decided by kernel computation, over the integers: formulas, reactions, balance, polymers, masses in nano-u, isotope labels | no Mathlib import |
-| `BioCore/Tables/` | generated data: ChEBI formulas, AME 2020 masses, the UniProt table of residue modifications | generated, do not edit |
+| `BioCore/Tables/` | generated data: ChEBI formulas, AME 2020 masses, the UniProt table of residue modifications, measured apparent equilibrium constants (eQuilibrator training data) | generated, do not edit |
 | `BioCore/Theory/` | theorems for every reaction and every chain, over rings and the real numbers | on Mathlib |
 | `BioCore/Imported/` | the only modules that import atlas-lean, one per topic, re-exported under BioCore names; the map is [docs/reused.md](docs/reused.md) | thin; no proofs |
 | `BioCore/Laws/` | admitted laws beyond conservation, as definitions of admissible patterns or data: law S (`Direction.lean`, the loop law), law E and the Wegscheider conditions (`StateFunctions.lean`) | on Mathlib and `Imported` |
@@ -53,17 +53,19 @@ The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned 
 |---|---|
 | Data | 32 |
 | Theory | 73 |
-| Laws | 10 |
+| Laws | 12 |
 | Bridge | 27 |
 | Sites | 51 |
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
-| Tests | 33, and 71 examples (among them the refused false variants) |
+| Tests | 42, and 73 examples (among them the refused false variants) |
 
-The axioms check reports 20,187 BioCore theorems and 80 theorems of the imported atlas-lean modules, 50 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+The axioms check reports 20,218 BioCore theorems and 80 theorems of the imported atlas-lean modules, 50 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
 
 The import-boundary check (`BioCoreTest/Boundary.lean`) fails the build unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 57 atlas-lean constants are reached, 46 of them private helpers, all from allowlisted modules.
 
 **Law S in the tests** (`BioCoreTest/LoopLaw.lean`, an illustrative network of succinate dehydrogenase, fumarate reductase and quinol oxidase): any rates in which the dehydrogenase and the reductase both run forward are refused for every assignment of chemical potentials, because the two form a loop through the quinone pool; dehydrogenase and oxidase forward is admissible, with an integer potential vector checked by the kernel as witness; the oxidase run backward is admissible too, which shows what law S without bounds on the potentials cannot refuse.
+
+**Law S at equilibrium on measured data** (`BioCoreTest/Aconitase.lean`, pre-registered): the three aconitate hydratase reactions at 298.15 K and pH 7.4 form a cycle (citrate ⇌ cis-aconitate + H₂O, isocitrate ⇌ citrate, isocitrate ⇌ cis-aconitate + H₂O). With the measured `K'` and an allowance of 25 % on each, species values exist and the kernel checks them. Read as exact, the printed values (two or three significant figures) are refused: the cycle misses by 0.0007 in `ln K'`. That is a statement about the printed values, not about the measurements.
 
 ## Planned theorems
 

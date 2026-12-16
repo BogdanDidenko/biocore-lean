@@ -6,6 +6,7 @@ import BioCoreTest.Mass
 import BioCoreTest.Harder
 import BioCoreTest.LoopLaw
 import BioCoreTest.StateFunctions
+import BioCoreTest.Aconitase
 /-!
 # Axioms check
 

@@ -67,6 +67,7 @@ Known result: the loop law (Beard, Liang and Qian 2002; Noor, Lewis and Milo 201
 |---|---|
 | `fromSpeciesValues_iff_cycles`, `excluded_iff_cycle` | declared reaction values are differences of species values exactly when every cycle of the reactions (`S *ᵥ w = 0`) sums them to zero; otherwise such a cycle is the certificate |
 | `enthalpy_excluded_iff_cycle` | law E, strong form: declared reaction enthalpies are admissible for no enthalpies of formation exactly when a cycle has a nonzero total enthalpy |
+| `fromSpeciesValuesWithin_iff`, `excludedWithin_iff_cycle` | declared values known within bounds `[lo, hi]` come from species values exactly when no cycle, run forward on `p ≥ 0` and backward on `q ≥ 0` (`S *ᵥ p = S *ᵥ q`), has `q ⬝ᵥ hi < p ⬝ᵥ lo`; proved from Farkas' lemma through a slack system |
 | `equilibriumConstants_consistent_iff` | the Wegscheider conditions: positive equilibrium constants come from species values (`ln K = Sᵀ f`) exactly when every cycle has `∑ w j * ln K j = 0` |
 
 Known results: Hess's law (1840), the Wegscheider conditions (1901). The linear algebra is `exists_mulVec_eq_iff_forall_conserved`, applied to the transpose.
@@ -107,7 +108,7 @@ The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem 
 
 ## Tests
 
-`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses; law S on an illustrative respiratory network (`LoopLaw.lean`); law E on an illustrative cycle with a broken variant refused (`StateFunctions.lean`). 33 named theorems and 71 examples. Each file ends with false variants of its claims, proved false.
+`BioCoreTest/` holds the theorems on real material: ChEBI formulas, the two chains of human insulin (UniProtKB P01308) against CHEBI:5931, the UniProt table of residue modifications (558 of 572 rows agree; of the 14 exceptions, 10 are the mass of the formula with one positive charge), AME 2020 masses; law S on an illustrative respiratory network (`LoopLaw.lean`); law E on an illustrative cycle with a broken variant refused (`StateFunctions.lean`); the Wegscheider conditions on the measured constants of the aconitate hydratase cycle (`Aconitase.lean`). 42 named theorems and 73 examples. Each file ends with false variants of its claims, proved false.
 
 ## Limits
 

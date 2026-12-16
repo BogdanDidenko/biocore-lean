@@ -8,6 +8,7 @@ import BioCoreTest.Mass
 import BioCoreTest.Harder
 import BioCoreTest.LoopLaw
 import BioCoreTest.StateFunctions
+import BioCoreTest.Aconitase
 /-!
 # Import boundary: what BioCore takes from atlas-lean
 

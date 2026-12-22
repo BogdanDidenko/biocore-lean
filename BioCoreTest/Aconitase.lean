@@ -19,11 +19,15 @@ The test was pre-registered before the values were compared: the declared premis
 
 1. **Not excluded** with the primary bounds (reported value, allowance `ln 1.25` on each side): species
    values exist; the kernel checks them.
-2. **Refused** with the reported values only (bounds `1e-4` wide): the cycle `0 + 1 = 2` is the certificate.
-   The three values are printed to two or three significant figures, and the cycle misses by `0.0007` in
-   `ln K'`, more than the rounding allows. This says that the printed values, read as exact, cannot all hold
-   under law S; it does not say that a measurement is wrong.
-3. False variant, refused: the primary bounds with reaction 1 shifted by `+2`.
+2. **Not excluded** with the rounding bounds: every value that prints to the same digits as the reported
+   one (half a unit in the last printed digit: `0.0315..0.0325`, `14.65..14.75`, `0.465..0.475`). Species
+   values exist; the kernel checks them. So the printed values are consistent with law S.
+3. **Refused** only when the printed values are read as exact (bounds `1e-4` wide): the cycle `0 + 1 = 2`
+   is the certificate, and it misses by `0.0008` in `ln K'` (`0.0007` with the outward-rounded bounds).
+   That is far inside the rounding of the printed digits (half-widths `0.016`, `0.003` and `0.011` in
+   `ln K'`), so this refusal shows what reading a printed value as exact does. It is not evidence that the
+   values disagree, and it says nothing about the measurements.
+4. False variant, refused: the primary bounds with reaction 1 shifted by `+2`.
 -/
 
 @[expose] public section
@@ -66,6 +70,23 @@ theorem primary_admissible : FromSpeciesValuesWithin stoich (bound (·.lnKLo)) (
   simp only [bound, lnKLo_eq, lnKHi_eq]
   fin_cases j <;> norm_num [witness, mulVec, dotProduct, Fin.sum_univ_succ]
 
+/-- Bounds on `ln K'` of every value that prints to the reported digits (half a unit in the last printed
+digit), in `ln` units, rounded outward to `1e-4`: `ln 0.0315`, `ln 14.65`, `ln 0.465`. -/
+noncomputable def roundLo : Fin 3 → ℝ := ![-34578 / 10000, 26844 / 10000, -7658 / 10000]
+
+/-- The upper bounds: `ln 0.0325`, `ln 14.75`, `ln 0.475`, rounded outward to `1e-4`. -/
+noncomputable def roundHi : Fin 3 → ℝ := ![-34265 / 10000, 26913 / 10000, -7444 / 10000]
+
+/-- Species values within the rounding bounds. -/
+noncomputable def witnessRounded : Fin 4 → ℝ := ![0, 26878 / 10000, 0, -7550 / 10000]
+
+/-- **Not excluded.** Within the rounding of their printed digits, the reported constants are consistent
+with law S. -/
+theorem rounded_admissible : FromSpeciesValuesWithin stoich roundLo roundHi := by
+  refine ⟨witnessRounded, fun j => ?_⟩
+  rw [stoich_eq]
+  fin_cases j <;> norm_num [witnessRounded, roundLo, roundHi, mulVec, dotProduct, Fin.sum_univ_succ]
+
 /-- The certificate: reaction 0 plus reaction 1, against reaction 2. -/
 def forward : Fin 3 → ℝ := ![1, 1, 0]
 def backward : Fin 3 → ℝ := ![0, 0, 1]
@@ -75,7 +96,8 @@ theorem cycle : stoich *ᵥ forward = stoich *ᵥ backward := by
   funext i
   fin_cases i <;> norm_num [forward, backward, mulVec, dotProduct, Fin.sum_univ_succ]
 
-/-- **Refused.** The reported values, read as exact to `1e-4`, cannot all hold under law S. -/
+/-- **Refused when read as exact.** The reported values, read as exact to `1e-4`, cannot all hold under
+law S. Within the rounding of the printed digits they can (`rounded_admissible`). -/
 theorem reported_refused :
     ¬ FromSpeciesValuesWithin stoich (bound (·.lnKLo0)) (bound (·.lnKHi0)) := by
   rw [excludedWithin_iff_cycle]
@@ -98,5 +120,9 @@ example : ¬ FromSpeciesValuesWithin stoich (bound (·.lnKLo) + ![0, 2, 0]) (bou
 example : ¬ ∃ p q : Fin 3 → ℝ, 0 ≤ p ∧ 0 ≤ q ∧ stoich *ᵥ p = stoich *ᵥ q ∧
     q ⬝ᵥ bound (·.lnKHi) < p ⬝ᵥ bound (·.lnKLo) :=
   fun h => (excludedWithin_iff_cycle _ _ _).2 h primary_admissible
+
+/-- False: "some cycle refutes the rounding bounds". -/
+example : ¬ ∃ p q : Fin 3 → ℝ, 0 ≤ p ∧ 0 ≤ q ∧ stoich *ᵥ p = stoich *ᵥ q ∧ q ⬝ᵥ roundHi < p ⬝ᵥ roundLo :=
+  fun h => (excludedWithin_iff_cycle _ _ _).2 h rounded_admissible
 
 end BioCoreTest.Aconitase

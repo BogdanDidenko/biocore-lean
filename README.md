@@ -57,15 +57,15 @@ The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned 
 | Bridge | 27 |
 | Sites | 51 |
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
-| Tests | 42, and 73 examples (among them the refused false variants) |
+| Tests | 43, and 74 examples (among them the refused false variants) |
 
-The axioms check reports 20,218 BioCore theorems and 80 theorems of the imported atlas-lean modules, 50 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+The axioms check reports 20,230 BioCore theorems and 80 theorems of the imported atlas-lean modules, 50 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
 
 The import-boundary check (`BioCoreTest/Boundary.lean`) fails the build unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 57 atlas-lean constants are reached, 46 of them private helpers, all from allowlisted modules.
 
 **Law S in the tests** (`BioCoreTest/LoopLaw.lean`, an illustrative network of succinate dehydrogenase, fumarate reductase and quinol oxidase): any rates in which the dehydrogenase and the reductase both run forward are refused for every assignment of chemical potentials, because the two form a loop through the quinone pool; dehydrogenase and oxidase forward is admissible, with an integer potential vector checked by the kernel as witness; the oxidase run backward is admissible too, which shows what law S without bounds on the potentials cannot refuse.
 
-**Law S at equilibrium on measured data** (`BioCoreTest/Aconitase.lean`, pre-registered): the three aconitate hydratase reactions at 298.15 K and pH 7.4 form a cycle (citrate ⇌ cis-aconitate + H₂O, isocitrate ⇌ citrate, isocitrate ⇌ cis-aconitate + H₂O). With the measured `K'` and an allowance of 25 % on each, species values exist and the kernel checks them. Read as exact, the printed values (two or three significant figures) are refused: the cycle misses by 0.0007 in `ln K'`. That is a statement about the printed values, not about the measurements.
+**Law S at equilibrium on measured data** (`BioCoreTest/Aconitase.lean`, pre-registered): the three aconitate hydratase reactions at 298.15 K and pH 7.4 form a cycle (citrate ⇌ cis-aconitate + H₂O, isocitrate ⇌ citrate, isocitrate ⇌ cis-aconitate + H₂O). With the measured `K'` and an allowance of 25 % on each, species values exist and the kernel checks them. Within the rounding of their printed digits (two or three significant figures) the values are consistent as well, again with species values checked by the kernel. Only when the printed values are read as exact are they refused: the cycle misses by 0.0008 in `ln K'`, far inside that rounding (half-widths 0.016, 0.003 and 0.011). The refusal shows what reading a printed value as exact does; it is not evidence that the values disagree, and it says nothing about the measurements.
 
 ## Planned theorems
 

@@ -258,6 +258,31 @@ lemma mem_keySet {sp : List Species} (i : Fin sp.length) {p : Qty × ℤ}
   simp only [keySet, List.mem_toFinset, List.mem_flatMap]
   exact ⟨sp.get i, List.get_mem sp i, by simp only [fkeys, List.mem_map]; exact ⟨p, hp, rfl⟩⟩
 
+/-- A quantity that no formula of the list names has a zero row in the composition matrix. -/
+lemma speciesMatrixReal_eq_zero_of_notMem_keySet {sp : List Species} {q : Qty} (hq : q ∉ keySet sp)
+    (i : Fin sp.length) : speciesMatrixReal sp q i = 0 := by
+  have h : q ∉ fkeys (sp.get i).formula := fun h => hq (by
+    simp only [keySet, List.mem_toFinset, List.mem_flatMap]
+    exact ⟨sp.get i, List.get_mem sp i, h⟩)
+  have e : amount (sp.get i).formula q = 0 := amount_eq_zero_of_not_mem h
+  simp only [speciesMatrixReal, speciesMatrix, Matrix.map_apply, e, Int.cast_zero]
+
+/-- **Finitely many rows.** A real vector over a species list is balanced exactly when it is balanced in the
+quantities named in the formulas. The rows of `speciesMatrixReal` are indexed by `Qty`, an infinite type;
+with this, theorems that need finitely many rows apply to it. -/
+theorem isBalanced_iff_on_keySet (sp : List Species) (ν : Fin sp.length → ℝ) :
+    IsBalanced (speciesMatrixReal sp) ν ↔
+      IsBalanced (Matrix.of fun (q : keySet sp) (i : Fin sp.length) => speciesMatrixReal sp q i) ν := by
+  unfold IsBalanced
+  constructor
+  · intro h
+    funext q
+    exact congrFun h q.1
+  · intro h
+    funext q
+    by_cases hq : q ∈ keySet sp
+    · exact congrFun h ⟨q, hq⟩
+    · simp [mulVec, dotProduct, speciesMatrixReal_eq_zero_of_notMem_keySet hq]
 /-- The mass of a state is a weighted sum of finitely many balance coordinates. The coordinates are indexed
 by `Qty`, an infinite type; only those named in the species list contribute. -/
 lemma stateMass_eq_sum (m : Qty → ℝ) (sp : List Species) (a : Fin sp.length → ℝ) :

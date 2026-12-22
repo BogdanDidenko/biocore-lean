@@ -1,6 +1,7 @@
 module
 
 public import BioCore.Imported.LoopCertificates
+public import BioCore.Theory.Farkas
 public import Mathlib.LinearAlgebra.Dimension.Free
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
@@ -38,6 +39,9 @@ statements, the dependence on signs only, and the strong-form reading.
 - `admissible_iff_sign` : admissibility depends only on the signs of the rates.
 - `admissible_iff_not_containsLoop` : some potentials make the pattern admissible ⇔ no loop.
 - `excluded_iff_containsLoop` : no potentials make the pattern admissible ⇔ a loop exists.
+- `excludedWithin_iff_certificate` : with the potentials known within bounds, no potentials in the box make
+  the pattern admissible ⇔ a certificate exists (Motzkin's transposition theorem);
+  `not_admissible_of_boundsCertificate` is its sound direction.
 
 -/
 
@@ -148,5 +152,230 @@ theorem not_admissible_of_loop {S : Matrix (Fin m) (Fin n) ℝ} {v x : Fin n →
     (hSx : S *ᵥ x = 0) (hs : ∀ i, Real.sign (x i) = Real.sign (v i) ∨ Real.sign (x i) = 0)
     (μ : Fin m → ℝ) : ¬ Admissible S μ v :=
   (excluded_iff_containsLoop S v).2 ⟨x, hx, hSx, hs⟩ μ
+
+/-! ## Chemical potentials known within bounds -/
+
+/-- **Certificate side, with bounds: soundness.** A combination `w` of the active reactions in their active
+directions and non-negative `a`, `b` with `S *ᵥ w + a - b = 0` refute the pattern for every potential vector
+in the box when `a ⬝ᵥ hi - b ⬝ᵥ lo` is negative, or non-positive with `w ≠ 0`. -/
+theorem not_admissible_of_boundsCertificate {S : Matrix (Fin m) (Fin n) ℝ} {v w : Fin n → ℝ}
+    {lo hi a b μ : Fin m → ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hw : ∀ j, 0 ≤ w j * v j ∧ (v j = 0 → w j = 0)) (hS : S *ᵥ w + a - b = 0)
+    (hc : (w ≠ 0 ∧ a ⬝ᵥ hi - b ⬝ᵥ lo ≤ 0) ∨ a ⬝ᵥ hi - b ⬝ᵥ lo < 0)
+    (hμ : ∀ i, lo i ≤ μ i ∧ μ i ≤ hi i) : ¬ Admissible S μ v := by
+  intro hA
+  rw [admissible_iff] at hA
+  have h0 : μ ⬝ᵥ (S *ᵥ w) + μ ⬝ᵥ a - μ ⬝ᵥ b = 0 := by
+    rw [← dotProduct_add, ← dotProduct_sub, hS, dotProduct_zero]
+  have h1 : μ ⬝ᵥ (S *ᵥ w) = ∑ j, w j * (Sᵀ *ᵥ μ) j := by
+    rw [dotProduct_mulVec, ← mulVec_transpose, dotProduct_comm]
+    rfl
+  have hterm : ∀ j, w j * (Sᵀ *ᵥ μ) j ≤ 0 := fun j => by
+    by_cases hv : v j = 0
+    · rw [(hw j).2 hv, zero_mul]
+    · have h2 := hA j hv
+      have h3 := (hw j).1
+      have h4 : (w j * (Sᵀ *ᵥ μ) j) * (v j * v j) ≤ 0 := by
+        have := mul_nonpos_of_nonneg_of_nonpos h3 h2.le
+        nlinarith
+      have h5 : 0 < v j * v j := mul_self_pos.2 hv
+      by_contra hpos
+      push Not at hpos
+      nlinarith [mul_pos hpos h5]
+  have hstrict : ∀ j, w j ≠ 0 → w j * (Sᵀ *ᵥ μ) j < 0 := fun j hwj => by
+    have hv : v j ≠ 0 := fun h => hwj ((hw j).2 h)
+    have h2 := hA j hv
+    have h3 : 0 < w j * v j := lt_of_le_of_ne (hw j).1 (Ne.symm (mul_ne_zero hwj hv))
+    have h4 : (w j * (Sᵀ *ᵥ μ) j) * (v j * v j) < 0 := by
+      have := mul_neg_of_pos_of_neg h3 h2
+      nlinarith
+    have h5 : 0 < v j * v j := mul_self_pos.2 hv
+    by_contra hpos
+    push Not at hpos
+    nlinarith [mul_nonneg hpos h5.le]
+  have hsum : ∑ j, w j * (Sᵀ *ᵥ μ) j ≤ 0 := Finset.sum_nonpos fun j _ => hterm j
+  have hA1 : μ ⬝ᵥ a ≤ a ⬝ᵥ hi := by
+    rw [dotProduct_comm]
+    exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hμ i).2 (ha i)
+  have hB1 : b ⬝ᵥ lo ≤ μ ⬝ᵥ b := by
+    rw [dotProduct_comm μ b]
+    exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hμ i).1 (hb i)
+  rcases hc with ⟨hw0, hc⟩ | hc
+  · obtain ⟨j, hj⟩ := Function.ne_iff.1 hw0
+    have : ∑ j, w j * (Sᵀ *ᵥ μ) j < 0 :=
+      Finset.sum_neg' (fun j _ => hterm j) ⟨j, Finset.mem_univ j, hstrict j hj⟩
+    linarith
+  · linarith
+
+/-- The system of equations in non-negative unknowns behind law S with bounds. Rows: one per reaction, then
+the upper and the lower bound of each species. Columns: `μ⁺`, `μ⁻`; a slack per reaction and the scale `t`;
+a slack per upper and per lower bound. -/
+private def boundsMatrix (S : Matrix (Fin m) (Fin n) ℝ) (v : Fin n → ℝ) (lo hi : Fin m → ℝ) :
+    Matrix (Fin n ⊕ (Fin m ⊕ Fin m)) ((Fin m ⊕ Fin m) ⊕ ((Fin n ⊕ Unit) ⊕ (Fin m ⊕ Fin m))) ℝ :=
+  Matrix.of fun r k =>
+    match r, k with
+    | .inl j, .inl (.inl i) => -(v j * S i j)
+    | .inl j, .inl (.inr i) => v j * S i j
+    | .inl j, .inr (.inl (.inl j')) => if j' = j then -1 else 0
+    | .inl _, .inr (.inl (.inr _)) => 0
+    | .inl _, .inr (.inr _) => 0
+    | .inr (.inl i), .inl (.inl i') => if i' = i then 1 else 0
+    | .inr (.inl i), .inl (.inr i') => if i' = i then -1 else 0
+    | .inr (.inl _), .inr (.inl (.inl _)) => 0
+    | .inr (.inl i), .inr (.inl (.inr _)) => -hi i
+    | .inr (.inl i), .inr (.inr (.inl i')) => if i' = i then 1 else 0
+    | .inr (.inl _), .inr (.inr (.inr _)) => 0
+    | .inr (.inr i), .inl (.inl i') => if i' = i then 1 else 0
+    | .inr (.inr i), .inl (.inr i') => if i' = i then -1 else 0
+    | .inr (.inr _), .inr (.inl (.inl _)) => 0
+    | .inr (.inr i), .inr (.inl (.inr _)) => -lo i
+    | .inr (.inr _), .inr (.inr (.inl _)) => 0
+    | .inr (.inr i), .inr (.inr (.inr i')) => if i' = i then -1 else 0
+
+private noncomputable def boundsRhs (v : Fin n → ℝ) : Fin n ⊕ (Fin m ⊕ Fin m) → ℝ :=
+  Sum.elim (fun j => if v j = 0 then 0 else 1) (fun _ => 0)
+
+private theorem exists_admissible_of_solution {S : Matrix (Fin m) (Fin n) ℝ} {v : Fin n → ℝ}
+    {lo hi : Fin m → ℝ} (hlh : ∀ i, lo i ≤ hi i)
+    {x : (Fin m ⊕ Fin m) ⊕ ((Fin n ⊕ Unit) ⊕ (Fin m ⊕ Fin m)) → ℝ} (hx : 0 ≤ x)
+    (hMx : boundsMatrix S v lo hi *ᵥ x = boundsRhs v) :
+    ∃ μ : Fin m → ℝ, (∀ i, lo i ≤ μ i ∧ μ i ≤ hi i) ∧ Admissible S μ v := by
+  set D : Fin m → ℝ := fun i => x (.inl (.inl i)) - x (.inl (.inr i)) with hD
+  set t : ℝ := x (.inr (.inl (.inr ()))) with ht
+  have hvD : ∀ j, v j * (Sᵀ *ᵥ D) j =
+      ∑ i, v j * S i j * x (.inl (.inl i)) - ∑ i, v j * S i j * x (.inl (.inr i)) := fun j => by
+    simp only [mulVec, dotProduct, transpose_apply, hD]
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  have hrow : ∀ j, v j ≠ 0 → v j * (Sᵀ *ᵥ D) j = -(1 + x (.inr (.inl (.inl j)))) := fun j hv => by
+    have h := congrFun hMx (.inl j)
+    simp [mulVec, dotProduct, Fintype.sum_sum_type, boundsMatrix, boundsRhs, hv] at h
+    rw [hvD]
+    linarith
+  have hU : ∀ i, D i + x (.inr (.inr (.inl i))) = hi i * t := fun i => by
+    have h := congrFun hMx (.inr (.inl i))
+    simp [mulVec, dotProduct, Fintype.sum_sum_type, boundsMatrix, boundsRhs] at h
+    simp only [hD, ht]
+    linarith
+  have hL : ∀ i, D i - x (.inr (.inr (.inr i))) = lo i * t := fun i => by
+    have h := congrFun hMx (.inr (.inr i))
+    simp [mulVec, dotProduct, Fintype.sum_sum_type, boundsMatrix, boundsRhs] at h
+    simp only [hD, ht]
+    linarith
+  have ht0 : 0 ≤ t := hx _
+  rcases ht0.lt_or_eq with htpos | hteq
+  · refine ⟨fun i => D i / t, fun i => ⟨?_, ?_⟩, ?_⟩
+    · rw [le_div_iff₀ htpos]
+      have := hx (.inr (.inr (.inr i)))
+      simp only [Pi.zero_apply] at this
+      linarith [hL i]
+    · rw [div_le_iff₀ htpos]
+      have := hx (.inr (.inr (.inl i)))
+      simp only [Pi.zero_apply] at this
+      linarith [hU i]
+    · rw [admissible_iff]
+      intro j hv
+      have e : (Sᵀ *ᵥ fun i => D i / t) j = (Sᵀ *ᵥ D) j / t := by
+        simp only [mulVec, dotProduct, Finset.sum_div]
+        exact Finset.sum_congr rfl fun i _ => by ring
+      rw [e, ← mul_div_assoc]
+      have := hx (.inr (.inl (.inl j)))
+      simp only [Pi.zero_apply] at this
+      exact div_neg_of_neg_of_pos (by rw [hrow j hv]; linarith) htpos
+  · have hD0 : D = 0 := by
+      funext i
+      have h1 := hx (.inr (.inr (.inl i)))
+      have h2 := hx (.inr (.inr (.inr i)))
+      simp only [Pi.zero_apply] at h1 h2 ⊢
+      have := hU i
+      have := hL i
+      rw [← hteq] at *
+      linarith
+    refine ⟨lo, fun i => ⟨le_rfl, hlh i⟩, ?_⟩
+    rw [admissible_iff]
+    intro j hv
+    exfalso
+    have h := hrow j hv
+    rw [hD0, mulVec_zero] at h
+    have := hx (.inr (.inl (.inl j)))
+    simp only [Pi.zero_apply, mul_zero] at this h
+    linarith
+
+/-- **Law S with bounds on the chemical potentials: the exact characterisation.** A pattern of rates `v` is
+admissible for no potentials in the box `lo ≤ μ ≤ hi` exactly when there are a combination `w` of the active
+reactions taken in their active directions and non-negative `a`, `b` with `S *ᵥ w + a - b = 0` and either
+`w ≠ 0` and `a ⬝ᵥ hi - b ⬝ᵥ lo ≤ 0`, or `a ⬝ᵥ hi - b ⬝ᵥ lo < 0`. The triple is the certificate; a potential
+vector in the box is the witness. Without bounds this is the loop law (`excluded_iff_containsLoop`).
+
+Known result: Motzkin's transposition theorem (Motzkin 1936; Schrijver, *Theory of Linear and Integer
+Programming*, Cor. 7.1k). Proved here from Farkas' lemma (`BioCore/Theory/Farkas.lean`, imported from
+atlas-lean): the strict inequalities are scaled to `≥ 1` with a scale variable `t` on the bounds, and
+`t = 0` is impossible while a reaction is active. -/
+theorem excludedWithin_iff_certificate (S : Matrix (Fin m) (Fin n) ℝ) (v : Fin n → ℝ)
+    (lo hi : Fin m → ℝ) (hlh : ∀ i, lo i ≤ hi i) :
+    (¬ ∃ μ : Fin m → ℝ, (∀ i, lo i ≤ μ i ∧ μ i ≤ hi i) ∧ Admissible S μ v) ↔
+      ∃ (w : Fin n → ℝ) (a b : Fin m → ℝ), 0 ≤ a ∧ 0 ≤ b ∧
+        (∀ j, 0 ≤ w j * v j ∧ (v j = 0 → w j = 0)) ∧ S *ᵥ w + a - b = 0 ∧
+        ((w ≠ 0 ∧ a ⬝ᵥ hi - b ⬝ᵥ lo ≤ 0) ∨ a ⬝ᵥ hi - b ⬝ᵥ lo < 0) := by
+  constructor
+  · intro hno
+    have hsol : ¬ ∃ x, 0 ≤ x ∧ boundsMatrix S v lo hi *ᵥ x = boundsRhs v :=
+      fun ⟨x, hx, hMx⟩ => hno (exists_admissible_of_solution hlh hx hMx)
+    rw [BioCore.Chemistry.Stoichiometry.not_exists_flux_iff_exists_certificate] at hsol
+    obtain ⟨y, hy, hpos⟩ := hsol
+    have col : ∀ k, (y ᵥ* boundsMatrix S v lo hi) k =
+        ∑ j, y (.inl j) * boundsMatrix S v lo hi (.inl j) k +
+          (∑ i, y (.inr (.inl i)) * boundsMatrix S v lo hi (.inr (.inl i)) k +
+            ∑ i, y (.inr (.inr i)) * boundsMatrix S v lo hi (.inr (.inr i)) k) := fun k => by
+      simp [vecMul, dotProduct, Fintype.sum_sum_type]
+    have hr : ∀ j, 0 ≤ y (.inl j) := fun j => by
+      have h := hy (.inr (.inl (.inl j)))
+      rw [col] at h
+      simpa [boundsMatrix] using h
+    have hp : ∀ i, y (.inr (.inl i)) ≤ 0 := fun i => by
+      have h := hy (.inr (.inr (.inl i)))
+      rw [col] at h
+      simpa [boundsMatrix] using h
+    have hq : ∀ i, 0 ≤ y (.inr (.inr i)) := fun i => by
+      have h := hy (.inr (.inr (.inr i)))
+      rw [col] at h
+      simpa [boundsMatrix] using h
+    have hpq : ∀ i, y (.inr (.inl i)) + y (.inr (.inr i)) = ∑ j, y (.inl j) * (v j * S i j) := fun i => by
+      have h₁ := hy (.inl (.inl i))
+      have h₂ := hy (.inl (.inr i))
+      rw [col] at h₁ h₂
+      simp [boundsMatrix] at h₁ h₂
+      linarith
+    have htc : ∑ i, y (.inr (.inl i)) * hi i + ∑ i, y (.inr (.inr i)) * lo i ≥ 0 := by
+      have h := hy (.inr (.inl (.inr ())))
+      rw [col] at h
+      simp [boundsMatrix] at h
+      linarith
+    refine ⟨fun j => y (.inl j) * v j, fun i => -y (.inr (.inl i)), fun i => y (.inr (.inr i)),
+      fun i => by simpa using hp i, hq, fun j => ⟨?_, fun h => by simp [h]⟩, ?_, Or.inl ⟨?_, ?_⟩⟩
+    · rw [mul_assoc]
+      exact mul_nonneg (hr j) (mul_self_nonneg _)
+    · funext i
+      have e : (S *ᵥ fun j => y (.inl j) * v j) i = ∑ j, y (.inl j) * (v j * S i j) := by
+        simp only [mulVec, dotProduct]
+        exact Finset.sum_congr rfl fun j _ => by ring
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.zero_apply, e]
+      linarith [hpq i]
+    · intro hw0
+      have hz : ∀ j, y (.inl j) * (if v j = 0 then (0 : ℝ) else 1) = 0 := fun j => by
+        by_cases hv : v j = 0
+        · simp [hv]
+        · have := congrFun hw0 j
+          simp only [Pi.zero_apply, mul_eq_zero, hv, or_false] at this
+          simp [this]
+      have : y ⬝ᵥ boundsRhs v = 0 := by
+        simp only [dotProduct, Fintype.sum_sum_type, boundsRhs, Sum.elim_inl, Sum.elim_inr, mul_zero,
+          Finset.sum_const_zero, add_zero]
+        exact Finset.sum_eq_zero fun j _ => hz j
+      linarith
+    · simp only [dotProduct, neg_mul, Finset.sum_neg_distrib]
+      linarith
+  · rintro ⟨w, a, b, ha, hb, hw, hS, hc⟩ ⟨μ, hμ, hA⟩
+    exact not_admissible_of_boundsCertificate ha hb hw hS hc hμ hA
 
 end BioCore.Laws.Direction

@@ -119,4 +119,4 @@ The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem 
 - The amounts in the tests are illustrations, not measurements. No test states that a published result is wrong.
 - A certificate whose weighting is not a conserved total speaks only about the listed reactions. `not_exists_mulVec_eq_of_isBalanced` is the form that holds for every set of balanced reactions.
 - Not taken over from `atlas-lean`: valence, bond graphs and the nitrogen rule; isotope patterns as distributions; the proton condition; kinetics and mass action.
-- Law S here has no bounds on the potentials, so it refuses only patterns that contain a loop. Bounds from standard Gibbs energies and concentration ranges are planned (`DirectionWithBoundsComplete`).
+- Law S without bounds on the potentials refuses only patterns that contain a loop. With declared bounds, `excludedWithin_iff_certificate` gives the exact characterisation (Motzkin's transposition theorem, proved from Farkas' lemma). The bounds are declared premises; the tests use illustrative bounds, and no measured standard Gibbs energies or concentration ranges are in the library yet.

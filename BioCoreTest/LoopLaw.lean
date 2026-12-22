@@ -17,8 +17,12 @@ Unknown: the chemical potentials, any real numbers.
    whatever the oxidase does.
 2. Not excluded: dehydrogenase and oxidase forward, reductase inactive; the kernel checks a witness.
 3. Not excluded either: dehydrogenase forward and the oxidase backward (water reducing quinone with O₂ as
-   product). Law S without bounds on the potentials refuses only loops; refusing this pattern needs
-   declared standard Gibbs energies and concentration ranges (`BioCore.Plan.DirectionWithBoundsComplete`).
+   product). Law S without bounds on the potentials refuses only loops.
+4. With the potentials known within bounds, the oxidase run backward is refused for every potential
+   vector in the box, whatever the other two reactions do; the kernel checks the certificate. The respiring
+   pattern is not excluded within the same bounds; the kernel checks a witness in the box. The bounds are
+   an illustration in arbitrary units, not measured values: quinone and water in `[0, 1]`, quinol in
+   `[9, 10]`, O₂ in `[30, 31]`, succinate and fumarate in `[-100, 100]`.
 -/
 
 @[expose] public section
@@ -114,6 +118,57 @@ theorem reverseOxidase_admissible (v : Fin 3 → ℝ) (hv : ∀ j, Real.sign (v 
     show (fun j => Real.sign (v j)) = fun j => (reverseOxidase j : ℝ) from funext hv]
   exact admissible_of_int reverseOxidase_checks
 
+/-! ## Potentials known within bounds (illustrative bounds, arbitrary units) -/
+
+/-- Lower bounds of the potentials: succinate, fumarate, Q, QH₂, O₂, H₂O. An illustration. -/
+def boxLo : Fin 6 → ℝ := ![-100, -100, 0, 9, 30, 0]
+
+/-- Upper bounds of the potentials. An illustration. -/
+def boxHi : Fin 6 → ℝ := ![100, 100, 1, 10, 31, 1]
+
+/-- **Refused within the bounds.** Any rates in which the quinol oxidase runs backward violate law S for
+every potential vector in the box. Certificate: the oxidase backward (`w`), with the upper bounds of Q and
+H₂O (`a`) and the lower bounds of QH₂ and O₂ (`b`). -/
+theorem reverseOxidase_refused_within (v : Fin 3 → ℝ) (h₂ : v 2 < 0) :
+    ¬ ∃ μ : Fin 6 → ℝ, (∀ i, boxLo i ≤ μ i ∧ μ i ≤ boxHi i) ∧ Admissible respSR μ v := by
+  rintro ⟨μ, hμ, hA⟩
+  refine not_admissible_of_boundsCertificate (w := ![0, 0, -1]) (a := ![0, 0, 2, 0, 0, 2])
+    (b := ![0, 0, 0, 2, 1, 0]) ?_ ?_ ?_ ?_ (Or.inl ⟨?_, ?_⟩) hμ hA
+  · intro i; fin_cases i <;> simp
+  · intro i; fin_cases i <;> simp
+  · intro j
+    fin_cases j
+    · simp
+    · simp
+    · exact ⟨by simpa using h₂.le, fun h => absurd h h₂.ne⟩
+  · have hw : (![0, 0, -1] : Fin 3 → ℝ) = fun j => ((![0, 0, -1] : Fin 3 → ℤ) j : ℝ) := by
+      funext j; fin_cases j <;> simp
+    have hz : respS *ᵥ ![0, 0, -1] = ![0, 0, -2, 2, 1, -2] := by decide
+    rw [respSR, hw, cast_mulVec, hz]
+    funext i
+    fin_cases i <;> norm_num [Matrix.vecHead, Matrix.vecTail]
+  · intro h
+    have h' := congrFun h 2
+    simp at h'
+  · norm_num [dotProduct, Fin.sum_univ_succ, boxLo, boxHi]
+
+/-- Potentials in the box under which `respiring` obeys law S. -/
+def muBox : Fin 6 → ℤ := ![20, 0, 0, 10, 30, 0]
+
+theorem respiring_box_checks : ∀ j, respiring j ≠ 0 → respiring j * (respSᵀ *ᵥ muBox) j < 0 := by
+  decide
+
+theorem muBox_mem (i : Fin 6) : boxLo i ≤ (muBox i : ℝ) ∧ (muBox i : ℝ) ≤ boxHi i := by
+  fin_cases i <;> norm_num [boxLo, boxHi, muBox]
+
+/-- **Not excluded within the bounds.** Every flux with the signs of `respiring` obeys law S for a
+potential vector in the box. -/
+theorem respiring_admissible_within (v : Fin 3 → ℝ) (hv : ∀ j, Real.sign (v j) = respiring j) :
+    ∃ μ : Fin 6 → ℝ, (∀ i, boxLo i ≤ μ i ∧ μ i ≤ boxHi i) ∧ Admissible respSR μ v := by
+  refine ⟨fun i => (muBox i : ℝ), muBox_mem, ?_⟩
+  rw [admissible_iff_sign, show (fun j => Real.sign (v j)) = fun j => (respiring j : ℝ) from funext hv]
+  exact admissible_of_int respiring_box_checks
+
 /-! ## False variants, refused -/
 
 /-- False: "the respiring pattern contains a loop". -/
@@ -133,5 +188,13 @@ example : ¬ Admissible respSR (fun i => (muRespiring i : ℝ)) (fun j => (rever
   have : (respSᵀ *ᵥ muRespiring) 2 = -1 := by decide
   simp [this, reverseOxidase] at h₂
   norm_num at h₂
+
+/-- False: "some certificate refuses the respiring pattern within the bounds". -/
+example : ¬ ∃ (w : Fin 3 → ℝ) (a b : Fin 6 → ℝ), 0 ≤ a ∧ 0 ≤ b ∧
+    (∀ j, 0 ≤ w j * (respiring j : ℝ) ∧ ((respiring j : ℝ) = 0 → w j = 0)) ∧ respSR *ᵥ w + a - b = 0 ∧
+    ((w ≠ 0 ∧ a ⬝ᵥ boxHi - b ⬝ᵥ boxLo ≤ 0) ∨ a ⬝ᵥ boxHi - b ⬝ᵥ boxLo < 0) := fun h =>
+  (excludedWithin_iff_certificate respSR _ boxLo boxHi
+    (fun i => by fin_cases i <;> norm_num [boxLo, boxHi])).2 h
+    ⟨_, muBox_mem, admissible_of_int respiring_box_checks⟩
 
 end BioCoreTest.LoopLaw

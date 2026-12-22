@@ -7,7 +7,6 @@ module
 public import BioCore.Bridge
 public import BioCore.Data.Peptide
 public import BioCore.Theory.SharedUnknown
-public import BioCore.Laws.Direction
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Data.Rat.Cast.Defs
@@ -31,19 +30,15 @@ becomes a test.
   vector over a species list.
 - `ReachIffExtentsUpToPool` : the whole-molecule reachability relation of the data layer against
   non-negative whole extents.
-- `IsBalancedIffOnKeySet` : the species matrix restricted to the finitely many quantities named in the
-  formulas.
 - `PairsDoNotDecideWithAllowance`, `CombinationCertificateComplete` : several observations that share an
   unknown, under a mass table known within an allowance.
 - `PeptideCompositionLattice` : all coincidences of composition between peptides (declared-charge model;
   to be restated for neutral residues and protonated ions).
-- `DirectionWithBoundsComplete` : law S when the chemical potentials are known within bounds.
 
 Ingredients available in atlas-lean (commit 2e04be2): for `IntegerCertificateComplete`,
 `Submodule.exists_smith_normal_form_dvd_chain`; for `BalancedSpanOfCertificate`,
 `MathlibExt.LinearAlgebra.Matrix.FourSubspaces.stoichiometricFourSubspace_conservationPools` (the kernel
-has dimension `r - rank`) and `Matrix.le_rank_of_det_submatrix_ne_zero`; for `DirectionWithBoundsComplete`,
-`Matrix.exists_nonneg_mulVec_le_iff` (through `BioCore/Imported/LinearProgramming.lean`).
+has dimension `r - rank`) and `Matrix.le_rank_of_det_submatrix_ne_zero`.
 
 The README says for each what is known and where the difficulty is expected.
 
@@ -95,16 +90,7 @@ def ReachIffExtentsUpToPool : Prop :=
         ∀ i, amounts sp b i = amounts sp (a ++ c) i + d i) ↔
       ∃ n : FSum → ℕ, ∀ i, d i = ∑ r ∈ L.toFinset, (n r : ℤ) * amounts sp r i)
 
-/-! ## 4. The species matrix on finitely many rows -/
-
-/-- A real vector over a species list is balanced exactly when it is balanced in the quantities named in
-the formulas. With this, the theorems that need finitely many rows apply to `speciesMatrixReal`. -/
-def IsBalancedIffOnKeySet : Prop :=
-  ∀ (sp : List Species) (ν : Fin sp.length → ℝ),
-    IsBalanced (speciesMatrixReal sp) ν ↔
-      IsBalanced (Matrix.of fun (q : keySet sp) (i : Fin sp.length) => speciesMatrixReal sp q i) ν
-
-/-! ## 5. Observations that share a calibration offset, under a mass table known within an allowance -/
+/-! ## 4. Observations that share a calibration offset, under a mass table known within an allowance -/
 
 /-- **Pairs do not decide under an allowance.** Readings `o i` of ions with declared formulas `f i`, taken
 in one run, share an unknown calibration offset `c` with `|c| ≤ C`; each reading agrees with its ion within
@@ -135,7 +121,7 @@ def CombinationCertificateComplete : Prop :=
             ∑ q ∈ K, |∑ i, c i * (amount (δ i) q : ℝ)| * E q
           < ∑ i, c i * exactMass w (δ i))
 
-/-! ## 6. All coincidences of composition between peptides -/
+/-! ## 5. All coincidences of composition between peptides -/
 
 /-- Number of copies of each residue in a peptide. -/
 def residueCount (s : List AA) : AA → ℤ := fun x => (s.count x : ℤ)
@@ -179,21 +165,5 @@ def PeptideCompositionLattice : Prop :=
   ∀ s s' : List AA, (∀ q, amount (peptideFormula s) q = amount (peptideFormula s') q) ↔
     residueCount s - residueCount s' ∈
       AddSubgroup.closure {v : AA → ℤ | ∃ l ∈ compositionRelations, v = ofPairs l}
-
-/-! ## 7. Law S with bounds -/
-
-/-- **Law S with bounds on the chemical potentials.** A pattern of rates `v` is admissible for no potentials
-in the box `lo ≤ μ ≤ hi` (`lo ≤ hi`) exactly when there are a combination `w` of the active reactions taken
-in their active directions and non-negative `a`, `b` with `S *ᵥ w + a - b = 0` and either `w ≠ 0` and
-`a ⬝ᵥ hi - b ⬝ᵥ lo ≤ 0`, or `a ⬝ᵥ hi - b ⬝ᵥ lo < 0`. Known result: Motzkin's transposition theorem. With
-`lo = -∞` and `hi = ∞` it is the loop law of `BioCore.Laws.Direction`. Bounds come from declared standard
-potentials and concentration ranges. -/
-def DirectionWithBoundsComplete : Prop :=
-  ∀ (m n : ℕ) (S : Matrix (Fin m) (Fin n) ℝ) (v : Fin n → ℝ) (lo hi : Fin m → ℝ),
-    (∀ i, lo i ≤ hi i) →
-    ((¬ ∃ μ : Fin m → ℝ, (∀ i, lo i ≤ μ i ∧ μ i ≤ hi i) ∧ BioCore.Laws.Direction.Admissible S μ v) ↔
-      ∃ (w : Fin n → ℝ) (a b : Fin m → ℝ), 0 ≤ a ∧ 0 ≤ b ∧
-        (∀ j, 0 ≤ w j * v j ∧ (v j = 0 → w j = 0)) ∧ S *ᵥ w + a - b = 0 ∧
-        ((w ≠ 0 ∧ a ⬝ᵥ hi - b ⬝ᵥ lo ≤ 0) ∨ a ⬝ᵥ hi - b ⬝ᵥ lo < 0))
 
 end BioCore.Plan

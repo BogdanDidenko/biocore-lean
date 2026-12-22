@@ -8,7 +8,8 @@ public import MathlibExt.Analysis.Convex.LinearProgrammingDuality
 Source: atlas-lean, commit 2e04be2, `MathlibExt/Analysis/Convex/LinearProgrammingDuality.lean`.
 
 Used: `Matrix.exists_nonneg_mulVec_eq_iff` (Farkas' lemma, equality form, over `ℝ` with `Fin` indices),
-through the bridge in `BioCore/Theory/Farkas.lean`. Planned: `Matrix.exists_nonneg_mulVec_le_iff`.
+through the bridge in `BioCore/Theory/Farkas.lean`; law S with bounds (`BioCore/Laws/Direction.lean`) is
+proved from that bridge.
 
 Classification: mathematics.
 -/

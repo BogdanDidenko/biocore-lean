@@ -1,5 +1,10 @@
 module
 
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 public import BioCore.Data.Core
 public import BioCore.Theory.Balance
 public import Mathlib.Algebra.BigOperators.Fin
@@ -283,6 +288,92 @@ theorem isBalanced_iff_on_keySet (sp : List Species) (ν : Fin sp.length → ℝ
     by_cases hq : q ∈ keySet sp
     · exact congrFun h ⟨q, hq⟩
     · simp [mulVec, dotProduct, speciesMatrixReal_eq_zero_of_notMem_keySet hq]
+/-- **Forced stoichiometry from a certificate.** For a list of `k + d` species: `k` balanced whole-number
+vectors `r j` with a non-zero `k × k` minor, and a non-zero `d × d` minor of the composition matrix,
+together show that the balanced real vectors over these species are exactly the real combinations of the
+`r j`. Every premise is decided by kernel computation on integers. Speaks about every balanced vector over
+the declared species; no list of reactions is assumed.
+
+Known result (rank and nullity). The second minor makes the restriction of the composition matrix to `d`
+rows surjective, so the balanced vectors have dimension at most `k`; the first minor makes the `r j`
+linearly independent. -/
+theorem isBalanced_iff_exists_combination (sp : List Species) (k d : ℕ) (r : Fin k → Fin sp.length → ℤ)
+    (s' : Fin k → Fin sp.length) (q : Fin d → Qty) (s : Fin d → Fin sp.length)
+    (hlen : sp.length = k + d) (hr : ∀ j, IsBalanced (speciesMatrix sp) (r j))
+    (hdr : (Matrix.of fun j a => r j (s' a)).det ≠ 0)
+    (hdq : (Matrix.of fun a b => speciesMatrix sp (q a) (s b)).det ≠ 0) (ν : Fin sp.length → ℝ) :
+    IsBalanced (speciesMatrixReal sp) ν ↔ ∃ c : Fin k → ℝ, ν = fun i => ∑ j, c j * (r j i : ℝ) := by
+  classical
+  let A : Matrix Qty (Fin sp.length) ℝ := speciesMatrixReal sp
+  let rR : Fin k → Fin sp.length → ℝ := fun j i => (r j i : ℝ)
+  let V : Submodule ℝ (Fin sp.length → ℝ) := LinearMap.ker A.mulVecLin
+  let W : Submodule ℝ (Fin sp.length → ℝ) := Submodule.span ℝ (Set.range rR)
+  have hrR : ∀ j, A *ᵥ rR j = 0 := fun j => by
+    have h := hr j
+    unfold IsBalanced at h
+    funext x
+    have hx := congrFun h x
+    have e : (A *ᵥ rR j) x = (((speciesMatrix sp *ᵥ r j) x : ℤ) : ℝ) := by
+      simp [A, rR, speciesMatrixReal, mulVec, dotProduct]
+    rw [e, hx]
+    simp
+  have hWV : W ≤ V := Submodule.span_le.2 (by
+    rintro _ ⟨j, rfl⟩
+    exact LinearMap.mem_ker.2 (hrR j))
+  have hli : LinearIndependent ℝ rR := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg
+    let MR : Matrix (Fin k) (Fin k) ℝ := (Int.castRingHom ℝ).mapMatrix (Matrix.of fun j a => r j (s' a))
+    have hM : MR.det ≠ 0 := by
+      rw [← RingHom.map_det]
+      simpa using hdr
+    have hv : g ᵥ* MR = 0 := by
+      funext a
+      have := congrFun hg (s' a)
+      simpa [vecMul, dotProduct, MR, rR, Finset.sum_apply] using this
+    exact fun j => congrFun (Matrix.eq_zero_of_vecMul_eq_zero hM hv) j
+  have hfW : Module.finrank ℝ W = k := by
+    rw [finrank_span_eq_card hli, Fintype.card_fin]
+  let B : Matrix (Fin d) (Fin sp.length) ℝ := Matrix.of fun a i => A (q a) i
+  have hVB : V ≤ LinearMap.ker B.mulVecLin := fun x hx => by
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hx ⊢
+    funext a
+    exact congrFun hx (q a)
+  have hsurj : LinearMap.range B.mulVecLin = ⊤ := by
+    rw [LinearMap.range_eq_top]
+    intro u
+    let QR : Matrix (Fin d) (Fin d) ℝ :=
+      (Int.castRingHom ℝ).mapMatrix (Matrix.of fun a b => speciesMatrix sp (q a) (s b))
+    have hQ : QR.det ≠ 0 := by
+      rw [← RingHom.map_det]
+      simpa using hdq
+    let z : Fin d → ℝ := QR⁻¹ *ᵥ u
+    have hz : QR *ᵥ z = u := by
+      simp [z, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.2 hQ)]
+    refine ⟨fun i => ∑ b, if s b = i then z b else 0, ?_⟩
+    funext a
+    have h1 : (B *ᵥ fun i => ∑ b, if s b = i then z b else 0) a = ∑ b, B a (s b) * z b := by
+      simp only [mulVec, dotProduct, Finset.mul_sum, mul_ite, mul_zero]
+      rw [Finset.sum_comm]
+      simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    rw [Matrix.mulVecLin_apply, h1, ← hz]
+    simp [mulVec, dotProduct, QR, B, A, speciesMatrixReal]
+  have hfker : Module.finrank ℝ (LinearMap.ker B.mulVecLin) = k := by
+    have h := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
+    rw [hsurj, finrank_top, Module.finrank_fin_fun, Module.finrank_fin_fun] at h
+    omega
+  have hVW : W = V := Submodule.eq_of_le_of_finrank_le hWV (by
+    rw [hfW, ← hfker]
+    exact Submodule.finrank_mono hVB)
+  have hmem : IsBalanced (speciesMatrixReal sp) ν ↔ ν ∈ V := by
+    show A *ᵥ ν = 0 ↔ ν ∈ V
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply]
+  rw [hmem, ← hVW, Submodule.mem_span_range_iff_exists_fun]
+  constructor
+  · rintro ⟨c, rfl⟩
+    exact ⟨c, by funext i; simp [rR, Finset.sum_apply]⟩
+  · rintro ⟨c, rfl⟩
+    exact ⟨c, by funext i; simp [rR, Finset.sum_apply]⟩
 /-- The mass of a state is a weighted sum of finitely many balance coordinates. The coordinates are indexed
 by `Qty`, an infinite type; only those named in the species list contribute. -/
 lemma stateMass_eq_sum (m : Qty → ℝ) (sp : List Species) (a : Fin sp.length → ℝ) :

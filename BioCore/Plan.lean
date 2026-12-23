@@ -6,10 +6,7 @@ module
 
 public import BioCore.Bridge
 public import BioCore.Data.Peptide
-public import BioCore.Theory.SharedUnknown
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Algebra.Group.Subgroup.Lattice
-public import Mathlib.Data.Rat.Cast.Defs
 
 /-!
 # Planned theorems
@@ -24,21 +21,10 @@ becomes a test.
 
 ## i. The statements
 
-- `IntegerCertificateComplete` : whole-number extents; the certificates are weightings with rational
-  entries (for example parity).
-- `BalancedSpanOfCertificate` : a kernel-checkable certificate that listed reactions span every balanced
-  vector over a species list.
 - `ReachIffExtentsUpToPool` : the whole-molecule reachability relation of the data layer against
   non-negative whole extents.
-- `PairsDoNotDecideWithAllowance`, `CombinationCertificateComplete` : several observations that share an
-  unknown, under a mass table known within an allowance.
 - `PeptideCompositionLattice` : all coincidences of composition between peptides (declared-charge model;
   to be restated for neutral residues and protonated ions).
-
-Ingredients available in atlas-lean (commit 2e04be2): for `IntegerCertificateComplete`,
-`Submodule.exists_smith_normal_form_dvd_chain`; for `BalancedSpanOfCertificate`,
-`MathlibExt.LinearAlgebra.Matrix.FourSubspaces.stoichiometricFourSubspace_conservationPools` (the kernel
-has dimension `r - rank`) and `Matrix.le_rank_of_det_submatrix_ne_zero`.
 
 The README says for each what is known and where the difficulty is expected.
 
@@ -50,34 +36,7 @@ namespace BioCore.Plan
 
 open Matrix Relation BioCore BioCore.Bridge BioCore.Chemistry.Stoichiometry BioCore.Chemistry.Mass
 
-/-! ## 1. Whole-number extents -/
-
-/-- Whole-number extents through the columns of `N` with net effect `b` exist exactly when every
-rational weighting `y` of the rows that is whole on every column is whole on `b`.
-Speaks about the listed reactions (the columns of `N`). -/
-def IntegerCertificateComplete : Prop :=
-  ∀ (ι ρ : Type) [Fintype ι] [Fintype ρ] (N : Matrix ι ρ ℤ) (b : ι → ℤ),
-    (∃ v : ρ → ℤ, N *ᵥ v = b) ↔
-      ∀ y : ι → ℚ, (∀ j, ∃ z : ℤ, (y ᵥ* N.map (Int.cast : ℤ → ℚ)) j = z) →
-        ∃ z : ℤ, y ⬝ᵥ (fun i => (b i : ℚ)) = z
-
-/-! ## 2. Forced stoichiometry from a certificate -/
-
-/-- For a list of `k + d` species: `k` balanced whole-number vectors `r j` with a non-zero `k × k` minor,
-and a non-zero `d × d` minor of the composition matrix, together show that the balanced real vectors
-over these species are exactly the real combinations of the `r j`. Every premise is decided by kernel
-computation on integers. Speaks about every balanced vector over the declared species. -/
-def BalancedSpanOfCertificate : Prop :=
-  ∀ (sp : List Species) (k d : ℕ) (r : Fin k → Fin sp.length → ℤ)
-    (s' : Fin k → Fin sp.length) (q : Fin d → Qty) (s : Fin d → Fin sp.length),
-    sp.length = k + d →
-    (∀ j, IsBalanced (speciesMatrix sp) (r j)) →
-    (Matrix.of fun j a => r j (s' a)).det ≠ 0 →
-    (Matrix.of fun a b => speciesMatrix sp (q a) (s b)).det ≠ 0 →
-    ∀ ν : Fin sp.length → ℝ, IsBalanced (speciesMatrixReal sp) ν ↔
-      ∃ c : Fin k → ℝ, ν = fun i => ∑ j, c j * (r j i : ℝ)
-
-/-! ## 3. Whole-molecule reachability against whole extents -/
+/-! ## 1. Whole-molecule reachability against whole extents -/
 
 /-- A change `d` of the amounts is reached by firing reactions of `L` from the start `a` enlarged by
 some pool of molecules exactly when `d` is a combination of the reactions of `L` with non-negative
@@ -90,38 +49,7 @@ def ReachIffExtentsUpToPool : Prop :=
         ∀ i, amounts sp b i = amounts sp (a ++ c) i + d i) ↔
       ∃ n : FSum → ℕ, ∀ i, d i = ∑ r ∈ L.toFinset, (n r : ℤ) * amounts sp r i)
 
-/-! ## 4. Observations that share a calibration offset, under a mass table known within an allowance -/
-
-/-- **Pairs do not decide under an allowance.** Readings `o i` of ions with declared formulas `f i`, taken
-in one run, share an unknown calibration offset `c` with `|c| ≤ C`; each reading agrees with its ion within
-a relative tolerance `p` (`p = 5e-6` is 5 ppm): `|o i - (exactMass t (f i) + c)| ≤ p * o i`, for a mass
-table `t` within the allowance `E` of `w`. Statement: there are three readings such that every two hold
-together for some table and offset, and the three do not. (Compare `exists_shared_iff_pairwise`: with an
-exact table, pairs decide.) Restated in this form in Stage 2: the earlier version used an unbounded shared
-unknown mass, which absorbs the offset. -/
-def PairsDoNotDecideWithAllowance : Prop :=
-  ∃ (w E : Qty → ℝ) (f : Fin 3 → Formula) (o : Fin 3 → ℝ) (C p : ℝ), 0 ≤ C ∧ 0 ≤ p ∧
-    (∀ i j : Fin 3, ∃ (t : Qty → ℝ) (c : ℝ), (∀ q, |t q - w q| ≤ E q) ∧ |c| ≤ C ∧
-        |o i - (exactMass t (f i) + c)| ≤ p * o i ∧ |o j - (exactMass t (f j) + c)| ≤ p * o j) ∧
-    ¬ ∃ (t : Qty → ℝ) (c : ℝ), (∀ q, |t q - w q| ≤ E q) ∧ |c| ≤ C ∧
-        ∀ i, |o i - (exactMass t (f i) + c)| ≤ p * o i
-
-/-- Observations `x + exactMass t (δ i) ∈ [lo i, hi i]` with one shared real mass `x` and a table `t`
-within the allowance `E` of `w` are jointly impossible exactly when some real weights `c` with zero sum
-refuse them. The allowance enters through the combined composition `∑ i, c i * amount (δ i) q`, which is
-sharper than the bound of `not_forall_mem_Icc_of_combination`. `K` holds the quantities named in the
-declared changes. The shared mass is a real number: the statement for the relaxed problem. -/
-def CombinationCertificateComplete : Prop :=
-  ∀ (n : ℕ) (w E : Qty → ℝ) (K : Finset Qty) (δ : Fin n → Formula) (lo hi : Fin n → ℝ),
-    (∀ q, 0 ≤ E q) → (∀ i, lo i ≤ hi i) → (∀ i, ∀ p ∈ δ i, p.1 ∈ K) →
-    ((¬ ∃ (t : Qty → ℝ) (x : ℝ), (∀ q, |t q - w q| ≤ E q) ∧
-          ∀ i, x + exactMass t (δ i) ∈ Set.Icc (lo i) (hi i)) ↔
-      ∃ c : Fin n → ℝ, ∑ i, c i = 0 ∧
-        (∑ i, if 0 ≤ c i then c i * hi i else c i * lo i) +
-            ∑ q ∈ K, |∑ i, c i * (amount (δ i) q : ℝ)| * E q
-          < ∑ i, c i * exactMass w (δ i))
-
-/-! ## 5. All coincidences of composition between peptides -/
+/-! ## 2. All coincidences of composition between peptides -/
 
 /-- Number of copies of each residue in a peptide. -/
 def residueCount (s : List AA) : AA → ℤ := fun x => (s.count x : ℤ)

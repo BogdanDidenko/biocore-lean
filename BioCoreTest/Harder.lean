@@ -6,6 +6,8 @@ public import BioCore.Theory.Completeness
 public import BioCore.Theory.Enrichment
 public import BioCore.Theory.Farkas
 public import BioCore.Theory.SharedUnknown
+public import BioCore.Theory.SharedUnknownComplete
+public import BioCore.Theory.IntegerExtents
 public import BioCore.Theory.PolymerMass
 /-!
 
@@ -246,5 +248,69 @@ example (m : Qty → ℝ) (z : ℤ) :
 
 /-- Refused: Gly-Ala and Gly-Ser have the same composition (they differ by one oxygen atom). -/
 example : amount (peptideFormula [.G, .A]) 8 ≠ amount (peptideFormula [.G, .S]) 8 := by decide
+
+/-! ## 8. Forced stoichiometry from two minors -/
+
+/-- Combustion again, from the general theorem: one balanced vector, the minor on glucose, and the minor
+of carbon, hydrogen and oxygen on dioxygen, carbon dioxide and water (determinant 4). The kernel computes
+both determinants. -/
+theorem combustion_span (ν : Fin 4 → ℝ) :
+    IsBalanced (speciesMatrixReal [glucose, dioxygen, carbonDioxide, water]) ν ↔
+      ∃ c : Fin 1 → ℝ, ν = fun i => ∑ j, c j * ((![![-1, -6, 6, 6]] : Fin 1 → Fin 4 → ℤ) j i : ℝ) :=
+  isBalanced_iff_exists_combination [glucose, dioxygen, carbonDioxide, water] 1 3 ![![-1, -6, 6, 6]]
+    ![0] ![6, 1, 8] ![1, 2, 3] rfl
+    (fun j => by
+      fin_cases j
+      funext q
+      rw [mulVec_speciesMatrix]
+      exact (by decide : FSum.IsBalanced
+        (ofAmounts [glucose, dioxygen, carbonDioxide, water] ![-1, -6, 6, 6])) q)
+    (by decide) (by decide) ν
+
+/-- Refused: glucose + 5 O₂ → 6 CO₂ + 6 H₂O is no multiple of the combustion equation. -/
+example : ¬ IsBalanced (speciesMatrixReal [glucose, dioxygen, carbonDioxide, water]) ![-1, -5, 6, 6] := by
+  intro h
+  obtain ⟨c, hc⟩ := (combustion_span _).1 h
+  have h0 := congrFun hc 0
+  have h1 := congrFun hc 1
+  simp at h0 h1
+  linarith
+
+/-! ## 9. Whole-number extents: a certificate modulo a number (an illustration) -/
+
+/-- Two reactions with effects `(1, 1)` and `(1, -1)` reach `(1, 0)` with extents `1/2` and `1/2`, so no
+conserved quantity refuses it, and with no whole extents: the weighting `(1/2, 1/2)` is whole on both
+reactions and gives `1/2` on the change. -/
+example : ¬ ∃ v : Fin 2 → ℤ, (!![1, 1; 1, -1] : Matrix (Fin 2) (Fin 2) ℤ) *ᵥ v = ![1, 0] := by
+  rw [exists_int_mulVec_eq_iff]
+  intro h
+  obtain ⟨z, hz⟩ := h ![1 / 2, 1 / 2] (fun j => by
+    fin_cases j
+    · exact ⟨1, by simp [vecMul, dotProduct, Fin.sum_univ_two]; norm_num⟩
+    · exact ⟨0, by simp [vecMul, dotProduct, Fin.sum_univ_two]⟩)
+  simp [dotProduct, Fin.sum_univ_two] at hz
+  have h2 : (2 * z : ℚ) = 1 := by linarith
+  have h3 : (2 * z : ℤ) = 1 := by exact_mod_cast h2
+  omega
+
+/-- The same change is reached with real extents `1/2`, `1/2`: only the whole-number statement refuses. -/
+example : ∃ v : Fin 2 → ℝ, (!![1, 1; 1, -1] : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ v = ![1, 0] :=
+  ⟨![1 / 2, 1 / 2], by funext i; fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_two]⟩
+
+/-! ## 10. A shared unknown mass under a table allowance (an illustration) -/
+
+/-- Readings `0`, `9/10` and `2` of an unknown with 0, 1 and 2 atoms of hydrogen cannot hold together for
+any shared mass and any mass table, whatever the allowance: the weights `-1, 2, -1` cancel the unknown and
+the hydrogen. -/
+example (w E : Qty → ℝ) :
+    ¬ ∃ (t : Qty → ℝ) (x : ℝ), (∀ q, |t q - w q| ≤ E q) ∧
+        ∀ i, x + exactMass t ((![[], [(1, 1)], [(1, 2)]] : Fin 3 → Formula) i)
+          ∈ Set.Icc ((![0, 9 / 10, 2] : Fin 3 → ℝ) i) ((![0, 9 / 10, 2] : Fin 3 → ℝ) i) := by
+  refine not_exists_of_combination_allowance (K := {1}) (c := ![-1, 2, -1]) ?_ ?_ ?_
+  · intro i p hp
+    fin_cases i <;> simp_all
+  · norm_num [Fin.sum_univ_three]
+  · simp [Fin.sum_univ_three, amount]
+    linarith
 
 end BioCoreTest.Harder

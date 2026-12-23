@@ -4,6 +4,8 @@ public import BioCore.Theory.ExactMass
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
 /-!
 
 # Many observations that share one unknown composition
@@ -27,6 +29,8 @@ and every real mass table within the allowance. Each observation alone is not ex
 - `sum_mul_exactMass_mem_Icc_of_copies`, `not_forall_mem_Icc_of_copies` : two shared unknowns, a composition
   and a repeating unit, eliminated by three or more observations.
 - `exists_shared_iff_pairwise` : a limit. For one shared unknown, pairs decide.
+- `exists_pairwise_not_all_of_allowance` : a limit. Under a table known within an allowance and a bounded
+  shared offset, pairs do not decide.
 
 -/
 
@@ -191,4 +195,51 @@ theorem exists_shared_iff_pairwise (m lo hi : Fin n → ℝ) :
       · have := hmax i (Finset.mem_univ i); linarith
       · have := h i0 i; linarith
 
+/-- **A limit: pairs do not decide under an allowance.** Readings `o i` of ions with declared formulas
+`f i`, taken in one run, share a calibration offset `c` with `|c| ≤ C`; each reading agrees with its ion
+within a relative tolerance `p`, for a mass table `t` within the allowance `E` of `w`. There are three
+readings such that every two hold together for some table and offset, and the three do not. Compare
+`exists_shared_iff_pairwise`: with an exact table, pairs decide.
+
+The witness is an illustration, not measured data: one quantity of library mass `1` with allowance `1/10`,
+the unknown with 0, 1 and 2 units of it, readings `0`, `9/10` and `2`, offset bound `1/5`, and tolerance
+`p = 0` (exact readings). The first two readings need a unit mass of `9/10`, the first and third need
+`1`. -/
+theorem exists_pairwise_not_all_of_allowance :
+    ∃ (w E : Qty → ℝ) (f : Fin 3 → Formula) (o : Fin 3 → ℝ) (C p : ℝ), 0 ≤ C ∧ 0 ≤ p ∧
+      (∀ i j : Fin 3, ∃ (t : Qty → ℝ) (c : ℝ), (∀ q, |t q - w q| ≤ E q) ∧ |c| ≤ C ∧
+          |o i - (exactMass t (f i) + c)| ≤ p * o i ∧ |o j - (exactMass t (f j) + c)| ≤ p * o j) ∧
+      ¬ ∃ (t : Qty → ℝ) (c : ℝ), (∀ q, |t q - w q| ≤ E q) ∧ |c| ≤ C ∧
+          ∀ i, |o i - (exactMass t (f i) + c)| ≤ p * o i := by
+  refine ⟨fun _ => 1, fun _ => 1 / 10, ![[], [(1, 1)], [(1, 2)]], ![0, 9 / 10, 2], 1 / 5, 0,
+    by norm_num, le_rfl, ?_, ?_⟩
+  · have key : ∀ (τ c : ℝ), |τ - 1| ≤ 1 / 10 → |c| ≤ 1 / 5 → ∀ i j : Fin 3,
+        (![0, 9 / 10, 2] i : ℝ) = exactMass (fun _ => τ) ((![[], [(1, 1)], [(1, 2)]] : Fin 3 → Formula) i) + c →
+        (![0, 9 / 10, 2] j : ℝ) = exactMass (fun _ => τ) ((![[], [(1, 1)], [(1, 2)]] : Fin 3 → Formula) j) + c →
+        ∃ (t : Qty → ℝ) (c : ℝ), (∀ q, |t q - (fun _ => (1 : ℝ)) q| ≤ (fun _ => (1 / 10 : ℝ)) q) ∧ |c| ≤ 1 / 5 ∧
+          |(![0, 9 / 10, 2] i : ℝ) - (exactMass t ((![[], [(1, 1)], [(1, 2)]] : Fin 3 → Formula) i) + c)|
+              ≤ 0 * (![0, 9 / 10, 2] i : ℝ) ∧
+          |(![0, 9 / 10, 2] j : ℝ) - (exactMass t ((![[], [(1, 1)], [(1, 2)]] : Fin 3 → Formula) j) + c)|
+              ≤ 0 * (![0, 9 / 10, 2] j : ℝ) := by
+      intro τ c hτ hc i j hi hj
+      refine ⟨fun _ => τ, c, fun _ => hτ, hc, ?_, ?_⟩
+      · rw [← hi, sub_self, abs_zero, zero_mul]
+      · rw [← hj, sub_self, abs_zero, zero_mul]
+    intro i j
+    fin_cases i <;> fin_cases j
+    · exact key 1 0 (by norm_num) (by norm_num) _ _ (by norm_num) (by norm_num)
+    · exact key (9 / 10) 0 (by norm_num [abs_le]) (by norm_num) _ _ (by norm_num) (by norm_num)
+    · exact key 1 0 (by norm_num) (by norm_num) _ _ (by norm_num) (by norm_num)
+    · exact key (9 / 10) 0 (by norm_num [abs_le]) (by norm_num) _ _ (by norm_num) (by norm_num)
+    · exact key (9 / 10) 0 (by norm_num [abs_le]) (by norm_num) _ _ (by norm_num) (by norm_num)
+    · exact key (11 / 10) (-1 / 5) (by norm_num [abs_le]) (by norm_num [abs_le]) _ _ (by norm_num) (by norm_num)
+    · exact key 1 0 (by norm_num) (by norm_num) _ _ (by norm_num) (by norm_num)
+    · exact key (11 / 10) (-1 / 5) (by norm_num [abs_le]) (by norm_num [abs_le]) _ _ (by norm_num) (by norm_num)
+    · exact key 1 0 (by norm_num) (by norm_num) _ _ (by norm_num) (by norm_num)
+  · rintro ⟨t, c, -, -, h⟩
+    have h0 := abs_le.1 (h 0)
+    have h1 := abs_le.1 (h 1)
+    have h2 := abs_le.1 (h 2)
+    norm_num at h0 h1 h2
+    linarith [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
 end BioCore.Chemistry.Mass

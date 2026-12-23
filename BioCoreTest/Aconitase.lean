@@ -1,12 +1,12 @@
 module
 
-public import BioCore.Tables.Equilibrium
+public import BioCoreMaterial.Tables.Equilibrium
 public import BioCore.Laws.StateFunctions
 
 /-!
 # Law S at equilibrium on measured data: the aconitate hydratase cycle
 
-Data: `BioCore/Tables/Equilibrium.lean`, the measured apparent equilibrium constants of the three aconitate
+Data: `BioCoreMaterial/Tables/Equilibrium.lean`, the measured apparent equilibrium constants of the three aconitate
 hydratase reactions at 298.15 K and pH 7.4 (rows of the table, columns here):
 
 - 0: citrate ⇌ cis-aconitate + H₂O (`K' = 0.032`),

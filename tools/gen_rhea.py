@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read Rhea (RDF) and ChEBI release 257, classify every master reaction under the grammar described in
-docs/rhea.md, and write the Lean library BioCore/Rhea/ and its root BioCore/Rhea.lean.
+docs/rhea.md, and write the Lean library BioCoreMaterial/Rhea/ and its root BioCoreMaterial/Rhea.lean.
 
 UNTRUSTED: this program only copies data into Lean terms and predicts which statement to emit.
 Whether a statement holds is decided by the Lean kernel.
@@ -41,8 +41,8 @@ SPECIES_PER_FILE = 2000
 BLOCK = 20
 AUDIT_SEED = "rx-audit-2026-11-21:"
 AUDIT_N = 400
-LIBDIR = "BioCore/Rhea"
-MOD = "BioCore.Rhea"
+LIBDIR = "BioCoreMaterial/Rhea"
+MOD = "BioCoreMaterial.Rhea"
 
 
 def load_elements(kernel_root):
@@ -144,7 +144,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
     ap.add_argument("--kernel", required=True, help="root of the frozen kernel checkout (read only)")
-    ap.add_argument("--out", required=True, help="root under which BioCore/Rhea is written")
+    ap.add_argument("--out", required=True, help="root under which BioCoreMaterial/Rhea is written")
     ap.add_argument("--tables", required=True)
     ap.add_argument("--overrides", default=None)
     ap.add_argument("--tactic", default="decide")
@@ -563,7 +563,7 @@ def main():
     # ---------------- Lean: kernel species agree with library species
     ktext = open(os.path.join(a.kernel, "BioCore", "Tables", "Monomers.lean"), encoding="utf-8").read()
     kdefs = re.findall(r'^def (c\d+) : Species := ⟨"(.*)", \[(.*)\]⟩$', ktext, re.M)
-    krows, KL = [], [f"import BioCore.Tables.Monomers", f"import {MOD}.Species",
+    krows, KL = [], [f"import BioCoreMaterial.Tables.Monomers", f"import {MOD}.Species",
                      "/-! GENERATED: a species of the kernel (`BioCore.Chebi`) and the library species with the same",
                      "ChEBI accession (`BioCore.Rhea`) are the same term, wherever the library has that accession. -/",
                      "namespace BioCore.Rhea", ""]
@@ -585,7 +585,7 @@ def main():
     open(os.path.join(a.out, "BioCore", "Rhea.lean"), "w").write(to_module(
         f"import {MOD}.Basic\nimport {MOD}.Species\n" + "".join(f"import {MOD}.{c}\n" for c in chunk_names) +
         f"import {MOD}.Balanced\nimport {MOD}.KernelSpecies\n" +
-        "/-! GENERATED: root of the reaction library. Build: `lake build BioCore.Rhea`. -/\n"))
+        "/-! GENERATED: root of the reaction library. Build: `lake build BioCoreMaterial.Rhea`. -/\n"))
 
     # ---------------- audit sample
     gen_thms = [r["theorem"] for r in expr]

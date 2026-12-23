@@ -26,28 +26,34 @@ The library depends on `facebookresearch/atlas-lean`, pinned to one commit in `l
 
 ## Layers and imports
 
+The core is `BioCore/`. It never imports `BioCoreMaterial/` or `BioCoreTest/`, and no core constant uses a constant of either; `BioCoreTest/Boundary.lean` fails the build otherwise. Nothing copied from an external database goes into the core: no formula of a real molecule, no mass, no reaction, no measured value.
+
 | Layer | Path | May import | Namespace |
 |---|---|---|---|
-| Data | `BioCore/Data/` | `Data`, `Tables`; never Mathlib | `BioCore`, `BioCore.Nano` (masses in nano-u) |
-| Tables | `BioCore/Tables/` | `Data.Core`; never Mathlib | `BioCore`, `BioCore.Chebi` |
-| Theory | `BioCore/Theory/` | Mathlib, `Imported`, `Theory`, `Data` | `BioCore.Chemistry.Stoichiometry`, `BioCore.Chemistry.Mass`, `BioCore.Chemistry.Polymer` |
-| Imported | `BioCore/Imported/` | atlas-lean (allowlisted modules only) | re-exports into `BioCore.*` |
-| Laws | `BioCore/Laws/` | Mathlib, `Imported`, `Theory` | `BioCore.Laws.*` |
-| Bridge | `BioCore/Bridge.lean` | everything above | `BioCore.Bridge` |
-| Plan | `BioCore/Plan.lean` | everything above | `BioCore.Plan` |
-| Reaction library | `BioCore/Rhea/`, root `BioCore/Rhea.lean` | `Data.Core`, `Tables.Monomers`; never Mathlib | `BioCore.Rhea` |
-| Sites | `BioCore/Sites/` | `Data`, `Tables`; never Mathlib | `BioCore.Sites` |
+| Data (core) | `BioCore/Data/` | `Data`; never Mathlib, never `BioCoreMaterial` | `BioCore`, `BioCore.Nano` |
+| Theory (core) | `BioCore/Theory/` | Mathlib, `Imported`, `Theory`, `Data` | `BioCore.Chemistry.Stoichiometry`, `BioCore.Chemistry.Mass`, `BioCore.Chemistry.Polymer` |
+| Imported (core) | `BioCore/Imported/` | atlas-lean (allowlisted modules only) | re-exports into `BioCore.*` |
+| Laws (core) | `BioCore/Laws/` | Mathlib, `Imported`, `Theory` | `BioCore.Laws.*` |
+| Bridge (core) | `BioCore/Bridge.lean` | everything above | `BioCore.Bridge` |
+| Plan (core) | `BioCore/Plan.lean` | everything above | `BioCore.Plan` |
+| Tables (material) | `BioCoreMaterial/Tables/` | `BioCore.Data.Core`; never Mathlib | `BioCore`, `BioCore.Chebi` |
+| Molecules (material) | `BioCoreMaterial/Mass.lean`, `Labels.lean`, `Synthesis.lean`, `Peptide.lean`, `PeptideMass.lean`, `Plan.lean` | the core, `Tables` | `BioCore`, `BioCore.Nano`, `BioCore.Plan` |
+| Reaction library (material) | `BioCoreMaterial/Rhea/`, root `BioCoreMaterial/Rhea.lean` | `BioCore.Data.Core`, `Tables.Monomers`; never Mathlib | `BioCore.Rhea` |
+| Sites (material) | `BioCoreMaterial/Sites/` | `BioCore.Data`, material; never Mathlib | `BioCore.Sites` |
 | Tests | `BioCoreTest/` | anything | `BioCoreTest.*` |
+
+Namespaces did not change when the material was moved out of `BioCore/`; what tells core from material is the module path, and that is what the boundary check reads.
 
 Where a new item goes:
 
 - a computable definition or a fact decided by `decide` on integers: `Data`;
 - a theorem for every reaction, every chain or every mass table: `Theory`, stated over a ring or over `ℝ`;
 - a theorem that turns a `Data` fact into a `Theory` statement: `Bridge.lean`;
+- anything that needs a formula, a mass or a value copied from a database: `BioCoreMaterial/`, never the core. If a theorem is true for every table, state it in the core with the table as a variable and instantiate it in the material;
 - a statement about concrete molecules or numbers: a test in `BioCoreTest/`;
-- a statement that is planned and not proved: a `def … : Prop` in `BioCore/Plan.lean`, with a row in the README section "Planned theorems". It asserts nothing and nothing may depend on it. When it is proved, the theorem goes to its layer and the definition and the row are removed. When it turns out to be false, the corrected statement replaces it and the counterexample becomes a test.
+- a statement that is planned and not proved: a `def … : Prop` in `BioCore/Plan.lean` (or in `BioCoreMaterial/Plan.lean` when it speaks about copied data), with a row in the README section "Planned theorems". It asserts nothing and nothing may depend on it. When it is proved, the theorem goes to its layer and the definition and the row are removed. When it turns out to be false, the corrected statement replaces it and the counterexample becomes a test.
 
-Keep the tree flat: one level of directories under `BioCore/`, file names unique in the repository.
+Keep the tree flat: one level of directories under `BioCore/` and under `BioCoreMaterial/`, file names unique in the repository.
 
 ## Conventions
 
@@ -63,13 +69,13 @@ Do not edit these by hand; change the generator and regenerate.
 
 | Files | Generator | Source |
 |---|---|---|
-| `BioCore/Tables/Monomers.lean` | `tools/gen_monomers.py` (table `tools/monomers_chebi257.tsv`) | ChEBI release 257 flat files |
-| `BioCore/Tables/Masses.lean` | `tools/gen_masses.py` (prints the rows) | python package `periodictable` 2.1.0 (AME 2020) |
-| `BioCore/Tables/Isotopes.lean` | `tools/gen_isotopes.py` | the same |
-| `BioCore/Tables/PTM.lean` | no script in the repository | UniProt `ptmlist.txt`, release 2026_04 |
-| `BioCore/Rhea/Species*.lean`, `Chunk*.lean`, `Balanced.lean`, `KernelSpecies.lean`, `BioCore/Rhea.lean` | `tools/gen_rhea.py` | Rhea release 143, ChEBI release 257 |
-| `BioCore/Sites/Data.lean` | no script in the repository | ChEBI release 257 |
-| `BioCore/Tables/Equilibrium.lean` | `tools/gen_equilibrium.py` | eQuilibrator training data, Zenodo 10.5281/zenodo.5495826 v1.1 (`TECRDB.csv`) |
+| `BioCoreMaterial/Tables/Monomers.lean` | `tools/gen_monomers.py` (table `tools/monomers_chebi257.tsv`) | ChEBI release 257 flat files |
+| `BioCoreMaterial/Tables/Masses.lean` | `tools/gen_masses.py` (prints the rows) | python package `periodictable` 2.1.0 (AME 2020) |
+| `BioCoreMaterial/Tables/Isotopes.lean` | `tools/gen_isotopes.py` | the same |
+| `BioCoreMaterial/Tables/PTM.lean` | no script in the repository | UniProt `ptmlist.txt`, release 2026_04 |
+| `BioCoreMaterial/Rhea/Species*.lean`, `Chunk*.lean`, `Balanced.lean`, `KernelSpecies.lean`, `BioCoreMaterial/Rhea.lean` | `tools/gen_rhea.py` | Rhea release 143, ChEBI release 257 |
+| `BioCoreMaterial/Sites/Data.lean` | no script in the repository | ChEBI release 257 |
+| `BioCoreMaterial/Tables/Equilibrium.lean` | `tools/gen_equilibrium.py` | eQuilibrator training data, Zenodo 10.5281/zenodo.5495826 v1.1 (`TECRDB.csv`) |
 
 The source dumps are not in the repository; the generators take their paths as arguments. A generator copies data and predicts which statement to emit. It is not trusted: the kernel accepts or rejects what it wrote.
 

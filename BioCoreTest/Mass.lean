@@ -1,8 +1,8 @@
 module
 
 public import BioCore.Bridge
-public import BioCore.Data.Peptide
-public import BioCore.Tables.PTM
+public import BioCoreMaterial.Peptide
+public import BioCoreMaterial.Tables.PTM
 public import BioCore.Theory.ExactMass
 public import BioCore.Theory.PolymerMass
 public import Mathlib.Tactic.NormNum

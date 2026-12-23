@@ -19,23 +19,42 @@ Out of scope, because chemistry allows other outcomes or more is needed than che
 
 ## Layout
 
+The repository has three Lean libraries, and only the first is the core.
+
+**The core, `BioCore/`.** Definitions, theorems for every reaction and every chain, and the admitted laws. It contains no data from external databases: no formula of a real molecule, no mass table, no reaction list, no measured constant. Its trust base is the Lean kernel, Mathlib, the allowlisted atlas-lean modules and the admitted laws.
+
 | Path | What it holds | Rule |
 |---|---|---|
-| `BioCore/Data/` | definitions decided by kernel computation, over the integers: formulas, reactions, balance, polymers, masses in nano-u, isotope labels | no Mathlib import |
-| `BioCore/Tables/` | generated data: ChEBI formulas, AME 2020 masses, the UniProt table of residue modifications, measured apparent equilibrium constants (eQuilibrator training data) | generated, do not edit |
+| `BioCore/Data/` | definitions decided by kernel computation, over the integers: formulas, reactions, balance, polymers, weighted sums, mass intervals | no Mathlib import, no tables |
 | `BioCore/Theory/` | theorems for every reaction and every chain, over rings and the real numbers | on Mathlib |
 | `BioCore/Imported/` | the only modules that import atlas-lean, one per topic, re-exported under BioCore names; the map is [docs/reused.md](docs/reused.md) | thin; no proofs |
 | `BioCore/Laws/` | admitted laws beyond conservation, as definitions of admissible patterns or data: law S (`Direction.lean`, the loop law), law E and the Wegscheider conditions (`StateFunctions.lean`) | on Mathlib and `Imported` |
 | `BioCore/Bridge.lean` | carries a kernel-checked fact of `Data` to a statement of `Theory` | one theorem per notion |
-| `BioCore/Rhea/` | every master reaction of Rhea release 143, one theorem per expressible reaction | generated, no Mathlib import |
-| `BioCore/Sites/` | proteins as chains of residues with site states | no Mathlib import |
-| `BioCore/Plan.lean` | statements that are planned and not proved, as definitions of propositions | asserts nothing; not loaded by `import BioCore` |
-| `BioCoreTest/` | the theorems on real material, refused false variants, the axioms check | built by `lake build` |
+| `BioCore/Plan.lean` | a statement that is planned and not proved, as a definition of a proposition | asserts nothing; not loaded by `import BioCore` |
+
+**What the core is applied to, `BioCoreMaterial/`. Not part of the core.** Everything here depends on data copied from external databases. The kernel checks what follows from the copied data; it cannot check that a copied formula describes the real molecule. Most of these data are well-established facts (the formula of glucose is not in doubt), but they are established by experiment and curated by people, not derived, so every theorem here is conditional on its data, and no core theorem uses any of it.
+
+| Path | What it holds | Rule |
+|---|---|---|
+| `BioCoreMaterial/Tables/` | generated data: ChEBI formulas, AME 2020 masses, the UniProt table of residue modifications, measured apparent equilibrium constants (eQuilibrator training data) | generated, do not edit |
+| `BioCoreMaterial/Mass.lean`, `Labels.lean` | masses and isotope labels under the library mass table; the allowances | no Mathlib import |
+| `BioCoreMaterial/Synthesis.lean`, `Peptide.lean`, `PeptideMass.lean` | RNA, DNA and peptides built from ChEBI monomer formulas | |
+| `BioCoreMaterial/Sites/` | proteins as chains of residues with site states | no Mathlib import |
+| `BioCoreMaterial/Rhea/` | every master reaction of Rhea release 143, one theorem per expressible reaction | generated, no Mathlib import |
+| `BioCoreMaterial/Plan.lean` | a planned statement about the declared residue formulas | asserts nothing |
+
+**Tests and the rest.**
+
+| Path | What it holds | Rule |
+|---|---|---|
+| `BioCoreTest/` | the theorems on real material, refused false variants, the axioms check, the boundary checks | built by `lake build` |
 | `tools/` | generators of the generated files; not trusted | |
 | `docs/` | [theory.md](docs/theory.md) (the axiom, the theorems, the limits), [rhea.md](docs/rhea.md) (the reaction library) | |
 | `results/` | `rhea_results.parquet`: one row per Rhea reaction with its class, theorem and flags | |
 
-`import BioCore` gives everything except the reaction library; `import BioCore.Rhea` adds it. Rules for changing the repository are in [AGENTS.md](AGENTS.md).
+The separation is enforced by the build: `BioCoreTest/Boundary.lean` fails if a core module imports a module of `BioCoreMaterial` or `BioCoreTest`, or if a core constant uses a constant declared there.
+
+`import BioCore` gives the core. `import BioCoreMaterial` adds the material except the reaction library; `import BioCoreMaterial.Rhea` adds that. Rules for changing the repository are in [AGENTS.md](AGENTS.md).
 
 ## Build and check
 
@@ -43,7 +62,7 @@ Put the Lean 4.36.0 `bin` directory on `PATH` and run
 
     lake build
 
-This one command builds the library and the tests and runs the axioms check. It succeeds only if every proof is accepted, there is no warning, and every theorem depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound` (so no `sorry`, no `native_decide`, no declared `axiom`).
+This one command builds the core, the material and the tests and runs the axioms and boundary checks. It succeeds only if every proof is accepted, there is no warning, and every theorem depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound` (so no `sorry`, no `native_decide`, no declared `axiom`).
 
 The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned to commit `5bb0413`, which brings its own dependencies cslib and Physlib at the same Lean release) and compiles the part of them that the theory imports: about 4,000 modules, a few minutes on 16 cores (`lake exe cache get` fetches prebuilt files where the network allows). After that, a clean build of this repository takes about 80 s on 16 cores.
 
@@ -51,17 +70,20 @@ The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned 
 
 | Part | Named theorems |
 |---|---|
-| Data | 32 |
-| Theory | 80 |
+| **Core** | **141** |
+| Data | 16 |
+| Theory | 79 |
 | Laws | 16 |
 | Bridge | 30 |
+| **Material (not core; conditional on copied data)** | |
+| Molecules (`Mass`, `Labels`, `Synthesis`, `Peptide`, `PeptideMass`) | 17 |
 | Sites | 51 |
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
-| Tests | 48, and 82 examples (among them the refused false variants) |
+| **Tests** | 48, and 82 examples (among them the refused false variants) |
 
-The axioms check reports 20,305 BioCore theorems and 81 theorems of the imported atlas-lean modules, 51 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+The axioms check reports 20,305 theorems of the core, the material and the tests together and 81 theorems of the imported atlas-lean modules, 51 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
 
-The import-boundary check (`BioCoreTest/Boundary.lean`) fails the build unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 59 atlas-lean constants are reached, 47 of them private helpers, all from allowlisted modules.
+The boundary check (`BioCoreTest/Boundary.lean`) has two parts. First, the core against data: the build fails if any of the 27 core modules imports a module of `BioCoreMaterial` or `BioCoreTest`, or if any of the 443 core constants (generated ones included) uses a constant declared there. Second, atlas-lean: the build fails unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 59 atlas-lean constants are reached, 47 of them private helpers, all from allowlisted modules.
 
 **Law S in the tests** (`BioCoreTest/LoopLaw.lean`, an illustrative network of succinate dehydrogenase, fumarate reductase and quinol oxidase): any rates in which the dehydrogenase and the reductase both run forward are refused for every assignment of chemical potentials, because the two form a loop through the quinone pool; dehydrogenase and oxidase forward is admissible, with an integer potential vector checked by the kernel as witness; the oxidase run backward is admissible too, which shows what law S without bounds on the potentials cannot refuse. With the potentials known within bounds (an illustration in arbitrary units, not measured values), the oxidase run backward is refused for every potential vector in the box, with a certificate checked by the kernel, and the respiring pattern stays admissible with a witness in the box.
 
@@ -69,12 +91,12 @@ The import-boundary check (`BioCoreTest/Boundary.lean`) fails the build unless e
 
 ## Planned theorems
 
-Statements that the library does not prove yet. Each is a definition of a proposition in [`BioCore/Plan.lean`](BioCore/Plan.lean), so the build checks that it is well formed against the current library and nothing more. A definition there asserts nothing, no theorem depends on it, and `import BioCore` does not load the file. None of these is an open problem of mathematics: each is expected to follow from known results that are not formalised here. The work is the formalisation, and for some the right statement.
+Statements that the library does not prove yet. Each is a definition of a proposition, so the build checks that it is well formed against the current library and nothing more. A definition there asserts nothing, no theorem depends on it, and `import BioCore` does not load the file. None of these is an open problem of mathematics: each is expected to follow from known results that are not formalised here. The work is the formalisation, and for some the right statement.
 
-| # | Definition | Statement | Speaks about |
-|---|---|---|---|
-| 1 | `ReachIffExtentsUpToPool` | a change of amounts is reached by firing listed reactions, from a start enlarged by some pool of molecules, exactly when it is a combination of the reactions with non-negative whole extents | a listed set of reactions |
-| 2 | `PeptideCompositionLattice` | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations (Leu = Ile, Gln = Ala + Gly, and twelve more; Asn = 2 Gly is not one of them, it is the difference of relations 4 and 5) | the declared residue formulas |
+| # | Definition | Where | Statement | Speaks about |
+|---|---|---|---|---|
+| 1 | `ReachIffExtentsUpToPool` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a change of amounts is reached by firing listed reactions, from a start enlarged by some pool of molecules, exactly when it is a combination of the reactions with non-negative whole extents | a listed set of reactions |
+| 2 | `PeptideCompositionLattice` | material, [`BioCoreMaterial/Plan.lean`](BioCoreMaterial/Plan.lean) | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations (Leu = Ile, Gln = Ala + Gly, and twelve more; Asn = 2 Gly is not one of them, it is the difference of relations 4 and 5) | the declared residue formulas |
 
 What is known, and where the difficulty is expected:
 

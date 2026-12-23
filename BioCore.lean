@@ -2,15 +2,7 @@ module
 
 public import BioCore.Data.Core
 public import BioCore.Data.Polymer
-public import BioCore.Data.Synthesis
 public import BioCore.Data.Mass
-public import BioCore.Data.Labels
-public import BioCore.Data.Peptide
-public import BioCore.Tables.Monomers
-public import BioCore.Tables.Masses
-public import BioCore.Tables.Isotopes
-public import BioCore.Tables.PTM
-public import BioCore.Tables.Equilibrium
 public import BioCore.Theory.Balance
 public import BioCore.Theory.Impossibility
 public import BioCore.Theory.Conservation
@@ -28,18 +20,22 @@ public import BioCore.Theory.OpenBalance
 public import BioCore.Laws.Direction
 public import BioCore.Laws.StateFunctions
 public import BioCore.Bridge
-public import BioCore.Sites.Marks
 /-!
-# BioCore
+# BioCore: the core
 
-Root of the library. The reaction library is separate: `import BioCore.Rhea`.
+Root of the core. It holds definitions, theorems for every reaction and every chain, and the admitted
+laws. **It contains no data from external databases**: no formula of a real molecule, no mass table, no
+reaction list, no measured constant. Its trust base is the Lean kernel, Mathlib, the allowlisted modules of
+atlas-lean, and the admitted laws. `BioCoreTest/Boundary.lean` fails the build if a core module imports
+anything from `BioCoreMaterial` or `BioCoreTest`, or if a core constant uses a constant declared there.
 
-* `Data`: definitions decided by kernel computation, over the integers. No Mathlib import.
-* `Tables`: generated data (formulas, masses). Do not edit by hand.
+* `Data`: definitions decided by kernel computation, over the integers. No Mathlib import, no tables.
 * `Theory`: theorems for every reaction and every chain, on Mathlib, over rings and the real numbers.
 * `Imported`: the only modules that import atlas-lean; one per topic, re-exported under BioCore names.
 * `Laws`: admitted physical laws beyond conservation, as definitions of admissible steps or data: law S
   (reaction direction, second law) and law E (enthalpy as a function of state, first law).
 * `Bridge`: carries a kernel-checked fact of `Data` to a statement of `Theory`.
-* `Sites`: proteins as chains of residues with site states.
+
+Real molecules, tables and the reaction library are in `BioCoreMaterial`, which is not part of the core.
+Every core module is imported here, except `BioCore.Plan` (planned statements, which assert nothing).
 -/

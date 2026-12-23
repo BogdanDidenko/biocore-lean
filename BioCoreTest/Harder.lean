@@ -10,6 +10,7 @@ public import BioCore.Theory.SharedUnknownComplete
 public import BioCore.Theory.IntegerExtents
 public import BioCore.Theory.OpenBalance
 public import BioCore.Theory.PolymerMass
+public import BioCoreMaterial.PeptideMass
 /-!
 
 # Tests: theorems whose proofs need intermediate lemmas

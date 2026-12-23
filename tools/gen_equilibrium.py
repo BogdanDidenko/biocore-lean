@@ -1,7 +1,7 @@
-"""Generate BioCore/Tables/Equilibrium.lean from the eQuilibrator training data (TECRDB.csv).
+"""Generate BioCoreMaterial/Tables/Equilibrium.lean from the eQuilibrator training data (TECRDB.csv).
 
 Source: "Training data for the component contribution method", Zenodo 10.5281/zenodo.5495826, version 1.1,
-CC BY 4.0. Usage: python3 tools/gen_equilibrium.py TECRDB.csv > BioCore/Tables/Equilibrium.lean
+CC BY 4.0. Usage: python3 tools/gen_equilibrium.py TECRDB.csv > BioCoreMaterial/Tables/Equilibrium.lean
 Not trusted: it copies data and computes declared bounds; the kernel checks what follows from them.
 Selection (pre-registered): grade A or B, 298.15 K, pH 7.4, EC 4.2.1.3; H+ (C00080) dropped.
 """

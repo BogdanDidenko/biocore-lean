@@ -10,7 +10,7 @@ The theorems are in `BioCore/Theory/`, stated on Mathlib over commutative rings,
 |---|---|
 | conservation of every chemical element | `Theory/Conservation.lean` (Axiom C: a row of the composition matrix per element) |
 | conservation of electric charge | the charge row of the composition matrix (quantity 0 of the data layer) |
-| conservation of isotopes (an isotope is a row of its own) | `Theory/Budget.lean`; data: `Tables/Isotopes.lean`, `Data/Labels.lean` |
+| conservation of isotopes (an isotope is a row of its own) | `Theory/Budget.lean`; material: `BioCoreMaterial/Tables/Isotopes.lean`, `BioCoreMaterial/Labels.lean` |
 | conservation of nucleon number and of every other weighted sum of conserved totals | `dotProduct_mulVec_eq_of_reflTransGen`, `netMass_eq_zero_of_isBalanced` |
 | molecular mass from a declared composition and a mass table | `Theory/ExactMass.lean`, `Theory/PolymerMass.lean` |
 | composition of these constraints | `Theory/Impossibility.lean`, `Theory/Certificate.lean`, `Theory/Completeness.lean`, `Theory/Farkas.lean`, `Theory/Enrichment.lean`, `Theory/SharedUnknown.lean` |
@@ -90,24 +90,39 @@ Known results: Hess's law (1840), the Wegscheider conditions (1901). The linear 
 
 ## The data layer
 
-`BioCore/Data/` is integer and decided by kernel computation; it does not import Mathlib.
+`BioCore/Data/` is integer and decided by kernel computation; it does not import Mathlib and contains no table.
 
 | File | Content |
 |---|---|
 | `Data/Core.lean` | `Qty` (0 = charge, atomic numbers, isotope keys, generic groups from 1000), `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced` with a decision procedure proved correct (`FSum.isBalancedB_eq_true_iff`); `Feasible`, `Reach` and conservation along it (`net_eq_of_reach`, `not_reach_of_net_ne`) |
 | `Data/Polymer.lean` | `PolyChem`: adding one unit to a linear polymer; `elongation_isBalanced` for every sequence of units; the composition of a chain does not depend on the order of its units (`amount_chainFormula_perm`) |
-| `Data/Synthesis.lean` | the unit names (`DNt`, `RNt`, `AA`, labels only) and their ChEBI species; `rnaSynthesisRxn_isBalanced`, `dnaSynthesisRxn_isBalanced`, `peptideRxn_isBalanced` |
-| `Data/Mass.lean` | `weightedSum`; `Nano.exactMass`, `nominalMass`; a printed mass as `Nano.Interval`; `Nano.Misses` (decidable) and `Nano.Agrees`; the allowances |
-| `Data/Labels.lean` | isotope-labelled compositions: `substitute`, `le_amount_of_substitute`, `Nano.exactMass_substitute` |
-| `Data/Peptide.lean` | `peptideFormula`, `neutral`, `protonated`, `Nano.exactMass_protonated` |
+| `Data/Mass.lean` | `weightedSum` for any table `w`; a printed mass as `Nano.Interval`; `Nano.allowance`, `Nano.Misses` (decidable) and `Nano.Agrees`, for any table and any allowance |
+
+## The material (not core)
+
+`BioCoreMaterial/` holds what the core is applied to. Every statement here is conditional on copied data.
+
+| File | Content |
+|---|---|
+| `Tables/` | generated: ChEBI monomer formulas, AME 2020 masses and isotopes, UniProt modifications, measured equilibrium constants |
+| `Mass.lean` | `Nano.exactMass`, `nominalMass` under the library table; `Nano.stdAllowance`, `softAllowance`, `hWideAllowance` |
+| `Synthesis.lean` | the unit names (`DNt`, `RNt`, `AA`, labels only) and their ChEBI species; `rnaSynthesisRxn_isBalanced`, `dnaSynthesisRxn_isBalanced`, `peptideRxn_isBalanced` |
+| `Labels.lean` | isotope-labelled compositions: `substitute`, `le_amount_of_substitute`, `Nano.exactMass_substitute` |
+| `Peptide.lean` | `peptideFormula`, `neutral`, `protonated`, `Nano.exactMass_protonated` |
+| `PeptideMass.lean` | `exactMass_protonated_peptideFormula_perm`: the core permutation theorem applied to peptides |
+| `Sites/` | proteins as chains of residues with site states |
+| `Rhea/` | the reaction library, see [rhea.md](rhea.md) |
 
 ## What has to be trusted
 
 1. The Lean kernel (release 4.36.0), Mathlib at tag `v4.36.0` and atlas-lean at commit `5bb0413`, whose proofs the same kernel checks.
 2. The definitions: `Qty`, `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced`, `PolyChem`, `weightedSum`, `Nano.allowance`, `Nano.Misses` in the data layer; `IsBalanced`, `ChemStep`, `IsAdmissible`, `Observed`, `exactMass` in the theory; `Admissible` (law S) and the atlas-lean definitions it unfolds to (`IsThermodynamicallyFeasibleFor`, `ContainsLoop`); `EnthalpyAdmissible` and `FromSpeciesValues` (law E) and the atlas-lean `reactionEnthalpy`.
-3. The data in `BioCore/Tables/` and in the species files: formulas and charges copied from ChEBI, masses from the AME 2020 evaluation. The kernel checks what follows from them, not that they describe the real molecule.
 
-The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem declared in a BioCore module or in an imported atlas-lean module depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound`. `BioCoreTest/Boundary.lean` fails unless atlas-lean enters only through `BioCore/Imported/`, from allowlisted modules, and its physics definitions are used directly only in the law that admits them (see [reused.md](reused.md)).
+Nothing else is trusted by the core. The material in `BioCoreMaterial/` (below) adds a third item, for its own theorems only:
+
+3. The data in `BioCoreMaterial/Tables/` and in the species files: formulas and charges copied from ChEBI, masses from the AME 2020 evaluation, modification masses from UniProt, measured constants from TECRDB. The kernel checks what follows from them, not that they describe the real molecule.
+
+The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem declared in a BioCore module or in an imported atlas-lean module depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound`. `BioCoreTest/Boundary.lean` fails if a core module imports or uses anything of `BioCoreMaterial` or `BioCoreTest`, and unless atlas-lean enters only through `BioCore/Imported/`, from allowlisted modules, and its physics definitions are used directly only in the law that admits them (see [reused.md](reused.md)).
 
 ## Tests
 

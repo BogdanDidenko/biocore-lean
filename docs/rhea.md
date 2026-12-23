@@ -1,4 +1,6 @@
-# The reaction library (`BioCore/Rhea/`)
+# The reaction library (`BioCoreMaterial/Rhea/`)
+
+Not part of the core: every theorem here is conditional on formulas copied from ChEBI and reactions copied from Rhea, and no core theorem uses any of them.
 
 Every master reaction of Rhea release 143 (2026-11-04), read with the formulas and charges of ChEBI release 257, and given to the Lean kernel. For each reaction inside the grammar there is one theorem, proved by `decide`:
 
@@ -46,12 +48,12 @@ Formulas with brackets (repeat units, isotope labels) and any other symbol are n
 
 | File | Content |
 |---|---|
-| `BioCore/Rhea.lean` | root: imports the whole library |
+| `BioCoreMaterial/Rhea.lean` | root: imports the whole library |
 | `Basic.lean` | hand-written helper lemmas and the pseudo-quantity numbers |
 | `Species00.lean` … `Species.lean` | one `Species` per ChEBI accession used by Rhea |
 | `Chunk0001.lean` … `Chunk0063.lean` | 300 reactions per file, each with its theorem |
 | `Balanced.lean` | `balancedLibrary` and `balancedLibrary_all : ∀ r ∈ balancedLibrary, FSum.IsBalanced r` |
-| `KernelSpecies.lean` | the species of `BioCore/Tables/Monomers.lean` equal the library species of the same accession |
+| `KernelSpecies.lean` | the species of `BioCoreMaterial/Tables/Monomers.lean` equal the library species of the same accession |
 
 All but `Basic.lean` are written by `tools/gen_rhea.py` from the Rhea RDF and the ChEBI flat files, which are not in the repository (Rhea: https://ftp.expasy.org/databases/rhea/, ChEBI: https://ftp.ebi.ac.uk/pub/databases/chebi/flat_files/). The generator has not been rerun since the files were converted to Lean modules and renamed in place; it was changed to write the same form.
 

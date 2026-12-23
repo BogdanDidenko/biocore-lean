@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate BioCore/Tables/Monomers.lean.
+"""Generate BioCoreMaterial/Tables/Monomers.lean.
 
 Inputs (not part of the trusted kernel; this script only copies data into Lean terms):
   --chebi-chemical  chemical_data.tsv.gz   (ChEBI flat files, release 257)
@@ -68,7 +68,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chebi-chemical", required=True)
     ap.add_argument("--chebi-compounds", required=True)
-    ap.add_argument("--out", default="BioCore/Tables")
+    ap.add_argument("--out", default="BioCoreMaterial/Tables")
     ap.add_argument("--table", default="tools/monomers_chebi257.tsv")
     a = ap.parse_args()
     cd = pd.read_csv(a.chebi_chemical, sep="\t", dtype=str)
@@ -78,7 +78,7 @@ def main():
     chem = m.drop_duplicates("chebi_accession").set_index("chebi_accession")
     ids = sorted({x for d in MONOMERS.values() for pr in d.values() for x in pr} | set(OTHER),
                  key=lambda s: int(s.split(":")[1]))
-    lines = ["import BioCore.Data.Core", "/-!", "# BioCore.Tables.Monomers", "",
+    lines = ["import BioCore.Data.Core", "/-!", "# BioCoreMaterial.Tables.Monomers", "",
              "GENERATED FILE (tools/gen_monomers.py). Species used by the polymer chemistry, copied from ChEBI release 257",
              "(flat files chemical_data.tsv.gz and compounds.tsv.gz of 2026-11-05; ChEBI data are CC BY 4.0,",
              "http://www.ebi.ac.uk/chebi). Each line is a data axiom: the kernel checks what follows from these",

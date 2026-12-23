@@ -1,5 +1,8 @@
 import BioCore
-import BioCore.Rhea
+import BioCore.Plan
+import BioCoreMaterial
+import BioCoreMaterial.Rhea
+import BioCoreMaterial.Plan
 import BioCoreTest.Stoichiometry
 import BioCoreTest.Species
 import BioCoreTest.Mass
@@ -12,7 +15,7 @@ import BioCoreTest.Aconitase
 
 The build of this file fails unless every theorem of the library and of the tests, and every theorem of
 the atlas-lean modules they import, depends on no axiom other than `propext`, `Classical.choice` and
-`Quot.sound`. Theorems are selected by the module that declares them (`BioCore…`, `BioCoreTest…`, and the
+`Quot.sound`. Theorems are selected by the module that declares them (`BioCore…`, `BioCoreMaterial…`, `BioCoreTest…`, and the
 atlas libraries `MathlibExt…`, `PhyslibExt…`, `Domains…`, `CSLibExt…`), not by their names. A `sorry`, a `native_decide` or a declared
 `axiom` anywhere in a proof makes it fail. The message of a successful build states how many theorems
 were checked.
@@ -28,7 +31,7 @@ elab "#assert_standard_axioms" : command => do
     match env.getModuleIdxFor? c with
     | some i => env.header.moduleNames[i.toNat]!
     | none => env.mainModule
-  let isOurs (m : Name) : Bool := (`BioCore).isPrefixOf m || (`BioCoreTest).isPrefixOf m
+  let isOurs (m : Name) : Bool := (`BioCore).isPrefixOf m || (`BioCoreMaterial).isPrefixOf m || (`BioCoreTest).isPrefixOf m
   let isAtlas (m : Name) : Bool := [`MathlibExt, `PhyslibExt, `Domains, `CSLibExt].any (·.isPrefixOf m)
   let (ours, atlas) := env.constants.fold (init := ((#[] : Array Name), (#[] : Array Name)))
     fun (o, a) c info =>

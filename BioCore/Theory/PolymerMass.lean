@@ -1,7 +1,6 @@
 module
 
 public import BioCore.Data.Polymer
-public import BioCore.Data.Peptide
 public import BioCore.Theory.ExactMass
 /-!
 
@@ -21,9 +20,8 @@ sequence is made is not a statement of this file: chemistry allows any sequence.
 - `exactMass_residue` : a residue weighs its activated monomer minus the by-product.
 - `exactMass_chainFormula_eq_monomers` : starter plus monomers minus by-products.
 - `netMass_elongation` : the overall synthesis has zero net mass.
-- `exactMass_chainFormula_perm`, `exactMass_chainFormula_mem_iff_of_perm`,
-  `exactMass_protonated_peptideFormula_perm` : sequence isomers have the same mass under every mass table,
-  as neutral chains and as ions; a mass never fixes a sequence.
+- `exactMass_chainFormula_perm`, `exactMass_chainFormula_mem_iff_of_perm` : sequence isomers have the same
+  mass under every mass table; a mass never fixes a sequence.
 
 -/
 
@@ -83,11 +81,5 @@ theorem exactMass_chainFormula_mem_iff_of_perm (m : Qty → ℝ) (P : PolyChem �
     {s s' : List α} (h : s.Perm s') (I : Set ℝ) :
     exactMass m (chainFormula P init s) ∈ I ↔ exactMass m (chainFormula P init s') ∈ I := by
   rw [exactMass_chainFormula_perm m P init h]
-
-/-- **No m/z value at any charge tells apart two peptides with the same residues in another order.** -/
-theorem exactMass_protonated_peptideFormula_perm (m : Qty → ℝ) {p p' : List AA} (h : p.Perm p')
-    (z : ℤ) :
-    exactMass m (protonated (peptideFormula p) z) = exactMass m (protonated (peptideFormula p') z) :=
-  exactMass_congr m fun q => amount_protonated_peptideFormula_perm h z q
 
 end BioCore.Chemistry.Polymer

@@ -38,6 +38,7 @@ A chain is `Relation.ReflTransGen (ChemStep A) a b`. A world is any relation `r`
 | `Theory/Farkas.lean` | same | over `ℝ`, non-negative extents: the converse of `not_exists_flux_of_certificate` (`exists_nonneg_mulVec_eq_iff`, `not_exists_flux_iff_exists_certificate`); Farkas' lemma, imported from atlas-lean (`Matrix.exists_nonneg_mulVec_eq_iff`, stated for `Fin` indices) through a reindexing and a change of sign |
 | `Theory/IntegerExtents.lean` | same | whole-number extents of any sign: a net change is reached exactly when every rational weighting that is whole on every listed reaction is whole on the change (`exists_int_mulVec_eq_iff`); the certificates are invariants modulo a number. Proved through characters of the quotient group, without a normal form |
 | `Theory/SharedUnknownComplete.lean` | `BioCore.Chemistry.Mass` | observations that share one unknown real mass, under a mass table within an allowance: real weights with zero sum refuse them (`not_exists_of_combination_allowance`), and every impossible set has such weights (`not_exists_iff_exists_combination_allowance`, from Farkas' lemma) |
+| `Theory/OpenBalance.lean` | same | law C for an open system: at a steady state the balance amounts entering equal those leaving, for every set of balanced reactions and every rates (`mulVec_inflow_eq_mulVec_outflow`, `not_steady_of_mulVec_ne`); from `open_elemental_balance` of atlas-lean |
 | `Theory/Enrichment.lean` | same | in every admissible world, some species present at the end is at least as enriched in a label as the starting mixture, and some species is at most as enriched (`exists_enrichment_ge_of_reflTransGen`, `exists_enrichment_le_of_reflTransGen`) |
 | `Theory/SharedUnknown.lean` | `BioCore.Chemistry.Mass` | any number of measured masses that share one unknown composition: an integer combination with zero sum of weights removes the unknown (`sum_mul_exactMass_mem_Icc`, `not_forall_mem_Icc_of_combination`); a second shared unknown, the repeating unit of a series (`not_forall_mem_Icc_of_copies`); for one shared unknown, the pairs already decide (`exists_shared_iff_pairwise`) |
 | `Theory/ExactMass.lean` | `BioCore.Chemistry.Mass` | `exactMass m f` for a real mass table; error bound under a table within an allowance (`abs_exactMass_sub_le`); refusal for every such table (`exactMass_notMem_Icc`); two masses that share an unknown composition (`pair_impossible`); isotope exchange (`exactMass_append_exchange`); mass is a function of the amounts (`exactMass_congr`); a balanced reaction has zero net mass under every mass table (`netMass_eq_zero_of_isBalanced`); the mass range of every unknown composition change within declared bounds (`exactMass_mem_Icc_of_bounds`) |
@@ -57,7 +58,7 @@ A chain is `Relation.ReflTransGen (ChemStep A) a b`. A world is any relation `r`
 | `admissible_iff_sign` | admissibility depends only on the signs of the rates |
 | `not_admissible_of_loop` | a loop refutes the pattern for every assignment of potentials |
 
-Known result: the loop law (Beard, Liang and Qian 2002; Noor, Lewis and Milo 2012). The characterisation `not_containsLoop_iff_certificates` is imported from atlas-lean (`Domains/Biology/Dynamics/LooplessFluxNotContainsLoopIffCertificates.lean`, commit `2e04be2`); BioCore proves the bridge to the definition of admissibility. A verdict about the rates of listed reactions holds whatever other reactions exist: the condition on a listed reaction involves only its own rate and the potentials.
+Known result: the loop law (Beard, Liang and Qian 2002; Noor, Lewis and Milo 2012). The characterisation `not_containsLoop_iff_certificates` is imported from atlas-lean (`Domains/Biology/Dynamics/LooplessFluxNotContainsLoopIffCertificates.lean`, commit `5bb0413`); BioCore proves the bridge to the definition of admissibility. A verdict about the rates of listed reactions holds whatever other reactions exist: the condition on a listed reaction involves only its own rate and the potentials.
 
 ## Law E and the Wegscheider conditions: values that are functions of state
 
@@ -102,7 +103,7 @@ Known results: Hess's law (1840), the Wegscheider conditions (1901). The linear 
 
 ## What has to be trusted
 
-1. The Lean kernel (release 4.36.0), Mathlib at tag `v4.36.0` and atlas-lean at commit `2e04be2`, whose proofs the same kernel checks.
+1. The Lean kernel (release 4.36.0), Mathlib at tag `v4.36.0` and atlas-lean at commit `5bb0413`, whose proofs the same kernel checks.
 2. The definitions: `Qty`, `Formula`, `amount`, `Species`, `FSum`, `net`, `FSum.IsBalanced`, `PolyChem`, `weightedSum`, `Nano.allowance`, `Nano.Misses` in the data layer; `IsBalanced`, `ChemStep`, `IsAdmissible`, `Observed`, `exactMass` in the theory; `Admissible` (law S) and the atlas-lean definitions it unfolds to (`IsThermodynamicallyFeasibleFor`, `ContainsLoop`); `EnthalpyAdmissible` and `FromSpeciesValues` (law E) and the atlas-lean `reactionEnthalpy`.
 3. The data in `BioCore/Tables/` and in the species files: formulas and charges copied from ChEBI, masses from the AME 2020 evaluation. The kernel checks what follows from them, not that they describe the real molecule.
 

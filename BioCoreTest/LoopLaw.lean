@@ -197,4 +197,21 @@ example : ¬ ∃ (w : Fin 3 → ℝ) (a b : Fin 6 → ℝ), 0 ≤ a ∧ 0 ≤ b 
     (fun i => by fin_cases i <;> norm_num [boxLo, boxHi])).2 h
     ⟨_, muBox_mem, admissible_of_int respiring_box_checks⟩
 
+/-! ## Activities within ranges (an illustration) -/
+
+/-- With every standard potential zero and every activity fixed at `1`, all potentials are zero, so no
+reaction of the network can run: every pattern with a non-zero rate is refused. An illustration of
+`potentialOfActivity`; no measured standard potentials are used. -/
+example (v : Fin 3 → ℝ) (j : Fin 3) (hj : v j ≠ 0) :
+    ¬ ∃ a : Fin 6 → ℝ, (∀ i, (1 : ℝ) ≤ a i ∧ a i ≤ 1) ∧
+        Admissible respSR (potentialOfActivity 0 1 a) v := by
+  rintro ⟨a, ha, hA⟩
+  have ha1 : a = fun _ => 1 := funext fun i => le_antisymm (ha i).2 (ha i).1
+  have h0 : potentialOfActivity (0 : Fin 6 → ℝ) 1 a = 0 := by
+    funext i
+    simp [potentialOfActivity, ha1]
+  rw [h0, admissible_iff] at hA
+  have := hA j hj
+  simp at this
+
 end BioCoreTest.LoopLaw

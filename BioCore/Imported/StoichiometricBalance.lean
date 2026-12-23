@@ -5,8 +5,8 @@ public import PhyslibExt.Chemistry.Stoichiometry.Balance
 /-!
 # Imported: stoichiometric balance
 
-Source: atlas-lean (facebookresearch/atlas-lean), commit 2e04be2,
-`PhyslibExt/Chemistry/Stoichiometry/Balance.lean`, namespace `Chemistry.Stoichiometry`.
+Source: atlas-lean (facebookresearch/atlas-lean), commit 5bb0413,
+`library/PhyslibExt/Chemistry/Stoichiometry/Balance.lean`, namespace `Chemistry.Stoichiometry`.
 
 Re-exported under `BioCore.Chemistry.Stoichiometry`: `IsBalanced` (`A *ᵥ ν = 0`), `amountAfterExtents`,
 `mulVec_add_smul_of_isBalanced`, `mulVec_amountAfterExtents_of_isBalanced`.

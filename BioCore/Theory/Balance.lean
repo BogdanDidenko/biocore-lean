@@ -17,7 +17,7 @@ formula unit of the species `s`. A reaction is a vector `ν : ι → R` of signe
 products. It is balanced when `A *ᵥ ν = 0`.
 
 The definitions and the two conservation lemmas are imported from atlas-lean
-(facebookresearch/atlas-lean, commit 2e04be2, `PhyslibExt/Chemistry/Stoichiometry/Balance.lean`,
+(facebookresearch/atlas-lean, commit 5bb0413, `PhyslibExt/Chemistry/Stoichiometry/Balance.lean`,
 namespace `Chemistry.Stoichiometry`). They are re-exported under the BioCore namespace by `BioCore/Imported/StoichiometricBalance.lean`, so the names
 `BioCore.Chemistry.Stoichiometry.IsBalanced` and so on keep working. Earlier BioCore versions carried copies
 with the same bodies; the copies are removed.

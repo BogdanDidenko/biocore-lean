@@ -5,7 +5,7 @@ public import PhyslibExt.Chemistry.Thermodynamics.Thermochemistry
 /-!
 # Imported: thermochemistry
 
-Source: atlas-lean, commit 2e04be2, `PhyslibExt/Chemistry/Thermodynamics/Thermochemistry.lean`,
+Source: atlas-lean, commit 5bb0413, `library/PhyslibExt/Chemistry/Thermodynamics/Thermochemistry.lean`,
 namespace `Chemistry.Thermodynamics`.
 
 Re-exported under `BioCore.Laws.StateFunctions`: `reactionEnthalpy` (the reaction enthalpy

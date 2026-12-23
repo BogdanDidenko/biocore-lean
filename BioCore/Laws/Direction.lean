@@ -2,6 +2,7 @@ module
 
 public import BioCore.Imported.LoopCertificates
 public import BioCore.Theory.Farkas
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.Dimension.Free
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
@@ -26,7 +27,7 @@ when it contains no loop. The loop is the certificate, the potential vector the 
 
 Known result: loop law (Beard, Liang & Qian, Biophys. J. 83 (2002) 79–86; Noor, Lewis & Milo,
 BMC Syst. Biol. 6 (2012) 140). The characterisation is imported from atlas-lean
-(facebookresearch/atlas-lean, commit 2e04be2): `not_containsLoop_iff_certificates` in
+(facebookresearch/atlas-lean, commit 5bb0413): `not_containsLoop_iff_certificates` in
 `Domains/Biology/Dynamics/LooplessFluxNotContainsLoopIffCertificates.lean` (a sign certificate for every
 loop-free pattern) and the definition `IsThermodynamicallyFeasibleFor` in
 `Domains/Biology/Dynamics/ThermodynamicallyFeasibleFlux.lean` (Kümmel et al. 2006). Both live in the atlas
@@ -42,6 +43,8 @@ statements, the dependence on signs only, and the strong-form reading.
 - `excludedWithin_iff_certificate` : with the potentials known within bounds, no potentials in the box make
   the pattern admissible ⇔ a certificate exists (Motzkin's transposition theorem);
   `not_admissible_of_boundsCertificate` is its sound direction.
+- `excludedWithinActivities_iff_certificate` : the same with standard potentials and activities known within
+  ranges (`potentialOfActivity`, `exists_activity_iff_exists_potential`).
 
 -/
 
@@ -377,5 +380,71 @@ theorem excludedWithin_iff_certificate (S : Matrix (Fin m) (Fin n) ℝ) (v : Fin
       linarith
   · rintro ⟨w, a, b, ha, hb, hw, hS, hc⟩ ⟨μ, hμ, hA⟩
     exact not_admissible_of_boundsCertificate ha hb hw hS hc hμ hA
+
+/-! ## Activities within ranges -/
+
+/-- The chemical potential of a species at activity `a`: `μ₀ + RT * log a`, with `RT` the gas constant
+times the temperature. This is the definition of the activity relative to the standard state of potential
+`μ₀`, and no further law. It is the formula of atlas-lean's `electrochemicalPotential` for a neutral
+species; that module is not imported because it brings membrane cable theory with it. -/
+noncomputable def potentialOfActivity (μ₀ : Fin m → ℝ) (RT : ℝ) (a : Fin m → ℝ) : Fin m → ℝ :=
+  fun i => μ₀ i + RT * Real.log (a i)
+
+/-- Activities within `[alo, ahi]` give exactly the potentials within the corresponding box. -/
+theorem exists_activity_iff_exists_potential (S : Matrix (Fin m) (Fin n) ℝ) (v : Fin n → ℝ)
+    (μ₀ : Fin m → ℝ) {RT : ℝ} (hRT : 0 < RT) {alo ahi : Fin m → ℝ} (halo : ∀ i, 0 < alo i)
+    (hle : ∀ i, alo i ≤ ahi i) :
+    (∃ a : Fin m → ℝ, (∀ i, alo i ≤ a i ∧ a i ≤ ahi i) ∧ Admissible S (potentialOfActivity μ₀ RT a) v) ↔
+      ∃ μ : Fin m → ℝ, (∀ i, potentialOfActivity μ₀ RT alo i ≤ μ i ∧
+        μ i ≤ potentialOfActivity μ₀ RT ahi i) ∧ Admissible S μ v := by
+  constructor
+  · rintro ⟨a, ha, hA⟩
+    refine ⟨potentialOfActivity μ₀ RT a, fun i => ⟨?_, ?_⟩, hA⟩
+    · have := Real.log_le_log (halo i) (ha i).1
+      simp only [potentialOfActivity]
+      nlinarith
+    · have := Real.log_le_log ((halo i).trans_le (ha i).1) (ha i).2
+      simp only [potentialOfActivity]
+      nlinarith
+  · rintro ⟨μ, hμ, hA⟩
+    have hpot : potentialOfActivity μ₀ RT (fun i => Real.exp ((μ i - μ₀ i) / RT)) = μ := by
+      funext i
+      simp only [potentialOfActivity, Real.log_exp]
+      field_simp
+      ring
+    refine ⟨fun i => Real.exp ((μ i - μ₀ i) / RT), fun i => ⟨?_, ?_⟩, by rw [hpot]; exact hA⟩
+    · have h1 := (hμ i).1
+      simp only [potentialOfActivity] at h1
+      rw [← Real.exp_log (halo i)]
+      apply Real.exp_le_exp.2
+      rw [le_div_iff₀ hRT]
+      linarith
+    · have h1 := (hμ i).2
+      simp only [potentialOfActivity] at h1
+      have hhi : 0 < ahi i := (halo i).trans_le (hle i)
+      rw [← Real.exp_log hhi]
+      apply Real.exp_le_exp.2
+      rw [div_le_iff₀ hRT]
+      linarith
+
+/-- **Law S with activities known within ranges.** With standard potentials `μ₀`, `RT > 0` and every
+activity within `[alo i, ahi i]`, a pattern of rates is admissible for no activities in the ranges exactly
+when a certificate exists for the box of potentials that the ranges give
+(`excludedWithin_iff_certificate`). The standard potentials, the temperature and the ranges are declared
+data. -/
+theorem excludedWithinActivities_iff_certificate (S : Matrix (Fin m) (Fin n) ℝ) (v : Fin n → ℝ)
+    (μ₀ : Fin m → ℝ) {RT : ℝ} (hRT : 0 < RT) {alo ahi : Fin m → ℝ} (halo : ∀ i, 0 < alo i)
+    (hle : ∀ i, alo i ≤ ahi i) :
+    (¬ ∃ a : Fin m → ℝ, (∀ i, alo i ≤ a i ∧ a i ≤ ahi i) ∧
+        Admissible S (potentialOfActivity μ₀ RT a) v) ↔
+      ∃ (w : Fin n → ℝ) (a b : Fin m → ℝ), 0 ≤ a ∧ 0 ≤ b ∧
+        (∀ j, 0 ≤ w j * v j ∧ (v j = 0 → w j = 0)) ∧ S *ᵥ w + a - b = 0 ∧
+        ((w ≠ 0 ∧ a ⬝ᵥ potentialOfActivity μ₀ RT ahi - b ⬝ᵥ potentialOfActivity μ₀ RT alo ≤ 0) ∨
+          a ⬝ᵥ potentialOfActivity μ₀ RT ahi - b ⬝ᵥ potentialOfActivity μ₀ RT alo < 0) := by
+  rw [exists_activity_iff_exists_potential S v μ₀ hRT halo hle]
+  refine excludedWithin_iff_certificate S v _ _ fun i => ?_
+  have := Real.log_le_log (halo i) (hle i)
+  simp only [potentialOfActivity]
+  nlinarith
 
 end BioCore.Laws.Direction

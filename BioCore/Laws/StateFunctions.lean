@@ -24,7 +24,7 @@ cycle is the certificate; species values are the witness. Hess's law is the forw
 
 Known results: Hess's law (Hess 1840); the Wegscheider conditions (Wegscheider 1901). The linear algebra is
 `exists_mulVec_eq_iff_forall_conserved` of `BioCore/Theory/Completeness.lean`, applied to the transpose;
-the definition of a reaction enthalpy is imported from atlas-lean (`reactionEnthalpy`, commit 2e04be2).
+the definition of a reaction enthalpy is imported from atlas-lean (`reactionEnthalpy`, commit 5bb0413).
 
 ## i. Key results
 

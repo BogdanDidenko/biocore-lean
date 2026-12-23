@@ -14,7 +14,7 @@ rev = "v4.36.0"
 [[require]]
 name = "atlas"
 git = "https://github.com/facebookresearch/atlas-lean"
-rev = "2e04be24f8f987230120bb39cf7448a51cb2217a"
+rev = "5bb0413ff5c4659cb8c3180ebdc4be76e82d3c6a"
 
 # The library. `BioCore/Data`, `Tables`, `Rhea` and `Sites` do not import Mathlib.
 [[lean_lib]]

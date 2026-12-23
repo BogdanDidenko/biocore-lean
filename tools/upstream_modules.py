@@ -6,14 +6,17 @@ Not trusted: it only prepares the review of a pin bump.
 import subprocess
 import sys
 
-AREAS = ["PhyslibExt/Chemistry/", "PhyslibExt/Thermodynamics/", "Domains/Chemistry/",
-         "Domains/Biology/Dynamics/", "MathlibExt/LinearAlgebra/", "MathlibExt/Analysis/Convex/"]
+# Since commit 5bb0413 the libraries of atlas-lean live under `library/`.
+PREFIX = "library/"
+AREAS = [PREFIX + a for a in ["PhyslibExt/Chemistry/", "PhyslibExt/Thermodynamics/", "Domains/Chemistry/",
+         "Domains/Biology/Dynamics/", "MathlibExt/LinearAlgebra/", "MathlibExt/Analysis/Convex/"]]
 ALLOWLIST = ["PhyslibExt/Chemistry/Stoichiometry/Balance.lean",
              "MathlibExt/Analysis/Convex/LinearProgrammingDuality.lean",
              "MathlibExt/Analysis/Convex/LinearProgrammingWeakDuality.lean",
              "Domains/Biology/Dynamics/LooplessFluxNotContainsLoopIffCertificates.lean",
              "Domains/Biology/Dynamics/ThermodynamicallyFeasibleFlux.lean",
-             "PhyslibExt/Chemistry/Thermodynamics/Thermochemistry.lean"]
+             "PhyslibExt/Chemistry/Thermodynamics/Thermochemistry.lean",
+             "Domains/Chemistry/ProcessBalances/OpenElementalBalance.lean"]
 
 
 def git(*args):
@@ -27,7 +30,7 @@ def main(old, new):
             print(line)
     present = set(git("ls-tree", "-r", "--name-only", new).splitlines())
     for path in ALLOWLIST:
-        print(("ok      " if path in present else "MISSING ") + path)
+        print(("ok      " if PREFIX + path in present else "MISSING ") + path)
 
 
 if __name__ == "__main__":

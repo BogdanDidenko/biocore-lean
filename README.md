@@ -10,8 +10,8 @@ A statement here is either derived from stated assumptions and accepted by the L
 
 Statements rest on two admitted laws and on declared data:
 
-- **Law C, conservation in chemical change**: every element, the electric charge, isotopes, nucleon number. With it, the mass of a declared composition under a mass table.
-- **Law S, the direction of reactions** (second law at fixed temperature and pressure): a reaction with a nonzero net rate runs down its Gibbs energy of reaction, computed from the chemical potentials of the species. The potentials are unknown real numbers, so a verdict holds for every assignment of them (`BioCore/Laws/Direction.lean`). A verdict about the rates of listed reactions does not depend on the list being complete: other reactions do not change the condition on the listed ones. When the potentials are known within declared bounds, a pattern is refused for every potential vector in the box exactly when a certificate exists (`excludedWithin_iff_certificate`, Motzkin's transposition theorem); without bounds only loops are refused.
+- **Law C, conservation in chemical change**: every element, the electric charge, isotopes, nucleon number. With it, the mass of a declared composition under a mass table. For an open system, each conserved quantity changes only through the streams: at a steady state the amount entering equals the amount leaving, whatever balanced reactions run (`mulVec_inflow_eq_mulVec_outflow`, from atlas-lean's `open_elemental_balance`).
+- **Law S, the direction of reactions** (second law at fixed temperature and pressure): a reaction with a nonzero net rate runs down its Gibbs energy of reaction, computed from the chemical potentials of the species. The potentials are unknown real numbers, so a verdict holds for every assignment of them (`BioCore/Laws/Direction.lean`). A verdict about the rates of listed reactions does not depend on the list being complete: other reactions do not change the condition on the listed ones. When the potentials are known within declared bounds, a pattern is refused for every potential vector in the box exactly when a certificate exists (`excludedWithin_iff_certificate`, Motzkin's transposition theorem); without bounds only loops are refused. With standard potentials and activities known within ranges, the box is the one the ranges give (`excludedWithinActivities_iff_certificate`); the standard potentials, the temperature and the ranges are declared data.
 
 - **Law E, enthalpy as a function of state** (first law): declared reaction enthalpies are admissible when some enthalpies of formation give all of them (`BioCore/Laws/StateFunctions.lean`). The same statement for standard Gibbs energies or equilibrium constants gives the Wegscheider conditions of law S. Measured values enter with bounds: declared values within `[lo, hi]` come from species values exactly when no cycle, run forward on `p` and backward on `q`, has `q ⬝ hi < p ⬝ lo` (`fromSpeciesValuesWithin_iff`, Farkas).
 
@@ -45,23 +45,23 @@ Put the Lean 4.36.0 `bin` directory on `PATH` and run
 
 This one command builds the library and the tests and runs the axioms check. It succeeds only if every proof is accepted, there is no warning, and every theorem depends on no axiom other than `propext`, `Classical.choice` and `Quot.sound` (so no `sorry`, no `native_decide`, no declared `axiom`).
 
-The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned to commit `2e04be2`, which brings its own dependencies cslib and Physlib at the same Lean release) and compiles the part of them that the theory imports: about 4,000 modules, a few minutes on 16 cores (`lake exe cache get` fetches prebuilt files where the network allows). After that, a clean build of this repository takes about 80 s on 16 cores.
+The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned to commit `5bb0413`, which brings its own dependencies cslib and Physlib at the same Lean release) and compiles the part of them that the theory imports: about 4,000 modules, a few minutes on 16 cores (`lake exe cache get` fetches prebuilt files where the network allows). After that, a clean build of this repository takes about 80 s on 16 cores.
 
 ## What is checked
 
 | Part | Named theorems |
 |---|---|
 | Data | 32 |
-| Theory | 78 |
-| Laws | 14 |
+| Theory | 80 |
+| Laws | 16 |
 | Bridge | 30 |
 | Sites | 51 |
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
-| Tests | 48, and 79 examples (among them the refused false variants) |
+| Tests | 48, and 82 examples (among them the refused false variants) |
 
-The axioms check reports 20,300 BioCore theorems and 80 theorems of the imported atlas-lean modules, 50 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+The axioms check reports 20,305 BioCore theorems and 81 theorems of the imported atlas-lean modules, 51 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
 
-The import-boundary check (`BioCoreTest/Boundary.lean`) fails the build unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 57 atlas-lean constants are reached, 46 of them private helpers, all from allowlisted modules.
+The import-boundary check (`BioCoreTest/Boundary.lean`) fails the build unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 59 atlas-lean constants are reached, 47 of them private helpers, all from allowlisted modules.
 
 **Law S in the tests** (`BioCoreTest/LoopLaw.lean`, an illustrative network of succinate dehydrogenase, fumarate reductase and quinol oxidase): any rates in which the dehydrogenase and the reductase both run forward are refused for every assignment of chemical potentials, because the two form a loop through the quinone pool; dehydrogenase and oxidase forward is admissible, with an integer potential vector checked by the kernel as witness; the oxidase run backward is admissible too, which shows what law S without bounds on the potentials cannot refuse. With the potentials known within bounds (an illustration in arbitrary units, not measured values), the oxidase run backward is refused for every potential vector in the box, with a certificate checked by the kernel, and the respiring pattern stays admissible with a witness in the box.
 

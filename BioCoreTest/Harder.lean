@@ -8,6 +8,7 @@ public import BioCore.Theory.Farkas
 public import BioCore.Theory.SharedUnknown
 public import BioCore.Theory.SharedUnknownComplete
 public import BioCore.Theory.IntegerExtents
+public import BioCore.Theory.OpenBalance
 public import BioCore.Theory.PolymerMass
 /-!
 
@@ -312,5 +313,29 @@ example (w E : Qty → ℝ) :
   · norm_num [Fin.sum_univ_three]
   · simp [Fin.sum_univ_three, amount]
     linarith
+
+/-! ## 11. An open reactor at steady state -/
+
+/-- **Refused stream flows.** A feed of 1 glucose and 6 O₂ with an outflow of 5 CO₂ and 6 H₂O is at no
+steady state, whatever balanced reactions over these four species run and at whatever rates: six carbon
+atoms enter and five leave. The numbers are an illustration, not measured flows. -/
+example {ρ : Type} [Fintype ρ] (N : Matrix (Fin 4) ρ ℝ)
+    (hN : ∀ r, IsBalanced (speciesMatrixReal [glucose, dioxygen, carbonDioxide, water]) (fun s => N s r))
+    (w : ρ → ℝ) : (![1, 6, 0, 0] : Fin 4 → ℝ) - ![0, 0, 5, 6] + N *ᵥ w ≠ 0 := by
+  intro h
+  have hN' := fun r => (isBalanced_iff_on_keySet _ _).1 (hN r)
+  have hAll := mulVec_inflow_eq_mulVec_outflow _ N hN' h
+  have hC : (speciesMatrixReal [glucose, dioxygen, carbonDioxide, water] *ᵥ ![1, 6, 0, 0]) 6 =
+      (speciesMatrixReal [glucose, dioxygen, carbonDioxide, water] *ᵥ ![0, 0, 5, 6]) 6 :=
+    congrFun hAll ⟨6, by decide⟩
+  rw [mulVec_speciesMatrixReal_apply, mulVec_speciesMatrixReal_apply] at hC
+  simp [Fin.sum_univ_four, glucose, dioxygen, carbonDioxide, water, amount] at hC
+
+/-- With 6 CO₂ leaving, carbon, hydrogen and oxygen all balance: the combustion reaction at rate 1 is a
+steady state. -/
+example : (![1, 6, 0, 0] : Fin 4 → ℝ) - ![0, 0, 6, 6] +
+    (Matrix.of fun (i : Fin 4) (_ : Fin 1) => (![-1, -6, 6, 6] : Fin 4 → ℝ) i) *ᵥ ![1] = 0 := by
+  funext i
+  fin_cases i <;> norm_num [mulVec, dotProduct]
 
 end BioCoreTest.Harder

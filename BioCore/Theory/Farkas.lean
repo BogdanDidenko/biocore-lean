@@ -15,7 +15,7 @@ public import BioCore.Imported.LinearProgramming
 such weighting exists, the net effect is attainable.
 
 Known result: Farkas' lemma, equality form (Farkas 1902; Dantzig 1963). The proof is imported from
-atlas-lean (facebookresearch/atlas-lean, commit 2e04be2), theorem `Matrix.exists_nonneg_mulVec_eq_iff` in
+atlas-lean (facebookresearch/atlas-lean, commit 5bb0413), theorem `Matrix.exists_nonneg_mulVec_eq_iff` in
 `MathlibExt/Analysis/Convex/LinearProgrammingDuality.lean`, which is stated for real matrices indexed by
 `Fin m` and `Fin n` with the dual condition `0 ≤ Aᵀ *ᵥ y → 0 ≤ b ⬝ᵥ y`. The bridge below reindexes
 finite types by `Fintype.equivFin` and changes the sign of the weighting.

@@ -33,6 +33,7 @@ allowlisted module.
 | `Domains.Biology.Dynamics.LooplessFluxNotContainsLoopIffCertificates` | mathematics | anywhere |
 | `Domains.Biology.Dynamics.ThermodynamicallyFeasibleFlux` | physics: law S | `BioCore.Imported.LoopCertificates`, `BioCore.Laws.Direction` |
 | `PhyslibExt.Chemistry.Thermodynamics.Thermochemistry` | physics: law E | `BioCore.Imported.Thermochemistry`, `BioCore.Laws.StateFunctions` |
+| `Domains.Chemistry.ProcessBalances.OpenElementalBalance` | consequence of law C for an open system (algebra, calculus) | anywhere |
 -/
 
 open Lean Elab Command
@@ -47,7 +48,8 @@ def allowedUpstream : List Name :=
    `MathlibExt.Analysis.Convex.LinearProgrammingWeakDuality,
    `Domains.Biology.Dynamics.LooplessFluxNotContainsLoopIffCertificates,
    `Domains.Biology.Dynamics.ThermodynamicallyFeasibleFlux,
-   `PhyslibExt.Chemistry.Thermodynamics.Thermochemistry]
+   `PhyslibExt.Chemistry.Thermodynamics.Thermochemistry,
+   `Domains.Chemistry.ProcessBalances.OpenElementalBalance]
 
 /-- Physics modules and the BioCore modules allowed to use their constants directly. -/
 def physicsWrappers : List (Name × List Name) :=

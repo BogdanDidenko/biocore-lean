@@ -6,7 +6,8 @@ public import Domains.Biology.Dynamics.ThermodynamicallyFeasibleFlux
 /-!
 # Imported: loop law and feasible flux
 
-Source: atlas-lean, commit 2e04be2, `Domains/Biology/Dynamics/LooplessFluxNotContainsLoopIffCertificates.lean`
+Source: atlas-lean, commit 5bb0413,
+`library/Domains/Biology/Dynamics/LooplessFluxNotContainsLoopIffCertificates.lean`
 and `Domains/Biology/Dynamics/ThermodynamicallyFeasibleFlux.lean`. Both are proved; atlas places them in
 the namespace `WantedExt.Biology.…`.
 

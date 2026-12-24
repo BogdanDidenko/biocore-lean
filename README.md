@@ -49,7 +49,7 @@ The repository has three Lean libraries, and only the first is the core.
 |---|---|---|
 | `BioCoreTest/` | the theorems on real material, refused false variants, the axioms check, the boundary checks | built by `lake build` |
 | `tools/` | generators of the generated files; not trusted | |
-| `docs/` | [theory.md](docs/theory.md) (the axiom, the theorems, the limits), [rhea.md](docs/rhea.md) (the reaction library) | |
+| `docs/` | [theory.md](docs/theory.md) (the axiom, the theorems, the limits), [rhea.md](docs/rhea.md) (the reaction library), [priorities.md](docs/priorities.md) (which theorems to prove next), [statements.md](docs/statements.md) (how a theorem is stated) | |
 | `results/` | `rhea_results.parquet`: one row per Rhea reaction with its class, theorem and flags | |
 
 The separation is enforced by the build: `BioCoreTest/Boundary.lean` fails if a core module imports a module of `BioCoreMaterial` or `BioCoreTest`, or if a core constant uses a constant declared there.
@@ -81,9 +81,9 @@ The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned 
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
 | **Tests** | 48, and 82 examples (among them the refused false variants) |
 
-The axioms check reports 20,305 theorems of the core, the material and the tests together and 81 theorems of the imported atlas-lean modules, 51 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+The axioms check reports 20,315 theorems of the core, the material and the tests together and 81 theorems of the imported atlas-lean modules, 51 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
 
-The boundary check (`BioCoreTest/Boundary.lean`) has two parts. First, the core against data: the build fails if any of the 27 core modules imports a module of `BioCoreMaterial` or `BioCoreTest`, or if any of the 443 core constants (generated ones included) uses a constant declared there. Second, atlas-lean: the build fails unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 59 atlas-lean constants are reached, 47 of them private helpers, all from allowlisted modules.
+The boundary check (`BioCoreTest/Boundary.lean`) has two parts. First, the core against data: the build fails if any of the 27 core modules imports a module of `BioCoreMaterial` or `BioCoreTest`, or if any of the 470 core constants (generated ones included) uses a constant declared there. Second, atlas-lean: the build fails unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 59 atlas-lean constants are reached, 47 of them private helpers, all from allowlisted modules.
 
 **Law S in the tests** (`BioCoreTest/LoopLaw.lean`, an illustrative network of succinate dehydrogenase, fumarate reductase and quinol oxidase): any rates in which the dehydrogenase and the reductase both run forward are refused for every assignment of chemical potentials, because the two form a loop through the quinone pool; dehydrogenase and oxidase forward is admissible, with an integer potential vector checked by the kernel as witness; the oxidase run backward is admissible too, which shows what law S without bounds on the potentials cannot refuse. With the potentials known within bounds (an illustration in arbitrary units, not measured values), the oxidase run backward is refused for every potential vector in the box, with a certificate checked by the kernel, and the respiring pattern stays admissible with a witness in the box.
 
@@ -97,6 +97,8 @@ Statements that the library does not prove yet. Each is a definition of a propos
 |---|---|---|---|---|
 | 1 | `ReachIffExtentsUpToPool` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a change of amounts is reached by firing listed reactions, from a start enlarged by some pool of molecules, exactly when it is a combination of the reactions with non-negative whole extents | a listed set of reactions |
 | 2 | `PeptideCompositionLattice` | material, [`BioCoreMaterial/Plan.lean`](BioCoreMaterial/Plan.lean) | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations (Leu = Ile, Gln = Ala + Gly, and twelve more; Asn = 2 Gly is not one of them, it is the difference of relations 4 and 5) | the declared residue formulas |
+
+Section 2 of `BioCore/Plan.lean` holds ten further candidates, among them the closed-system statements. They are ranked, with prior art, proof routes and effort, in [docs/priorities.md](docs/priorities.md); how a statement is to be written is in [docs/statements.md](docs/statements.md).
 
 What is known, and where the difficulty is expected:
 

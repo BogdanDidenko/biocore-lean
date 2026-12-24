@@ -80,7 +80,7 @@ example (x₁ x₂ a₁ a₂ : ℝ) (h1 : x₁ ≤ 2) (h2 : 3 ≤ x₂) (h3 : a�
 /-! ## Constraints of different kinds, refuted together
 
 Unknowns: the real amounts `n 0`, `n 1` of unlabelled and fully labelled lactate. Constraints: the label
-budget, DERIVED from Axiom C and not assumed; an isotopologue fraction (at least 90% of lactate is M+3,
+budget, DERIVED from law C and not assumed; an isotopologue fraction (at least 90% of lactate is M+3,
 `9 n₀ - n₁ ≤ 0`); an amount (at least 3 lactate, `-n₀ - n₁ ≤ -3`). Each pair of constraints has a solution;
 the three together have none. -/
 

@@ -4,7 +4,7 @@ For people and for automated agents. Read this before changing anything.
 
 ## What the repository is
 
-A Lean 4 library of statements about chemical bookkeeping that the Lean kernel has checked. Its use is to state and prove that something cannot be. Every file exists to support that; nothing else is kept.
+A Lean 4 library of statements about chemical change that the Lean kernel has checked, derived from three admitted laws: conservation (C), the direction of reactions (S), values that are functions of state (E). Its use is to state and prove that something cannot be, for every network of reactions, known or unknown. Every file exists to support that; nothing else is kept.
 
 ## Scope rule
 
@@ -14,9 +14,9 @@ A statement may enter the library only if it follows from
 - the mass of a declared composition under a mass table;
 - the direction of reactions under the second law (law S): a reaction with a nonzero net rate runs down its Gibbs energy of reaction, computed from chemical potentials that are unknown or declared;
 - enthalpy, and standard Gibbs energy, as functions of state (law E and the Wegscheider conditions), with declared values;
-- compositions of these.
+- compositions of these, including several laws in one statement (a network seen from outside, a closed system). A model beyond the laws (an ideal solution, a continuous rate function) may appear only as a named hypothesis of a theorem.
 
-Do not add: anything at the level of genes (transcription, complement, the genetic code, decoding, reading frames); metabolic pathways or any statement that depends on a list of reactions being complete; gene expression, regulation, kinetics, protein function; valence or bonding rules; checks of notation or text. If a statement needs a further axiom, it does not belong here.
+Do not add: anything at the level of genes (transcription, complement, the genetic code, decoding, reading frames); metabolic pathways or any statement that depends on a list of reactions being complete; gene expression, regulation, rate laws (where rates appear, only their signs are constrained, by law S), protein function; valence or bonding rules; checks of notation or text. If a statement needs a further axiom, it does not belong here.
 
 A law enters as the definition of an admissible step or pattern (`ChemStep`, `Laws.Direction.Admissible`), never as a Lean `axiom`.
 
@@ -33,7 +33,7 @@ The core is `BioCore/`. It never imports `BioCoreMaterial/` or `BioCoreTest/`, a
 | Data (core) | `BioCore/Data/` | `Data`; never Mathlib, never `BioCoreMaterial` | `BioCore`, `BioCore.Nano` |
 | Theory (core) | `BioCore/Theory/` | Mathlib, `Imported`, `Theory`, `Data` | `BioCore.Chemistry.Stoichiometry`, `BioCore.Chemistry.Mass`, `BioCore.Chemistry.Polymer` |
 | Imported (core) | `BioCore/Imported/` | atlas-lean (allowlisted modules only) | re-exports into `BioCore.*` |
-| Laws (core) | `BioCore/Laws/` | Mathlib, `Imported`, `Theory` | `BioCore.Laws.*` |
+| Laws (core) | `BioCore/Laws/` | Mathlib, `Imported`, `Theory`, `Laws` | `BioCore.Laws.*` |
 | Bridge (core) | `BioCore/Bridge.lean` | everything above | `BioCore.Bridge` |
 | Plan (core) | `BioCore/Plan.lean` | everything above | `BioCore.Plan` |
 | Tables (material) | `BioCoreMaterial/Tables/` | `BioCore.Data.Core`; never Mathlib | `BioCore`, `BioCore.Chebi` |
@@ -51,7 +51,7 @@ Where a new item goes:
 - a theorem that turns a `Data` fact into a `Theory` statement: `Bridge.lean`;
 - anything that needs a formula, a mass or a value copied from a database: `BioCoreMaterial/`, never the core. If a theorem is true for every table, state it in the core with the table as a variable and instantiate it in the material;
 - a statement about concrete molecules or numbers: a test in `BioCoreTest/`;
-- a statement that is planned and not proved: a `def … : Prop` in `BioCore/Plan.lean` (or in `BioCoreMaterial/Plan.lean` when it speaks about copied data), with a row in the README section "Planned theorems". It asserts nothing and nothing may depend on it. When it is proved, the theorem goes to its layer and the definition and the row are removed. When it turns out to be false, the corrected statement replaces it and the counterexample becomes a test.
+- a statement that is planned and not proved: a `def … : Prop` in `BioCore/Plan.lean` (or in `BioCoreMaterial/Plan.lean` when it speaks about copied data), written as [docs/statements.md](docs/statements.md) says, with a row in the README section "Planned theorems" and its place in [docs/priorities.md](docs/priorities.md). It asserts nothing and nothing may depend on it. When it is proved, the theorem goes to its layer and the definition and the row are removed. When it turns out to be false, the corrected statement replaces it and the counterexample becomes a test.
 
 Keep the tree flat: one level of directories under `BioCore/` and under `BioCoreMaterial/`, file names unique in the repository.
 
@@ -81,7 +81,7 @@ The source dumps are not in the repository; the generators take their paths as a
 
 ## Before a change is done
 
-1. `lake build` succeeds. It builds the library and the tests and runs the axioms check (`BioCoreTest/Axioms.lean`).
+1. `lake build` succeeds. It builds the core, the material and the tests and runs the axioms check (`BioCoreTest/Axioms.lean`) and the boundary checks (`BioCoreTest/Boundary.lean`). A new core file is imported in `BioCore.lean`; a new test file is imported in both check files.
 2. New theorems are used in a test, with a false variant refused.
 3. `README.md` and `docs/` say what the code now does, in the present tense.
 

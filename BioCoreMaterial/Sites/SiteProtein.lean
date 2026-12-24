@@ -3,7 +3,7 @@ module
 public import BioCoreMaterial.Sites.Base
 public import BioCoreMaterial.Sites.Data
 /-!
-# BioCore.Sites.SiteProtein
+# BioCoreMaterial.Sites.SiteProtein
 
 A protein as a **sequence plus site states with a derived formula**.
 

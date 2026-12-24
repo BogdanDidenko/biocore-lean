@@ -20,7 +20,7 @@ a tracked isotope or the charge. A mass table is a function `m : Qty → ℝ`; t
 the electron mass, so that the mass of an ion is the mass of the ion. The exact mass of a composition is
 the weighted sum.
 
-The true masses are real numbers and are not known exactly. The library table `w` is within a stated
+The true masses are real numbers and are not known exactly. The reference table `w` is within a stated
 allowance `E q` of the true table `t` for each quantity. A printed mass is an interval `Set.Icc lo hi`.
 The theorems below hold for EVERY real table within the allowance, so no verdict rests on rounding argued
 in prose.
@@ -77,7 +77,7 @@ lemma exactMass_append (m : Qty → ℝ) (f g : Formula) :
 def allowance (E : Qty → ℝ) (f : Formula) : ℝ :=
   (f.map fun p => E p.1 * |(p.2 : ℝ)|).sum
 
-/-- Under a table within the allowance of the library table, the mass of every composition is within the
+/-- Under a table within the allowance of the reference table, the mass of every composition is within the
 summed allowance. -/
 theorem abs_exactMass_sub_le {t w E : Qty → ℝ} (h : ∀ q, |t q - w q| ≤ E q) (f : Formula) :
     |exactMass t f - exactMass w f| ≤ allowance E f := by

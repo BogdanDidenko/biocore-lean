@@ -2,7 +2,7 @@ module
 
 public import BioCore.Data.Core
 /-!
-# BioCore.Rhea.Species02
+# BioCoreMaterial.Rhea.Species02
 
 GENERATED FILE (tools/gen_rhea.py). Source: Rhea release 143 (reactions, CC BY 4.0, https://www.rhea-db.org) and
 ChEBI release 257 (formulas and charges, CC BY 4.0, http://www.ebi.ac.uk/chebi). Each definition is a data

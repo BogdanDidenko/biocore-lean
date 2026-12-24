@@ -2,7 +2,7 @@ module
 
 public import BioCore.Data.Core
 /-!
-# BioCore.Rhea.Basic
+# BioCoreMaterial.Rhea.Basic
 
 Hand-written helper lemmas for the reaction library. Nothing here is an axiom; every statement is proved
 from the definitions of `BioCore.Data.Core`.

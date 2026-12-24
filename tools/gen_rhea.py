@@ -582,7 +582,7 @@ def main():
     open(os.path.join(root, "KernelSpecies.lean"), "w").write(to_module("\n".join(KL)))
     json.dump(krows, open(os.path.join(a.tables, "rx_kernel_species_check.json"), "w"), indent=1)
 
-    open(os.path.join(a.out, "BioCore", "Rhea.lean"), "w").write(to_module(
+    open(os.path.join(a.out, "BioCoreMaterial", "Rhea.lean"), "w").write(to_module(
         f"import {MOD}.Basic\nimport {MOD}.Species\n" + "".join(f"import {MOD}.{c}\n" for c in chunk_names) +
         f"import {MOD}.Balanced\nimport {MOD}.KernelSpecies\n" +
         "/-! GENERATED: root of the reaction library. Build: `lake build BioCoreMaterial.Rhea`. -/\n"))

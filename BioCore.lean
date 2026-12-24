@@ -38,7 +38,9 @@ anything from `BioCoreMaterial` or `BioCoreTest`, or if a core constant uses a c
 * `Theory`: theorems for every reaction and every chain, on Mathlib, over rings and the real numbers.
 * `Imported`: the only modules that import atlas-lean; one per topic, re-exported under BioCore names.
 * `Laws`: admitted physical laws beyond conservation, as definitions of admissible steps or data: law S
-  (reaction direction, second law) and law E (enthalpy as a function of state, first law).
+  (reaction direction, second law) and law E (enthalpy as a function of state, first law); and the
+  statements that use several laws at once (a network seen from outside, a closed system, an ideal
+  equilibrium).
 * `Bridge`: carries a kernel-checked fact of `Data` to a statement of `Theory`.
 
 Real molecules, tables and the reaction library are in `BioCoreMaterial`, which is not part of the core.

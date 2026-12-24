@@ -27,6 +27,8 @@ becomes a test.
 
 - `ReachIffExtentsUpToPool` : the whole-molecule reachability relation of the data layer against
   non-negative whole extents.
+- `IdealEquilibriumExists` : an ideal dilute mixture has an equilibrium in every composition class
+  (laws C and S).
 - `ClosedSystemComesToRest` : a closed system that stays away from zero amounts approaches the states
   where no reaction runs (laws C and S and a Gibbs energy that is a function of state).
 
@@ -80,5 +82,23 @@ def ClosedSystemComesToRest : Prop :=
     (∀ t, 0 ≤ t → HasDerivWithinAt c (S *ᵥ r (c t)) (Set.Ici 0) t) → (∀ t, 0 ≤ t → ∀ i, ε ≤ c t i) →
     (∃ x, (∀ i, ε ≤ x i) ∧ r x = 0) ∧
       Tendsto (fun t => Metric.infDist (c t) {x | (∀ i, ε ≤ x i) ∧ r x = 0}) atTop (𝓝 0)
+
+/-! ## 3. An ideal dilute mixture has an equilibrium in every composition class
+
+`ideal_equilibrium_unique` (`Laws/IdealEquilibrium.lean`) says at most one. With law C the class is
+bounded, and one exists. -/
+
+/-- **An equilibrium exists in every composition class** (C + S; the model "activity equals amount" as a
+hypothesis). If some positive weights (for example the molar masses) are conserved by every reaction,
+then from every positive composition some combination of the reactions leads to a positive composition
+at which every reaction has zero Gibbs energy. Known result (Shapiro and Shapley 1965 for the
+mole-fraction form; Horn and Jackson 1972): the Gibbs energy is strictly convex on the class, its minimum
+is not on the boundary, and at the minimum its gradient is orthogonal to the reactions. -/
+def IdealEquilibriumExists : Prop :=
+  ∀ {m n : ℕ} (S : Matrix (Fin m) (Fin n) ℝ) (μ₀ : Fin m → ℝ) (RT : ℝ), 0 < RT →
+    (∃ w : Fin m → ℝ, (∀ i, 0 < w i) ∧ w ᵥ* S = 0) →
+    ∀ x : Fin m → ℝ, (∀ i, 0 < x i) →
+      ∃ y : Fin m → ℝ, (∀ i, 0 < y i) ∧ (∃ u : Fin n → ℝ, y - x = S *ᵥ u) ∧
+        Sᵀ *ᵥ potentialOfActivity μ₀ RT y = 0
 
 end BioCore.Plan

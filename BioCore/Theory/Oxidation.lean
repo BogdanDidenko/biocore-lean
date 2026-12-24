@@ -5,7 +5,6 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 /-!
 # Complete oxidation has one stoichiometry (law C)

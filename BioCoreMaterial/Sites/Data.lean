@@ -2,7 +2,7 @@ module
 
 public import BioCoreMaterial.Synthesis
 /-!
-# BioCore.Sites.Data
+# BioCoreMaterial.Sites.Data
 
 DATA. Species used by the site library, copied from ChEBI release 257 (CC BY 4.0,
 http://www.ebi.ac.uk/chebi); each line names its entry. Each definition is data copied from the named

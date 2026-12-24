@@ -3,7 +3,7 @@ module
 public import BioCoreMaterial.Synthesis
 public import BioCore.Data.Core
 /-!
-# BioCore.Sites.Base
+# BioCoreMaterial.Sites.Base
 
 Lemmas shared by the files of the site library. Nothing here is an axiom.
 

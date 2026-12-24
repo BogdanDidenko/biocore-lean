@@ -1,7 +1,6 @@
 module
 
 public import BioCore.Laws.Direction
-public import Mathlib.Tactic.FieldSimp
 /-!
 # The second law for a network seen from outside (laws C and S together)
 

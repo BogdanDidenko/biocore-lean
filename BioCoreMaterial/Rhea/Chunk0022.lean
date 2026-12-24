@@ -3,7 +3,7 @@ module
 public import BioCoreMaterial.Rhea.Species
 public import BioCoreMaterial.Rhea.Basic
 /-!
-# BioCore.Rhea.Chunk0022
+# BioCoreMaterial.Rhea.Chunk0022
 
 GENERATED FILE (tools/gen_rhea.py). Source: Rhea release 143 (reactions, CC BY 4.0, https://www.rhea-db.org) and
 ChEBI release 257 (formulas and charges, CC BY 4.0, http://www.ebi.ac.uk/chebi). Each definition is a data

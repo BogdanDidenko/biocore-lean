@@ -1,11 +1,12 @@
 module
 
 public import BioCore.Laws.ClosedSystem
+public import BioCore.Laws.IdealEquilibrium
 public import BioCore.Theory.Oxidation
 public import BioCore.Theory.Reconciliation
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
-# Tests: oxidation stoichiometry, interval reconciliation, a closed system
+# Tests: oxidation stoichiometry, interval reconciliation, a closed system, a network seen from outside
 
 Formulas written here: glucose C₆H₁₂O₆ (CHEBI:17925) and a triglyceride C₅₅H₁₀₄O₆ (the average human fat
 of Meerman and Brown, BMJ 2014). The numbers of the reconciliation and the closed system are
@@ -85,5 +86,68 @@ theorem running_isClosedSystem :
 /-- Its Gibbs energy never increases. -/
 example : AntitoneOn (fun t : ℝ => potentialForm ![1, 0] (t • ![(-1 : ℝ), 1])) (Set.Ici 0) :=
   running_isClosedSystem.gibbs_antitoneOn
+
+/-! ## 4. A network seen from outside: a ceiling on a coupled yield
+
+Four species `A, B, X, Y` with potentials `10, 0, 0, 4` (illustration, arbitrary units). The driving
+conversion `A → B` loses 10; the driven conversion `X → Y` gains 4. -/
+
+/-- The potentials of the illustration. -/
+def pot : Fin 4 → ℝ := ![10, 0, 0, 4]
+
+/-- Every network that turns over one `A → B` together with `y` of `X → Y` has `y < 5/2`, whatever its
+reactions and intermediates. -/
+theorem coupled_yield_lt {n : ℕ} (S : Matrix (Fin 4) (Fin n) ℝ) (v : Fin n → ℝ) (y : ℝ)
+    (h : Admissible S pot v) (hv : v ≠ 0)
+    (hnet : S *ᵥ v = ![-1, 1, 0, 0] + y • ![0, 0, -1, 1]) : y < 5 / 2 := by
+  have hu : (0 : ℝ) < ![0, 0, -1, 1] ⬝ᵥ pot := by
+    simp [pot, dotProduct, Fin.sum_univ_four]
+  have := yield_lt h hv hnet hu
+  simp [pot, dotProduct, Fin.sum_univ_four] at this
+  linarith
+
+/-- Two units of `X → Y` per `A → B` can be done by some network. -/
+example : ∃ (n : ℕ) (S : Matrix (Fin 4) (Fin n) ℝ) (μ : Fin 4 → ℝ) (v : Fin n → ℝ),
+    (0 : Matrix (Fin 0) (Fin 4) ℝ) * S = 0 ∧ (∀ i, pot i ≤ μ i ∧ μ i ≤ pot i) ∧ Admissible S μ v ∧
+      S *ᵥ v = ![-1, 1, -2, 2] := by
+  refine (exists_network_iff (0 : Matrix (Fin 0) (Fin 4) ℝ) (fun _ => le_refl _) ?_).2 ⟨by simp, ?_⟩
+  · intro h
+    have := congrFun h 0
+    simp at this
+  · simp [pot, Fin.sum_univ_four]
+    norm_num
+
+/-- False variant refused: three units per `A → B` are done by no network. -/
+example : ¬ ∃ (n : ℕ) (S : Matrix (Fin 4) (Fin n) ℝ) (μ : Fin 4 → ℝ) (v : Fin n → ℝ),
+    (0 : Matrix (Fin 0) (Fin 4) ℝ) * S = 0 ∧ (∀ i, pot i ≤ μ i ∧ μ i ≤ pot i) ∧ Admissible S μ v ∧
+      S *ᵥ v = ![-1, 1, -3, 3] := by
+  rw [exists_network_iff (0 : Matrix (Fin 0) (Fin 4) ℝ) (fun _ => le_refl _)]
+  · rintro ⟨-, h⟩
+    simp [pot, Fin.sum_univ_four] at h
+    norm_num at h
+  · intro h
+    have := congrFun h 0
+    simp at this
+
+/-! ## 5. An ideal dilute mixture: one equilibrium per composition class
+
+`A ⇌ B` with equal standard potentials and `RT = 1`. Equal amounts are an equilibrium. -/
+
+/-- Every positive equilibrium in the composition class of `(1, 1)` is `(1, 1)`. -/
+theorem isomerisation_equilibrium_unique {y : Fin 2 → ℝ} (hy : ∀ i, 0 < y i)
+    (hclass : ∃ w : Fin 1 → ℝ, y - ![1, 1] = !![(-1 : ℝ); 1] *ᵥ w)
+    (hey : !![(-1 : ℝ); 1]ᵀ *ᵥ potentialOfActivity 0 1 y = 0) : ![1, 1] = y := by
+  refine ideal_equilibrium_unique !![(-1 : ℝ); 1] 0 one_pos ?_ hy hclass ?_ hey
+  · intro i; fin_cases i <;> simp
+  · ext j
+    simp [potentialOfActivity, mulVec, dotProduct]
+
+/-- False variant refused: `(1/2, 3/2)` is in the same class and is not an equilibrium. -/
+example : !![(-1 : ℝ); 1]ᵀ *ᵥ potentialOfActivity 0 1 ![1 / 2, 3 / 2] ≠ 0 := by
+  intro h
+  have := isomerisation_equilibrium_unique (y := ![1 / 2, 3 / 2])
+    (by intro i; fin_cases i <;> norm_num) ⟨![1 / 2], by ext i; fin_cases i <;> simp [mulVec, dotProduct] <;> norm_num⟩ h
+  have h0 := congrFun this 0
+  norm_num at h0
 
 end BioCoreTest.Combined

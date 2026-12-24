@@ -81,7 +81,7 @@ theorem sum_mul_exactMass_mem_Icc {t : Qty → ℝ} {base : Formula} {δ : Fin n
   rw [← sum_mul_exactMass_append t base δ c hc]
   exact sum_mul_mem_Icc c h
 
-/-- Error of a combination of masses under a table within the allowance of the library table. -/
+/-- Error of a combination of masses under a table within the allowance of the reference table. -/
 theorem abs_sum_mul_exactMass_sub_le {t w E : Qty → ℝ} (ht : ∀ q, |t q - w q| ≤ E q)
     (δ : Fin n → Formula) (c : Fin n → ℤ) :
     |∑ i, (c i : ℝ) * exactMass t (δ i) - ∑ i, (c i : ℝ) * exactMass w (δ i)|

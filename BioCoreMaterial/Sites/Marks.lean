@@ -2,7 +2,7 @@ module
 
 public import BioCoreMaterial.Sites.SiteProtein
 /-!
-# BioCore.Sites.Marks
+# BioCoreMaterial.Sites.Marks
 
 The general machinery of the named-site library. Nothing here is
 an axiom and nothing here is data.

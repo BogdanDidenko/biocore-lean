@@ -33,7 +33,7 @@ reaction.
   joins the two states.
 - Masses. The data layer holds the mass table in whole nano-u and decides `Nano.Misses w E f I`: the printed
   interval `I` misses the table mass of `f` by more than the allowance (`E q` in half nano-u per atom). That
-  integer fact becomes: for every real mass table within half of `E q` nano-u of the library table, the mass
+  integer fact becomes: for every real mass table within half of `E q` nano-u of the reference table, the mass
   lies outside the interval. Masses here are in nano-u.
 
 ## ii. Key results
@@ -206,7 +206,7 @@ lemma misses_real {w E : Qty → ℤ} {f : Formula} {lo hi : ℤ} (hm : Nano.Mis
     push_cast at h'; linarith
 
 /-- **A kernel-checked miss is a refusal over the real numbers.** For every real mass table within half
-the allowance of the library table, the mass is outside the printed interval. -/
+the allowance of the reference table, the mass is outside the printed interval. -/
 theorem exactMass_notMem_Icc_of_misses {w E : Qty → ℤ} {f : Formula} {I : Nano.Interval}
     (hm : Nano.Misses w E f I) (t : Qty → ℝ) (ht : ∀ q, |t q - (w q : ℝ)| ≤ (E q : ℝ) / 2) :
     exactMass t f ∉ Set.Icc (I.lo : ℝ) (I.hi : ℝ) :=

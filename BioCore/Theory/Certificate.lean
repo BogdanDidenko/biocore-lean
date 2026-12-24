@@ -13,7 +13,7 @@ easy directions of Farkas' lemma, proved here over an ordered commutative ring, 
 `ℝ`. The multipliers may be found by any solver outside Lean.
 
 A weighting that is a conserved quantity is a certificate for EVERY set of balanced reactions; that case is
-Axiom C again. A weighting that is not conserved speaks only about the reactions that are listed.
+Law C again. A weighting that is not conserved speaks only about the reactions that are listed.
 
 ## ii. Key results
 
@@ -21,7 +21,7 @@ Axiom C again. A weighting that is not conserved speaks only about the reactions
   `b` when a weighting `y` gains on no column and gains on `b`.
 - `not_exists_le_of_certificate` : a system `M *ᵥ x ≤ c`, `0 ≤ x` has no solution when non-negative
   multipliers of its rows give a non-negative combination of columns and a negative right side.
-- `not_observed_of_composite_certificate` : budget rows derived from Axiom C plus measurement rows, for
+- `not_observed_of_composite_certificate` : budget rows derived from law C plus measurement rows, for
   every admissible world and any unobserved remainder.
 - `mul_ne_mul_of_bounds`, `not_exists_shared_factor` : two amounts that share one unknown factor must have
   equal ratios.
@@ -73,7 +73,7 @@ variable {κ ι μ π R : Type*} [CommRing R] [PartialOrder R] [IsOrderedRing R]
 
 /-- **Composition of conservation with measurements.** Unknown non-negative amounts `n` of listed products
 (`Q *ᵥ n` as an amount vector) are observed next to an unknown remainder. The budget rows
-`(A * Q) *ᵥ n ≤ A *ᵥ a` are DERIVED from Axiom C; the rows `M *ᵥ n ≤ c` are the reading of the measurements.
+`(A * Q) *ᵥ n ≤ A *ᵥ a` are DERIVED from law C; the rows `M *ᵥ n ≤ c` are the reading of the measurements.
 Multipliers `lB`, `lM` that give a non-negative combination of columns and a negative right side refute the
 observations in every admissible world. Adding reactions, intermediates or unobserved species cannot
 overturn this. -/

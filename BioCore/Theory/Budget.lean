@@ -12,7 +12,7 @@ An experiment rarely observes the whole final state. `Observed p b` says that th
 in the state `b` together with an unknown, non-negative remainder: by-products, intermediates and species
 nobody looked for are not assumed absent. For a balance coordinate whose entries are non-negative (an
 element or an isotope, not the charge), the observed products cannot hold more of it than the start did.
-With free atoms available as species, this is all Axiom C says about a partial observation.
+With free atoms available as species, this is all law C says about a partial observation.
 
 The ring is ordered, so the statements hold over `ℚ` and `ℝ`.
 
@@ -61,7 +61,7 @@ theorem not_observed_of_budget_lt {A : Matrix κ ι R} {r : (ι → R) → (ι �
   rintro ⟨b, h, ho⟩
   exact (lt_of_lt_of_le hlt (budget_bound hr hk h ho)).false
 
-/-- **Budgets are all that Axiom C says about a partial observation.** If every coordinate has a unit
+/-- **Budgets are all that law C says about a partial observation.** If every coordinate has a unit
 species (a free atom: one unit of that coordinate and nothing else), the products `p` are observable at the
 end of some chain exactly when they fit the budget of every coordinate. -/
 theorem exists_observed_iff [Fintype κ] [DecidableEq κ] [DecidableEq ι] {A : Matrix κ ι R}

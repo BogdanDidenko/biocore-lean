@@ -17,7 +17,12 @@ public import BioCore.Theory.SharedUnknown
 public import BioCore.Theory.SharedUnknownComplete
 public import BioCore.Theory.IntegerExtents
 public import BioCore.Theory.OpenBalance
+public import BioCore.Theory.Oxidation
+public import BioCore.Theory.Reconciliation
 public import BioCore.Laws.Direction
+public import BioCore.Laws.NetConversion
+public import BioCore.Laws.IdealEquilibrium
+public import BioCore.Laws.ClosedSystem
 public import BioCore.Laws.StateFunctions
 public import BioCore.Bridge
 /-!

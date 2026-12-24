@@ -1,6 +1,6 @@
 # Priorities: which theorems to prove next
 
-Status: analysis of 2026-12-24. Nothing here is a theorem; statements are candidates.
+Status: analysis of 2026-12-24. **Update, same day: candidates 1 to 7 and 9 of section 4 are proved** (`Laws/NetConversion.lean`, `Laws/ClosedSystem.lean`, `Laws/IdealEquilibrium.lean`, `Theory/Oxidation.lean`, `Theory/Reconciliation.lean`; tests in `BioCoreTest/Combined.lean`). Still planned: candidate 8 (`ClosedSystemComesToRest`) and the two older statements. The text below is the analysis as written before the proofs.
 
 ## 1. Criteria (fixed before the candidates were collected)
 

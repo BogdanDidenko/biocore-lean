@@ -28,7 +28,7 @@ The repository has three Lean libraries, and only the first is the core.
 | `BioCore/Data/` | definitions decided by kernel computation, over the integers: formulas, reactions, balance, polymers, weighted sums, mass intervals | no Mathlib import, no tables |
 | `BioCore/Theory/` | theorems for every reaction and every chain, over rings and the real numbers | on Mathlib |
 | `BioCore/Imported/` | the only modules that import atlas-lean, one per topic, re-exported under BioCore names; the map is [docs/reused.md](docs/reused.md) | thin; no proofs |
-| `BioCore/Laws/` | admitted laws beyond conservation, as definitions of admissible patterns or data: law S (`Direction.lean`, the loop law), law E and the Wegscheider conditions (`StateFunctions.lean`) | on Mathlib and `Imported` |
+| `BioCore/Laws/` | admitted laws beyond conservation, as definitions of admissible patterns or data: law S (`Direction.lean`, the loop law), law E and the Wegscheider conditions (`StateFunctions.lean`); laws used together: a network seen from outside (`NetConversion.lean`), a closed system (`ClosedSystem.lean`), uniqueness of an ideal equilibrium (`IdealEquilibrium.lean`) | on Mathlib and `Imported` |
 | `BioCore/Bridge.lean` | carries a kernel-checked fact of `Data` to a statement of `Theory` | one theorem per notion |
 | `BioCore/Plan.lean` | a statement that is planned and not proved, as a definition of a proposition | asserts nothing; not loaded by `import BioCore` |
 
@@ -70,24 +70,34 @@ The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned 
 
 | Part | Named theorems |
 |---|---|
-| **Core** | **141** |
+| **Core** | **160** |
 | Data | 16 |
-| Theory | 79 |
-| Laws | 16 |
+| Theory | 82 |
+| Laws | 32 |
 | Bridge | 30 |
 | **Material (not core; conditional on copied data)** | |
 | Molecules (`Mass`, `Labels`, `Synthesis`, `Peptide`, `PeptideMass`) | 17 |
 | Sites | 51 |
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
-| **Tests** | 48, and 82 examples (among them the refused false variants) |
+| **Tests** | 51, and 85 examples (among them the refused false variants) |
 
-The axioms check reports 20,315 theorems of the core, the material and the tests together and 81 theorems of the imported atlas-lean modules, 51 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+The axioms check reports 20,363 theorems of the core, the material and the tests together and 81 theorems of the imported atlas-lean modules, 51 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
 
-The boundary check (`BioCoreTest/Boundary.lean`) has two parts. First, the core against data: the build fails if any of the 27 core modules imports a module of `BioCoreMaterial` or `BioCoreTest`, or if any of the 470 core constants (generated ones included) uses a constant declared there. Second, atlas-lean: the build fails unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 59 atlas-lean constants are reached, 47 of them private helpers, all from allowlisted modules.
+The boundary check (`BioCoreTest/Boundary.lean`) has two parts. First, the core against data: the build fails if any of the 32 core modules imports a module of `BioCoreMaterial` or `BioCoreTest`, or if any of the 518 core constants (generated ones included) uses a constant declared there. Second, atlas-lean: the build fails unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 59 atlas-lean constants are reached, 47 of them private helpers, all from allowlisted modules.
 
 **Law S in the tests** (`BioCoreTest/LoopLaw.lean`, an illustrative network of succinate dehydrogenase, fumarate reductase and quinol oxidase): any rates in which the dehydrogenase and the reductase both run forward are refused for every assignment of chemical potentials, because the two form a loop through the quinone pool; dehydrogenase and oxidase forward is admissible, with an integer potential vector checked by the kernel as witness; the oxidase run backward is admissible too, which shows what law S without bounds on the potentials cannot refuse. With the potentials known within bounds (an illustration in arbitrary units, not measured values), the oxidase run backward is refused for every potential vector in the box, with a certificate checked by the kernel, and the respiring pattern stays admissible with a witness in the box.
 
 **Law S at equilibrium on measured data** (`BioCoreTest/Aconitase.lean`, pre-registered): the three aconitate hydratase reactions at 298.15 K and pH 7.4 form a cycle (citrate ⇌ cis-aconitate + H₂O, isocitrate ⇌ citrate, isocitrate ⇌ cis-aconitate + H₂O). With the measured `K'` and an allowance of 25 % on each, species values exist and the kernel checks them. Within the rounding of their printed digits (two or three significant figures) the values are consistent as well, again with species values checked by the kernel. Only when the printed values are read as exact are they refused: the cycle misses by 0.0008 in `ln K'`, far inside that rounding (half-widths 0.016, 0.003 and 0.011). The refusal shows what reading a printed value as exact does; it is not evidence that the values disagree, and it says nothing about the measurements.
+
+**Laws used together** (proved 2026-12-24; all known physics, formal here for every network and without a rate law):
+
+- every running network has a net conversion of negative Gibbs energy (`dotProduct_net_neg`), so the yield of an uphill conversion driven by another is below the ratio of their Gibbs energies, for every pathway (`yield_lt`);
+- with potentials within bounds, a net conversion is performed by some network exactly when it is balanced and one inequality holds (`exists_network_iff`, laws C and S);
+- verdicts of law S do not depend on the potentials assigned to the elements (`admissible_add_conserved_iff`, laws C and S);
+- in a closed system the Gibbs energy never increases, and the system never returns to a state it has left (`ClosedSystem.gibbs_antitoneOn`, `ClosedSystem.no_return`). A closed system can oscillate for a while; exact return is what is excluded;
+- an ideal dilute mixture has at most one equilibrium per composition class (`ideal_equilibrium_unique`);
+- every compound of C, H and O has one stoichiometry of complete oxidation, for every pathway (`oxidation_balanced_iff`; test: a fat C₅₅H₁₀₄O₆ needs 78 O₂ and gives 55 CO₂ and 52 H₂O);
+- measured rates within intervals are inconsistent with linear balances exactly when a certificate exists (`not_exists_within_iff_certificate`; test: a carbon balance refused).
 
 ## Planned theorems
 
@@ -98,7 +108,7 @@ Statements that the library does not prove yet. Each is a definition of a propos
 | 1 | `ReachIffExtentsUpToPool` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a change of amounts is reached by firing listed reactions, from a start enlarged by some pool of molecules, exactly when it is a combination of the reactions with non-negative whole extents | a listed set of reactions |
 | 2 | `PeptideCompositionLattice` | material, [`BioCoreMaterial/Plan.lean`](BioCoreMaterial/Plan.lean) | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations (Leu = Ile, Gln = Ala + Gly, and twelve more; Asn = 2 Gly is not one of them, it is the difference of relations 4 and 5) | the declared residue formulas |
 
-Section 2 of `BioCore/Plan.lean` holds ten further candidates, among them the closed-system statements. They are ranked, with prior art, proof routes and effort, in [docs/priorities.md](docs/priorities.md); how a statement is to be written is in [docs/statements.md](docs/statements.md).
+A priority analysis of 2026-12-24 produced ten further candidates. Nine are proved (below); the tenth, `ClosedSystemComesToRest`, is in `BioCore/Plan.lean`: a closed system that stays away from zero amounts approaches the states where no reaction runs. The candidates are ranked, with prior art, proof routes and effort, in [docs/priorities.md](docs/priorities.md); how a statement is to be written is in [docs/statements.md](docs/statements.md).
 
 What is known, and where the difficulty is expected:
 

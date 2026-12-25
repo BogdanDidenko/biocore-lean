@@ -11,6 +11,7 @@ import BioCoreTest.Harder
 import BioCoreTest.LoopLaw
 import BioCoreTest.StateFunctions
 import BioCoreTest.Aconitase
+import BioCoreTest.TecrdbCycles
 import BioCoreTest.Combined
 /-!
 # Import boundaries: the core against external data, and what BioCore takes from atlas-lean

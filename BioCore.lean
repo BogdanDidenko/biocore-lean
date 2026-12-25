@@ -21,6 +21,7 @@ public import BioCore.Theory.Oxidation
 public import BioCore.Theory.Reconciliation
 public import BioCore.Laws.Direction
 public import BioCore.Laws.NetConversion
+public import BioCore.Laws.DataLoop
 public import BioCore.Laws.IdealEquilibrium
 public import BioCore.Laws.ClosedSystem
 public import BioCore.Laws.StateFunctions

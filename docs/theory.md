@@ -14,7 +14,7 @@ The theorems are in `BioCore/Theory/` and `BioCore/Laws/`, stated on Mathlib ove
 | conservation of nucleon number and of every other weighted sum of conserved totals | `dotProduct_mulVec_eq_of_reflTransGen`, `netMass_eq_zero_of_isBalanced` |
 | molecular mass from a declared composition and a mass table | `Theory/ExactMass.lean`, `Theory/PolymerMass.lean` |
 | composition of these constraints | `Theory/Impossibility.lean`, `Theory/Certificate.lean`, `Theory/Completeness.lean`, `Theory/Farkas.lean`, `Theory/IntegerExtents.lean`, `Theory/Reconciliation.lean`, `Theory/Enrichment.lean`, `Theory/SharedUnknown.lean`, `Theory/SharedUnknownComplete.lean` |
-| the direction of reactions; laws used together | `Laws/Direction.lean`, `Laws/NetConversion.lean`, `Laws/ClosedSystem.lean`, `Laws/IdealEquilibrium.lean` |
+| the direction of reactions; laws used together | `Laws/Direction.lean`, `Laws/NetConversion.lean`, `Laws/ClosedSystem.lean`, `Laws/IdealEquilibrium.lean`, `Laws/DataLoop.lean`, `Laws/BindingConstant.lean` |
 | values that are functions of state | `Laws/StateFunctions.lean` |
 
 ## Law C (definition of an admissible step)
@@ -70,6 +70,12 @@ With the potentials known within bounds (`Laws/Direction.lean`):
 |---|---|
 | `excludedWithin_iff_certificate` | a pattern is refused for every potential vector in a box exactly when a certificate exists (Motzkin's transposition theorem, from Farkas' lemma) |
 | `excludedWithinActivities_iff_certificate` | the same with standard potentials and activities within ranges, `μ = μ₀ + RT log a` (`potentialOfActivity`) |
+
+Data against the laws together (`Laws/DataLoop.lean`, `Laws/BindingConstant.lean`):
+
+- `not_spontaneous_loop_of_fromSpeciesValues`: reaction energies that come from species values (law E) admit no composition at which a loop that changes no amount (law C) runs down its Gibbs energy in every step (law S).
+- `not_fromSpeciesValuesWithin_of_spontaneous_loop`: the contrapositive with bounds; data that describe such a loop for every value within the bounds come from no species values. Known physics (Wegscheider's conditions).
+- `gibbs_ge`, `gibbs_le`, `no_temperature_of_too_negative`, `no_temperature_of_too_small`: bounds on `R T ln K` from bounds on `K` and `T`, with `ln K` bounded by whole numbers certified through powers of rational bounds on `e`; a printed ΔG outside them is refused for every temperature in the range.
 
 A network seen from outside (`Laws/NetConversion.lean`; laws C and S together where `A * S = 0` appears):
 

@@ -23,7 +23,7 @@ after scaling); no floating-point number enters a statement.
 | RECON1 (human; Duarte et al. 2007) | BiGG Models 1.6, `RECON1.json` | 5 reactions | 6 | Swainston et al. 2016 (Recon 2.2), table 2: maximum ATP yield of Recon 1 is infinite on every carbon source. In Recon3D the transporter BILGLCURte is irreversible and the test finds no cycle |
 | iLB1027_lipid (diatom; Levering et al. 2016) | authors' S3 File | 13 reactions | 1 | none found; not among the models of Fritzemeier et al. 2017 |
 | iLB1025 (same article) | authors' S3 File | 13 reactions | 1 | none found |
-| iJN746 (*P. putida*; Nogales et al. 2008) | BiGG Models 1.6, `iJN746.json` | 4 reactions | 1 | Fritzemeier et al. 2017, S2 Table: energy-generating cycle that generates ATP |
+| iJN746 (*P. putida*; Nogales et al. 2008) | BiGG Models 1.6, `iJN746.json`; reactions and formulas agree with the authors' Additional files 8 and 9 | 4 reactions | 1 | Fritzemeier et al. 2017, S2 Table: energy-generating cycle that generates ATP |
 
 File hashes, the reactions and the rates are in `paper/data/model_energy_cycles.csv` and in the Lean file.
 
@@ -38,7 +38,7 @@ File hashes, the reactions and the rates are in `paper/data/model_energy_cycles.
    bounds. The diatom models were then tested on the authors' own supplementary files.
 2. **Balance.** With the formulas and charges of the files, every reaction of the four cycles conserves
    each element and the charge (`conserved`). iJN746 in BiGG has no formulas; those of the same identifiers
-   in iJO1366 were used, and this is said in the Lean comment.
+   in iJO1366 were used; they are identical to the authors' Additional file 8.
 3. **Comparison with Fritzemeier et al. 2017.** Their S2 Table covers 79 BiGG models but has test values
    only for the 65 that grow in their setup; RECON1 and iAT_PLT_636 are among the 14 without values. Of the
    three BiGG models they flag, iJN746 generates ATP (agrees with us); iND750 and iRC1080 generate other
@@ -56,7 +56,7 @@ File hashes, the reactions and the rates are in `paper/data/model_energy_cycles.
 - CarveMe collection (`embl_gems`, 5,587 models, explicit `fbc` bounds): no ATP cycle in any model. This is
   what the tool is designed to give and serves as a negative control of the test.
 - RECON1: the article (Duarte et al. 2007) states that the entire contents of Recon 1 are available at bigg.ucsd.edu, so the BiGG file is the authors' distribution; the SI of the article was not obtained.
-- iJN746: the article (Nogales et al. 2008) gives the model only as spreadsheet tables (Additional files 8 and 9) and says its content is accessible through BiGG; the spreadsheets could not be downloaded here (the publisher's server returned an error), so the reversibility of the four reactions was not compared with them.
+- iJN746: checked against the authors' own tables (Additional files 8 and 9 of Nogales et al. 2008; SHA-256 3fa1410c… and 63b8621a…). All four reactions of the cycle are written there with a reversible arrow (ACALD, ACKr, PTAr, and ALDD2xr, which BiGG lists as ALDD2x_copy2), with the same stoichiometry, and the formulas and charges of all twelve species are identical to those used. The cycle is therefore in the authors' tables, not only in the BiGG file.
 - No author has been contacted.
 
 ## Reproduction

@@ -208,7 +208,7 @@ end ILB1025
 
 /-! ## iJN746: 4 reactions, 1 ATP per turn of the cycle
 
-Source: BiGG Models 1.6, file `iJN746.json`; Nogales et al. 2008, doi:10.1186/1752-0509-2-79. The file gives no formulas for these species; formulas and charges are those of the same BiGG identifiers in `iJO1366.json`.
+Source: BiGG Models 1.6, file `iJN746.json`; Nogales et al. 2008, doi:10.1186/1752-0509-2-79. The file gives no formulas for these species; formulas and charges are those of the same BiGG identifiers in `iJO1366.json` and are identical to those of the authors' Additional file 8. The authors' Additional file 9 writes ACALD, ACKr, PTAr and ALDD2xr (here ALDD2x_copy2) with a reversible arrow.
 File SHA-256 `3da875419f4edff3e3e27424742b8b410b6b778eb0955b8939ae933fad5f1219`.
 Species (columns of `comp`, rows of `stoich`), with formula and charge: ac_c C2H3O2 (-1); acald_c C2H4O (+0); accoa_c C23H34N7O17P3S (-4); actp_c C2H3O5P (-2); adp_c C10H12N5O10P2 (-3); atp_c C10H12N5O13P3 (-4); coa_c C21H32N7O16P3S (-4); h2o_c H2O (+0); h_c H (+1); nad_c C21H26N7O14P2 (-1); nadh_c C21H27N7O14P2 (-2); pi_c HO4P (-2).
 Rows of `comp`: C, H, N, O, P, S, charge.

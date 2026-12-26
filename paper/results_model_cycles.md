@@ -55,7 +55,8 @@ File hashes, the reactions and the rates are in `paper/data/model_energy_cycles.
   of 45 downloaded). They are copies, not the authors' files, and were not checked further.
 - CarveMe collection (`embl_gems`, 5,587 models, explicit `fbc` bounds): no ATP cycle in any model. This is
   what the tool is designed to give and serves as a negative control of the test.
-- Authors' supplementary file of iJN746 and the original supplement of RECON1 were not obtained.
+- RECON1: the article (Duarte et al. 2007) states that the entire contents of Recon 1 are available at bigg.ucsd.edu, so the BiGG file is the authors' distribution; the SI of the article was not obtained.
+- iJN746: the article (Nogales et al. 2008) gives the model only as spreadsheet tables (Additional files 8 and 9) and says its content is accessible through BiGG; the spreadsheets could not be downloaded here (the publisher's server returned an error), so the reversibility of the four reactions was not compared with them.
 - No author has been contacted.
 
 ## Reproduction

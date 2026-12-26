@@ -1,0 +1,866 @@
+[
+ {
+  "doi": "10.1021/acs.orglett.4c03458",
+  "ok": true,
+  "title": "What I Learned from Analyzing Accurate Mass Data of 3000 Supporting Information Files",
+  "authors": [
+   "Mathias Christmann"
+  ],
+  "year": 2024,
+  "journal": "Organic Letters",
+  "volume": "27",
+  "page": "4-7",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1039/B411699M",
+  "ok": true,
+  "title": "Experimental data checker: better information for organic chemists",
+  "authors": [
+   "S. E. Adams",
+   "J. M. Goodman",
+   "R. J. Kidd",
+   "A. D. McNaught",
+   "P. Murray-Rust",
+   "F. R. Norton",
+   "J. A. Townsend",
+   "C. A. Waudby"
+  ],
+  "year": 2004,
+  "journal": "Organic &amp;  Biomolecular Chemistry",
+  "volume": "2",
+  "page": "3067",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1021/acscentsci.2c00325",
+  "ok": true,
+  "title": "An International Study Evaluating Elemental Analysis",
+  "authors": [
+   "Rupert E. H. Kuveke",
+   "Lachlan Barwise",
+   "Yara van Ingen",
+   "Kanika Vashisth",
+   "Nicholas Roberts",
+   "Saurabh S. Chitnis",
+   "Jason L. Dutton",
+   "Caleb D. Martin",
+   "Rebecca L. Melen"
+  ],
+  "year": 2022,
+  "journal": "ACS Central Science",
+  "volume": "8",
+  "page": "855-863",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1039/D1QI01379C",
+  "ok": true,
+  "title": "Elemental analysis: an important purity control but prone to manipulations",
+  "authors": [
+   "Wolfgang Kandioller",
+   "Johannes Theiner",
+   "Bernhard K. Keppler",
+   "Christian R. Kowol"
+  ],
+  "year": 2022,
+  "journal": "Inorganic Chemistry Frontiers",
+  "volume": "9",
+  "page": "412-416",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1021/acscentsci.2c00761",
+  "ok": true,
+  "title": "Searching for the Truth: Elemental Analysis–A Powerful but Often Poorly Executed Technique",
+  "authors": [
+   "Stephen Proctor",
+   "Sergio Lovera",
+   "Anton Tomich",
+   "Vincent Lavallo"
+  ],
+  "year": 2022,
+  "journal": "ACS Central Science",
+  "volume": "8",
+  "page": "874-876",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1021/acs.organomet.6b00720",
+  "ok": true,
+  "title": "An Editorial About Elemental Analysis",
+  "authors": [
+   "François P. Gabbaï",
+   "Paul J. Chirik",
+   "Deryn E. Fogg",
+   "Karsten Meyer",
+   "Daniel J. Mindiola",
+   "Laurel L. Schafer",
+   "Shu-Li You"
+  ],
+  "year": 2016,
+  "journal": "Organometallics",
+  "volume": "35",
+  "page": "3255-3256",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1021/acs.inorgchem.3c02524",
+  "ok": true,
+  "title": "We Need to Talk about New Materials Characterization",
+  "authors": [
+   "Trevor W. Hayton",
+   "Simon M. Humphrey",
+   "Brandi M. Cossairt",
+   "Richard L. Brutchey"
+  ],
+  "year": 2023,
+  "journal": "Inorganic Chemistry",
+  "volume": "62",
+  "page": "13165-13167",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.3758/s13428-015-0664-2",
+  "ok": true,
+  "title": "The prevalence of statistical reporting errors in psychology (1985–2013)",
+  "authors": [
+   "Michèle B. Nuijten",
+   "Chris H. J. Hartgerink",
+   "Marcel A. L. M. van Assen",
+   "Sacha Epskamp",
+   "Jelte M. Wicherts"
+  ],
+  "year": 2015,
+  "journal": "Behavior Research Methods",
+  "volume": "48",
+  "page": "1205-1226",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1177/1948550616673876",
+  "ok": true,
+  "title": "The GRIM Test",
+  "authors": [
+   "Nicholas J. L. Brown",
+   "James A. J. Heathers"
+  ],
+  "year": 2016,
+  "journal": "Social Psychological and Personality Science",
+  "volume": "8",
+  "page": "363-369",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1371/journal.pone.0213266",
+  "ok": true,
+  "title": "Semi-automated fact-checking of nucleotide sequence reagents in biomedical research publications: The Seek &amp; Blastn tool",
+  "authors": [
+   "Cyril Labbé",
+   "Natalie Grima",
+   "Thierry Gautier",
+   "Bertrand Favier",
+   "Jennifer A. Byrne"
+  ],
+  "year": 2019,
+  "journal": "PLOS ONE",
+  "volume": "14",
+  "page": "e0213266",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.26508/lsa.202101203",
+  "ok": true,
+  "title": "Identification of human gene research articles with wrongly identified nucleotide sequences",
+  "authors": [
+   "Yasunori Park",
+   "Rachael A West",
+   "Pranujan Pathmendra",
+   "Bertrand Favier",
+   "Thomas Stoeger",
+   "Amanda Capes-Davis",
+   "Guillaume Cabanac",
+   "Cyril Labbé",
+   "Jennifer A Byrne"
+  ],
+  "year": 2022,
+  "journal": "Life Science Alliance",
+  "volume": "5",
+  "page": "e202101203",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1128/mBio.00809-16",
+  "ok": true,
+  "title": "The Prevalence of Inappropriate Image Duplication in Biomedical Research Publications",
+  "authors": [
+   "Elisabeth M. Bik",
+   "Arturo Casadevall",
+   "Ferric C. Fang"
+  ],
+  "year": 2016,
+  "journal": "mBio",
+  "volume": "7",
+  "page": "e00809-16",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1128/MCB.00309-18",
+  "ok": true,
+  "title": "Analysis and Correction of Inappropriate Image Duplication: the\n                    <i>Molecular and Cellular Biology</i>\n                    Experience",
+  "authors": [
+   "Elisabeth M. Bik",
+   "Ferric C. Fang",
+   "Amy L. Kullas",
+   "Roger J. Davis",
+   "Arturo Casadevall"
+  ],
+  "year": 2018,
+  "journal": "Molecular and Cellular Biology",
+  "volume": "38",
+  "page": "e00309-18",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1007/s11192-021-03871-9",
+  "ok": true,
+  "title": "The thin ret(raction) line: biomedical journal responses to incorrect non-targeting nucleotide sequence reagents in human gene knockdown publications",
+  "authors": [
+   "Jennifer A. Byrne",
+   "Yasunori Park",
+   "Rachael A. West",
+   "Amanda Capes-Davis",
+   "Bertrand Favier",
+   "Guillaume Cabanac",
+   "Cyril Labbé"
+  ],
+  "year": 2021,
+  "journal": "Scientometrics",
+  "volume": "126",
+  "page": "3513-3534",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.3390/data1030014",
+  "ok": true,
+  "title": "688,112 Statistical Results: Content Mining Psychology Articles for Statistical Test Results",
+  "authors": [
+   "Chris Hartgerink"
+  ],
+  "year": 2016,
+  "journal": "Data",
+  "volume": "1",
+  "page": "14",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1039/D3DD00077J",
+  "ok": true,
+  "title": "Formalizing chemical physics using the Lean theorem prover",
+  "authors": [
+   "Maxwell P. Bobbin",
+   "Samiha Sharlin",
+   "Parivash Feyzishendi",
+   "An Hong Dang",
+   "Catherine M. Wraback",
+   "Tyler R. Josephson"
+  ],
+  "year": 2024,
+  "journal": "Digital Discovery",
+  "volume": "3",
+  "page": "264-280",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1093/nar/gkab1106",
+  "ok": true,
+  "title": "eQuilibrator 3.0: a database solution for thermodynamic constant estimation",
+  "authors": [
+   "Moritz E Beber",
+   "Mattia G Gollub",
+   "Dana Mozaffari",
+   "Kevin M Shebek",
+   "Avi I Flamholz",
+   "Ron Milo",
+   "Elad Noor"
+  ],
+  "year": 2021,
+  "journal": "Nucleic Acids Research",
+  "volume": "50",
+  "page": "D603-D609",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1093/bioinformatics/bth314",
+  "ok": true,
+  "title": "Thermodynamics of enzyme-catalyzed reactions—a database for quantitative biochemistry",
+  "authors": [
+   "Robert N. Goldberg",
+   "Yadu B. Tewari",
+   "Talapady N. Bhat"
+  ],
+  "year": 2004,
+  "journal": "Bioinformatics",
+  "volume": "20",
+  "page": "2874-2877",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1371/journal.pcbi.1003098",
+  "ok": true,
+  "title": "Consistent Estimation of Gibbs Energy Using Component Contributions",
+  "authors": [
+   "Elad Noor",
+   "Hulda S. Haraldsdóttir",
+   "Ron Milo",
+   "Ronan M. T. Fleming"
+  ],
+  "year": 2013,
+  "journal": "PLoS Computational Biology",
+  "volume": "9",
+  "page": "e1003098",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1101/289918",
+  "ok": true,
+  "title": "Temperature-dependent estimation of Gibbs energies using an updated group contribution method",
+  "authors": [
+   "Bin Du",
+   "Zhen Zhang",
+   "Sharon Gruber",
+   "James T. Yurkovich",
+   "Bernhard O. Palsson",
+   "Daniel C. Zielinski"
+  ],
+  "year": 2018,
+  "journal": "",
+  "volume": null,
+  "page": null,
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1063/1.2789450",
+  "ok": true,
+  "title": "Thermodynamics of Enzyme-Catalyzed Reactions: Part 7—2007 Update",
+  "authors": [
+   "Robert N. Goldberg",
+   "Yadu B. Tewari",
+   "Talapady N. Bhat"
+  ],
+  "year": 2007,
+  "journal": "Journal of Physical and Chemical Reference Data",
+  "volume": "36",
+  "page": "1347-1397",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1146/annurev-biophys-083012-130318",
+  "ok": true,
+  "title": "Entropy-Enthalpy Compensation: Role and Ramifications in Biomolecular Ligand Recognition and Design",
+  "authors": [
+   "John D. Chodera",
+   "David L. Mobley"
+  ],
+  "year": 2013,
+  "journal": "Annual Review of Biophysics",
+  "volume": "42",
+  "page": "121-142",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1007/s00249-021-01523-7",
+  "ok": true,
+  "title": "A multi-laboratory benchmark study of isothermal titration calorimetry (ITC) using Ca2+ and Mg2+ binding to EDTA",
+  "authors": [
+   "Adrian Velazquez-Campoy",
+   "Bárbara Claro",
+   "Olga Abian",
+   "Jonas Höring",
+   "Louis Bourlon",
+   "Rafael Claveria-Gimeno",
+   "Eric Ennifar",
+   "Patrick England",
+   "Jonathan Brad Chaires",
+   "Di Wu",
+   "Grzegorz Piszczek",
+   "Chad Brautigam",
+   "Shih-Chia Tso",
+   "Huaying Zhao",
+   "Peter Schuck",
+   "Sandro Keller",
+   "Margarida Bastos"
+  ],
+  "year": 2021,
+  "journal": "European Biophysics Journal",
+  "volume": "50",
+  "page": "429-451",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1080/01942620903579427",
+  "ok": true,
+  "title": "Corrections in the Chemical Literature: Their Number and Nature",
+  "authors": [
+   "David E. Hubbard"
+  ],
+  "year": 2010,
+  "journal": "Science &amp; Technology Libraries",
+  "volume": "29",
+  "page": "130-143",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.24318/9cdeTy2t",
+  "ok": true,
+  "title": "Dealing with concerns about the integrity of published research",
+  "authors": null,
+  "year": 2023,
+  "journal": "",
+  "volume": null,
+  "page": null,
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.5281/zenodo.25105599",
+  "ok": true,
+  "title": null,
+  "authors": null,
+  "year": null,
+  "journal": null,
+  "volume": null,
+  "page": null,
+  "retracted": null,
+  "notices": null,
+  "registry": "non-crossref",
+  "error": null
+ },
+ {
+  "doi": "10.5281/zenodo.5495826",
+  "ok": true,
+  "title": null,
+  "authors": null,
+  "year": null,
+  "journal": null,
+  "volume": null,
+  "page": null,
+  "retracted": null,
+  "notices": null,
+  "registry": "non-crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1016/j.jmb.2008.09.073",
+  "ok": true,
+  "title": "The Thermodynamics of Protein–Ligand Interaction and Solvation: Insights for Ligand Design",
+  "authors": [
+   "Tjelvar S.G. Olsson",
+   "Mark A. Williams",
+   "William R. Pitt",
+   "John E. Ladbury"
+  ],
+  "year": 2008,
+  "journal": "Journal of Molecular Biology",
+  "volume": "384",
+  "page": "1002-1017",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1002/pro.692",
+  "ok": true,
+  "title": "Extent of enthalpy–entropy compensation in protein–ligand interactions",
+  "authors": [
+   "Tjelvar S. G. Olsson",
+   "John E. Ladbury",
+   "Will R. Pitt",
+   "Mark A. Williams"
+  ],
+  "year": 2011,
+  "journal": "Protein Science",
+  "volume": "20",
+  "page": "1607-1618",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1021/je400569s",
+  "ok": true,
+  "title": "Improvement of Quality in Publication of Experimental Thermophysical Property Data: Challenges, Assessment Tools, Global Implementation, and Online Support",
+  "authors": [
+   "Robert D. Chirico",
+   "Michael Frenkel",
+   "Joseph W. Magee",
+   "Vladimir Diky",
+   "Chris D. Muzny",
+   "Andrei F. Kazakov",
+   "Kenneth Kroenlein",
+   "Ilmutdin Abdulagatov",
+   "Gary R. Hardin",
+   "William E. Acree",
+   "Joan F. Brenneke",
+   "Paul L. Brown",
+   "Peter T. Cummings",
+   "Theo W. de Loos",
+   "Daniel G. Friend",
+   "Anthony R. H. Goodwin",
+   "Lee D. Hansen",
+   "William M. Haynes",
+   "Nobuyoshi Koga",
+   "Andreas Mandelis",
+   "Kenneth N. Marsh",
+   "Paul M. Mathias",
+   "Clare McCabe",
+   "John P. O’Connell",
+   "Agilio Pádua",
+   "Vicente Rives",
+   "Christoph Schick",
+   "J. P. Martin Trusler",
+   "Sergey Vyazovkin",
+   "Ron D. Weir",
+   "Jiangtao Wu"
+  ],
+  "year": 2013,
+  "journal": "Journal of Chemical &amp; Engineering Data",
+  "volume": "58",
+  "page": "2699-2716",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.3390/molecules26113413",
+  "ok": true,
+  "title": "The Advantage of Automatic Peer-Reviewing of 13C-NMR Reference Data Using the CSEARCH-Protocol",
+  "authors": [
+   "Wolfgang Robien"
+  ],
+  "year": 2021,
+  "journal": "Molecules",
+  "volume": "26",
+  "page": "3413",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1371/journal.pcbi.1005494",
+  "ok": true,
+  "title": "Erroneous energy-generating cycles in published genome scale metabolic networks: Identification and removal",
+  "authors": [
+   "Claus Jonathan Fritzemeier",
+   "Daniel Hartleb",
+   "Balázs Szappanos",
+   "Balázs Papp",
+   "Martin J. Lercher"
+  ],
+  "year": 2017,
+  "journal": "PLOS Computational Biology",
+  "volume": "13",
+  "page": "e1005494",
+  "retracted": false,
+  "notices": [
+   {
+    "type": "new_version",
+    "doi": "10.1371/journal.pcbi.1005494",
+    "source": "publisher"
+   }
+  ],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1093/bioinformatics/btn425",
+  "ok": true,
+  "title": "Detection of stoichiometric inconsistencies in biomolecular models",
+  "authors": [
+   "Albert Gevorgyan",
+   "Mark G. Poolman",
+   "David A. Fell"
+  ],
+  "year": 2008,
+  "journal": "Bioinformatics",
+  "volume": "24",
+  "page": "2245-2251",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.7287/peerj.preprints.2400v1",
+  "ok": true,
+  "title": "The GRIMMER test: A method for testing the validity of reported measures of variability",
+  "authors": [
+   "Jordan Anaya"
+  ],
+  "year": 2016,
+  "journal": "",
+  "volume": null,
+  "page": null,
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.7287/peerj.preprints.26968v1",
+  "ok": true,
+  "title": "Recovering data from summary statistics: Sample Parameter Reconstruction via Iterative TEchniques (SPRITE)",
+  "authors": [
+   "James A Heathers",
+   "Jordan Anaya",
+   "Tim van der Zee",
+   "Nicholas JL Brown"
+  ],
+  "year": 2018,
+  "journal": "",
+  "volume": null,
+  "page": null,
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1021/acscentsci.2c01438",
+  "ok": true,
+  "title": "Chemists Debate the Value of Elemental Analysis",
+  "authors": [
+   "Alla Katsnelson"
+  ],
+  "year": 2022,
+  "journal": "ACS Central Science",
+  "volume": "8",
+  "page": "1569-1572",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1021/om4000067",
+  "ok": true,
+  "title": "Synthesis, Structure, and Catalytic Studies of Palladium and Platinum Bis-Sulfoxide Complexes",
+  "authors": [
+   "Emma E. Drinkel",
+   "Linglin Wu",
+   "Anthony Linden",
+   "Reto Dorta"
+  ],
+  "year": 2013,
+  "journal": "Organometallics",
+  "volume": "33",
+  "page": "627-636",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1093/database/baaf061",
+  "ok": true,
+  "title": "The impact of curation errors in the PDBBind Database on machine learning predictions of protein–protein binding affinity",
+  "authors": [
+   "Jason D Gans",
+   "Justin E Miller",
+   "Esen Sokullu",
+   "Nileena Velappan",
+   "Ramesh K Jha"
+  ],
+  "year": 2025,
+  "journal": "Database",
+  "volume": "2025",
+  "page": "baaf061",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1186/1752-0509-5-64",
+  "ok": true,
+  "title": "Thermodynamically consistent model calibration in chemical kinetics",
+  "authors": [
+   "Garrett Jenkinson",
+   "John Goutsias"
+  ],
+  "year": 2011,
+  "journal": "BMC Systems Biology",
+  "volume": "5",
+  "page": "64",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1038/s41597-025-06245-5",
+  "ok": true,
+  "title": "NMRexp: A database of 3.3 million experimental NMR spectra",
+  "authors": [
+   "Jun-Jie Wang",
+   "Yongqi Jin",
+   "Chen-Yu Zhi",
+   "Yu-Jie Liu",
+   "Xu-Hao Huang",
+   "Fanjie Xu",
+   "Xiaohong Ji",
+   "Xi Fang",
+   "Haoyi Tao",
+   "Weinan E",
+   "Linfeng Zhang",
+   "Guolin Ke",
+   "Rong Zhu"
+  ],
+  "year": 2025,
+  "journal": "Scientific Data",
+  "volume": "12",
+  "page": "1954",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1107/S0021889802022112",
+  "ok": true,
+  "title": "Single-crystal structure validation with the program\n                    <i>PLATON</i>",
+  "authors": [
+   "A. L. Spek"
+  ],
+  "year": 2003,
+  "journal": "Journal of Applied Crystallography",
+  "volume": "36",
+  "page": "7-13",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1016/j.ab.2011.03.024",
+  "ok": true,
+  "title": "Systematic errors in isothermal titration calorimetry: Concentrations and baselines",
+  "authors": [
+   "Joel Tellinghuisen",
+   "John D. Chodera"
+  ],
+  "year": 2011,
+  "journal": "Analytical Biochemistry",
+  "volume": "414",
+  "page": "297-299",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.3390/ijms10062752",
+  "ok": true,
+  "title": "Titration Calorimetry Standards and the Precision of Isothermal Titration Calorimetry Data",
+  "authors": [
+   "Lina Baranauskienė",
+   "Vilma Petrikaitė",
+   "Jurgita Matulienė",
+   "Daumantas Matulis"
+  ],
+  "year": 2009,
+  "journal": "International Journal of Molecular Sciences",
+  "volume": "10",
+  "page": "2752-2762",
+  "retracted": false,
+  "notices": [],
+  "registry": "crossref",
+  "error": null
+ },
+ {
+  "doi": "10.1016/j.bpj.2018.04.030",
+  "ok": true,
+  "title": "Temperature-Dependent Estimation of Gibbs Energies Using an Updated Group-Contribution Method",
+  "authors": "Du; Zhang; Grubner et al.",
+  "year": 2018,
+  "journal": "Biophysical Journal"
+ }
+]

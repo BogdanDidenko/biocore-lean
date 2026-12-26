@@ -35,7 +35,7 @@ theorem brca2_kif2c :
 
 /-- doi:10.3390/bios15010016, thermodynamic table, set 1: `K_d = 12.2 nM`, `ΔG = −67`, 25 °C (the table
 prints `ΔH = −38.9` and `−TΔS = 28.1`, whose sum is `−10.8`).
-Refused for every `K_d ≥ 1 nM` and every `T ≤ 373.15 K` (the bound is `−15.58`). -/
+Refused for every `K_d ≥ 1 nM` and every `T ≤ 373.15 K` (the bound is `−15.57`). -/
 theorem cystine_gold_set1 :
     ¬ ∃ R T K : ℝ, 0 ≤ R ∧ R ≤ 19873 / 10000000 ∧ 0 ≤ T ∧ T ≤ 37315 / 100 ∧ 1 / 1000000000 ≤ K ∧
       (-665 / 10 : ℝ) = R * T * log K :=

@@ -13,7 +13,7 @@ Target: *Royal Society Open Science*, chemistry section (objective peer review; 
 Not in the repository yet: the finding-level tables (which article, which statement). They name individual articles, so their release is a decision for the authors (after manual validation and, possibly, after notifying authors).
 
 ## Before submission
-- [ ] manual check of a stratified sample against publishers' PDFs by two chemists (`validation_plan.md`, step 1)
+- [ ] manual check of a stratified sample against publishers' PDFs by program and by two careful readers; no chemical judgement is asked (`validation_plan.md`, step 1)
 - [ ] seeded-error recall test
 - [ ] explain the tenfold difference from Christmann 2024 in average-mass-for-exact-mass statements
 - [ ] minimal-factor table for all 26 cycles, with reactions and references

@@ -17,9 +17,11 @@ Species (rows): 2-propanol, acetone, homoserine, aspartate semialdehyde, NAD, NA
 Reactions `1 + 2` and `0 + 3` have the same net change, so law E requires `K'₁ K'₂ = K'₀ K'₃`. The printed
 values give `K'₁ K'₂ / (K'₀ K'₃) = 14.5`.
 
-Declared premise: the true `ln K'` of each record lies within a factor `1.5` of the printed value (bounds
-below are `-ln K' ∓ ln 1.5`, rounded outward to `1e-4`). The premise is ours; the records print no
-uncertainty, and ionic strength is known for one of the four.
+No tolerance is chosen. Four constants that miss closure by a factor `14.5` can be reconciled only if at
+least one of them is off by a factor of at least `14.5^(1/4) = 1.952`. The file brackets this number: the
+constants are refused when each may be off by a factor `1.95` (bounds `-ln K' ∓ ln 1.95`, rounded outward to
+`1e-4`), and they are consistent when each may be off by a factor `1.96` (bounds rounded inward). The
+records print no uncertainty, and ionic strength is known for one of the four.
 
 - **Law C.** `loop` changes no amount (`loop_closed`), and every reaction conserves C, N, O and P
   (`elements_conserved`; hydrogen is held by the buffer at fixed pH and is not counted).
@@ -27,8 +29,8 @@ uncertainty, and ionic strength is known for one of the four.
   value of the constants within the bounds (`loop_runs`).
 - **Law E.** Hence no species values give the four constants within the bounds (`refused`).
 
-The four records together describe a machine that turns over for ever and converts nothing. At least one
-of them is outside a factor `1.5`. Which one, the kernel cannot say.
+Within a factor `1.95` the four records together describe a machine that turns over for ever and converts
+nothing. At least one of them is off by more than that. Which one, the kernel cannot say.
 -/
 
 @[expose] public section
@@ -65,15 +67,15 @@ theorem loop_ne_zero : loop ≠ 0 := fun h => by
   have := congrFun h 1
   norm_num [loop] at this
 
-/-- Lower bounds on `-ln K'`: the printed value over a factor `1.5`. -/
-noncomputable def lo : Fin 4 → ℝ := ![1147 / 5000, 1731 / 400, 381 / 2000, 69643 / 10000]
+/-- Lower bounds on `-ln K'`: the printed value over a factor `1.95`. -/
+noncomputable def lo : Fin 4 → ℝ := ![-33 / 1000, 40651 / 10000, -719 / 10000, 67019 / 10000]
 
 /-- Upper bounds on `-ln K'`. -/
-noncomputable def hi : Fin 4 → ℝ := ![2601 / 2500, 10277 / 2000, 2003 / 2000, 77753 / 10000]
+noncomputable def hi : Fin 4 → ℝ := ![3257 / 2500, 54009 / 10000, 12639 / 10000, 80377 / 10000]
 
 /-- A composition (log-activities) at which the loop runs. -/
 noncomputable def mix : Fin 8 → ℝ :=
-  ![-263 / 500, 263 / 500, 274 / 125, -274 / 125, 509 / 1000, -509 / 1000, 579 / 500, -579 / 500]
+  ![-20, 749403 / 40000, -20, 106393 / 8000, 374021 / 20000, -20, 20, -20]
 
 /-- **Law S.** At `mix`, for all constants within the bounds, every reaction of the loop runs down its
 Gibbs energy. -/
@@ -85,7 +87,7 @@ theorem loop_runs (g : Fin 4 → ℝ) (hg : ∀ j, lo j ≤ g j ∧ g j ≤ hi j
     norm_num [stoich, loop, mix, lo, hi, mulVec, dotProduct, Fin.sum_univ_succ] at h ⊢ <;> linarith [h.1, h.2]
 
 /-- **Refused by C, S and E together.** No species values give the four printed constants within a
-factor `1.5` each. -/
+factor `1.95` each. -/
 theorem refused : ¬ FromSpeciesValuesWithin stoich lo hi :=
   not_fromSpeciesValuesWithin_of_spontaneous_loop mix loop_closed loop_ne_zero loop_runs
 
@@ -101,15 +103,15 @@ theorem refused_by_cycle : ¬ FromSpeciesValuesWithin stoich lo hi := by
 
 /-! ## Not refused, and false variants -/
 
-/-- Bounds a factor `4` wide on each side (`ln 4 < 1.3863`): the printed values are then consistent. -/
-noncomputable def loWide : Fin 4 → ℝ := lo - fun _ => 9809 / 10000
-noncomputable def hiWide : Fin 4 → ℝ := hi + fun _ => 9809 / 10000
+/-- Bounds a factor `1.96` wide on each side, rounded inward to `1e-4`. -/
+noncomputable def loWide : Fin 4 → ℝ := ![-19 / 500, 40601 / 10000, -769 / 10000, 66969 / 10000]
+noncomputable def hiWide : Fin 4 → ℝ := ![6539 / 5000, 54059 / 10000, 12689 / 10000, 80427 / 10000]
 
-/-- **Not refused** when each constant may be wrong by a factor `4`: species values exist. -/
+/-- **Not refused** when each constant may be off by a factor `1.96`: species values exist. -/
 theorem wide_admissible : FromSpeciesValuesWithin stoich loWide hiWide := by
-  refine ⟨![0, 13038 / 10000, 0, 60637 / 10000, 0, 0, 0, 0], fun j => ?_⟩
+  refine ⟨![-20, 291281 / 20000, -20, 20, 583923 / 40000, -20, 106393 / 8000, -20], fun j => ?_⟩
   fin_cases j <;>
-    norm_num [stoich, loWide, hiWide, lo, hi, mulVec, dotProduct, Fin.sum_univ_succ]
+    norm_num [stoich, loWide, hiWide, mulVec, dotProduct, Fin.sum_univ_succ]
 
 /-- False: "with the wide bounds some loop runs at some composition for all constants within them". -/
 example : ¬ ∃ (a : Fin 8 → ℝ) (v : Fin 4 → ℝ), stoich *ᵥ v = 0 ∧ v ≠ 0 ∧

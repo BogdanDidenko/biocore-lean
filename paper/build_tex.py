@@ -110,6 +110,16 @@ def main():
 
     body = re.sub(r"\n(#{2,4}) (\d+(?:\.\d+)*\.?) (.+)", head, body)
 
+    # appendices: "## Appendix A. Name"; the first one switches LaTeX to appendix numbering
+    seen = []
+
+    def app(mm):
+        first = "" if seen else "\n\\appendix\n"
+        seen.append(mm.group(1))
+        return f"\n{first}\\section{{{mm.group(2)}}}\\label{{app:{mm.group(1)}}}\n"
+
+    body = re.sub(r"\n## Appendix ([A-Z])\. (.+)", app, body)
+
     # figures: image line followed by a caption paragraph
     def fig(mm):
         path, cap = mm.group(1), mm.group(2).strip()

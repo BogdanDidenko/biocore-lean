@@ -15,7 +15,9 @@ the other way round is inverted. A cycle is a set of three or four different rea
 with coefficients +1 or -1 and has no smaller cycle inside it. A condition is the temperature and pH of a
 record of the cycle; the records of each reaction within 2.5 K and 0.15 pH units of it (limits included)
 are its matched records. Among the conditions at which every reaction has a matched record, the one at
-which the constants come closest to closing is used: the choice most favourable to the data.
+which the constants come closest to closing is used: the choice most favourable to the data. Where several
+conditions give the same smallest gap, the first by temperature and then by pH is used. The factor in each
+heading is rounded down to two decimals.
 
 Declared premise, ours and not the database's: the true `-ln K'` of each reaction lies between the smallest
 and the largest value of its matched records, widened by a stated factor on each side (rounded outward to

@@ -156,9 +156,20 @@ def main():
         tex, n = pat.subn(lambda _m, b=block: b, tex, count=1)
         assert n == 1, ("figure placeholder not found", path)
     for k, (cap, code) in enumerate(listings):
+        wrapped = []
+        for ln in code.split("\n"):
+            ind = len(ln) - len(ln.lstrip())
+            while len(ln) > 84:
+                cut = max(ln.rfind(", ", 0, 84), ln.rfind("; ", 0, 84), ln.rfind(" ", 40, 84))
+                if cut <= 0:
+                    break
+                wrapped.append(ln[:cut + 1].rstrip())
+                ln = " " * (ind + 4) + ln[cut + 1:].lstrip()
+            wrapped.append(ln)
+        code = "\n".join(wrapped)
         code = code.replace("\\", "\\textbackslash{}").replace("{", "\\{").replace("}", "\\}")
         code = re.sub(r"\$([^$]+)\$", r"\\(\1\\)", uni(code))
-        block = ("\\begin{figure}[!ht]\n{\\footnotesize\\begin{alltt}\n" + code + "\n\\end{alltt}}\n\\caption*{\\textbf{Listing " + str(k + 1) + ".} " + uni(inline(cap)) + "}\n\\end{figure}")
+        block = ("\\begin{figure}[!ht]\n{\\scriptsize\\begin{alltt}\n" + code + "\n\\end{alltt}}\n\\caption*{\\textbf{Listing " + str(k + 1) + ".} " + uni(inline(cap)) + "}\n\\end{figure}")
         assert f"LISTINGBLOCK{k}" in tex
         tex = tex.replace(f"LISTINGBLOCK{k}", block)
 
@@ -204,6 +215,7 @@ def main():
 \providecommand{\pandocbounded}[1]{#1}
 \setlength{\LTleft}{0pt}
 \setlength{\LTright}{0pt}
+\setlength{\LTcapwidth}{\linewidth}
 \begin{document}
 \title{%s}
 \author{%s}

@@ -133,7 +133,7 @@ Relation $\Delta$\emph{G} = \emph{RT} ln \emph{K} & \textbf{The mirror statement
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\textwidth]{figures/fig3_theorem_map.png}
+\includegraphics[width=\textwidth]{figures/fig3_theorem_map.pdf}
 \caption{The main theorems of the library, the laws on which they rest, and the examples that apply them. Rows are thirteen theorems of table 1; the five further rows of that table are variants of these. A filled circle marks a law that the theorem uses; an open circle marks a law outside it. In the last row the filled circle stands for the relation between Gibbs energy and equilibrium constant. A square marks a theorem from which refusals of section~\ref{sec:4} follow. The cycles of constants have two squares: the spontaneous loop for all refusals, and the cycle criterion with bounds for the worked example of section~\ref{sec:4.2.2}.}
 \end{figure}
 
@@ -178,7 +178,7 @@ Readers can take the first two steps with their own model. The file reader in th
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\textwidth]{figures/fig1_route.png}
+\includegraphics[width=\textwidth]{figures/fig1_route.pdf}
 \caption{The route from a published object to a kernel-checked statement, and what controls each step. The dashed box, the certificate search, is controlled by the kernel, which rejects a wrong certificate. The result relies on the solid blue boxes; ``Reader'' is the file reader.}
 \end{figure}
 
@@ -346,7 +346,7 @@ theorem refused (\(\mu\) : Fin 12 \(\rightarrow\) \(\mathbb{R}\)) (hATP : 0 \(\l
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\textwidth]{figures/fig2_recon1_cycle.png}
+\includegraphics[width=\textwidth]{figures/fig2_recon1_cycle.pdf}
 \caption{The ATP-generating cycle of five transport reactions that the Recon 1 file permits. (\emph{a}) One turn. Two exchangers of cysteine and serine bring 2 Na$^{+}$ in, a cotransporter takes 2 Na$^{+}$ and 6 HCO$_{3}^{-}$ out, an antiporter brings 6 HCO$_{3}^{-}$ in and 6 bilirubin glucuronide out, and an exporter, run backwards, brings 6 bilirubin glucuronide in and makes 6 ATP. (\emph{b}) Rate times Gibbs energy of each reaction for one example assignment of chemical potentials. Admissible rates need all five bars to be negative. Their sum is the Gibbs energy of the 6 ATP made, which is positive in this example, so at least one bar is positive. The bicarbonate cotransporter and antiporter are the second and third transporters of panel \emph{a}; exchangers 1 and 2 are the first. (\emph{c}) Number of uphill reactions in 100,000 random assignments, each potential drawn uniformly between $-$100 and 100 kJ/mol with a fixed seed, as an illustration of the theorem. The bars show the 50,310 assignments that meet the premise on ATP; each has at least one uphill reaction.}
 \end{figure}
 
@@ -376,7 +376,7 @@ Four records at 298.15 K and pH 7.9 to 8.02 form a cycle that shows both verdict
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\textwidth]{figures/fig5_worked_cycle.png}
+\includegraphics[width=\textwidth]{figures/fig5_worked_cycle.pdf}
 \caption{A cycle of four published equilibrium constants. Each row divides the recorded constant with NAD by the recorded constant with NADP and so gives a value for the constant of NAD + NADPH = NADH + NADP. Grey codes are the database's codes of the sources.}
 \end{figure}
 
@@ -450,7 +450,7 @@ Name in Lean
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\textwidth]{figures/fig4_cycle_factors.png}
+\includegraphics[width=\textwidth]{figures/fig4_cycle_factors.pdf}
 \caption{Largest refused error factor of each cycle of table 4, on a logarithmic axis. Each line spans the error factors at which the cycle is refused. Dashed lines mark the two tolerance factors; filled circles lie beyond the larger one, open diamonds between the two. The shaded band shows the effect of the pH matching window on one constant (section~\ref{sec:4.2.1}).}
 \end{figure}
 
@@ -584,7 +584,7 @@ The formal statement adds four things to the arithmetic that finds an inconsiste
 
 \subsection{Related work}\label{sec:6.1}
 
-\emph{Metabolic models.} The corrected reconstruction Recon 2.2 gives finite ATP yields {[}20{]}. The use of the exact-arithmetic tool MONGOOSE {[}31{]} on published models led to a debate on whether such models need exact solvers or clearer standards {[}32,33{]}. {[}TO DO: read the three works in full and confirm this wording{]}
+\emph{Metabolic models.} The corrected reconstruction Recon 2.2 gives finite ATP yields {[}20{]}. MONGOOSE analyses the structure of metabolic models in exact rational arithmetic and returns with each result a certificate that can be checked independently of the solver {[}31{]}. It also applies energy balance constraints, a form of the direction law, to find reactions that can carry no flux. For 44 of 89 published models with a defined biomass reaction it reported that the model cannot grow {[}31{]}. A correspondence attributed most of these reports to the reading of the model files, in which boundary metabolites had been treated as balanced, and proposed that models be published in one unambiguous format, SBML with its extension for flux balance {[}32{]}. After a new analysis with the reading convention of the correspondence, the authors of MONGOOSE reported 36 of the 89 models as unable to grow, and described one model for which most of the floating-point solvers they tried report growth that exact arithmetic excludes {[}33{]}. Like MONGOOSE, BioCore works with exact numbers and certificates; it adds the statement of each result as a theorem that a proof assistant checks. The exchange also shows how strongly a result on a model depends on the reading of its file, the step discussed in sections~\ref{sec:3} and 6.2.
 
 \emph{Thermodynamic data.} An updated group-contribution method estimates Gibbs energies at different temperatures {[}34{]}. A recent preprint audits Haldane relations, which connect the kinetic constants of an enzyme with its equilibrium constant {[}35{]}.
 

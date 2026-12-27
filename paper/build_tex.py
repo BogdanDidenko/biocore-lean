@@ -113,6 +113,8 @@ def main():
     # figures: image line followed by a caption paragraph
     def fig(mm):
         path, cap = mm.group(1), mm.group(2).strip()
+        if (HERE / path).with_suffix(".pdf").exists():  # vector copy: text in the figure can be selected
+            path = path[: path.rfind(".")] + ".pdf"
         cap = re.sub(r"^\*\*Figure \d+\.\*\*\s*", "", cap)
         return f"\n\nFIGUREBLOCK{{{path}}}{{{cap}}}\n\n"
 
@@ -245,7 +247,7 @@ def main():
     ])
     OUT.mkdir(exist_ok=True)
     (OUT / "figures").mkdir(exist_ok=True)
-    for f in (HERE / "figures").glob("*.png"):
+    for f in list((HERE / "figures").glob("*.png")) + list((HERE / "figures").glob("*.pdf")):
         shutil.copy(f, OUT / "figures" / f.name)
     for f in ("rsos.cls", "RS.bst", "OPENSCIENCE.pdf", "OpenAccesslogo_bw.pdf", "RSOS_Pubs_Logo_Line_CMYK.pdf", "RS_crossmark_logo.pdf"):
         shutil.copy(HERE / "template" / f, OUT / f)

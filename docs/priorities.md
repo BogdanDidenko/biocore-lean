@@ -40,6 +40,7 @@ Tests: V verdict, U unknowns, F form, N not found formalized; y yes, p partly, n
 | law S does not see the potentials of the elements | C + S | n | y | y | y | proved: `admissible_add_conserved_iff` |
 | every running network dissipates | S | p | y | y | y | proved: `dotProduct_net_neg` |
 | at most one ideal equilibrium per class | S + ideal dilute model | y | p | y | p | proved: `ideal_equilibrium_unique` |
+| an ideal equilibrium in every class | S + ideal dilute model | y | p | y | p | proved: `ideal_equilibrium_exists` |
 | a closed system comes to rest | C + S + state function | p | y | y | p | planned: `ClosedSystemComesToRest` |
 | coincidences of composition between peptides (material) | C | y | p | p | y | planned: `PeptideCompositionLattice`, to be restated |
 | whole-molecule reachability against whole extents | C | p | n | p | y | planned: `ReachIffExtentsUpToPool`, form open |
@@ -74,14 +75,10 @@ of Mathlib and atlas-lean at the pinned commits; "not found" means not found by 
    with zero dissipation has zero rates by law S. Persistence (no amount approaches zero) is a
    hypothesis: proving it is the hard part of the mass-action theory and is not attempted. If the
    distance form fails, the fallback is "every limit point is a state where nothing reacts".
-2. **`IdealEquilibriumExists`** (about 2 days). With `ideal_equilibrium_unique` it gives exactly one
-   equilibrium per composition class. Route: the class is compact by law C; `∑ x (μ₀/RT + log x − 1)` is
-   continuous and strictly convex on it; the minimum is not on the boundary because the slope of
-   `x log x` is unbounded there; at an interior minimum the gradient is orthogonal to the reactions.
-3. **`PeptideCompositionLattice`** (2 to 3 days, material). To be restated for neutral residues and
+2. **`PeptideCompositionLattice`** (2 to 3 days, material). To be restated for neutral residues and
    protonated ions first; then a whole-number matrix with a whole-number inverse that carries the
    composition matrix of the 21 residues to a triangular form, checked by kernel computation.
-4. **`ReachIffExtentsUpToPool`** (form open). It speaks about a listed set of reactions and may need
+3. **`ReachIffExtentsUpToPool`** (form open). It speaks about a listed set of reactions and may need
    further premises; lowest priority.
 
 Small extensions worth doing with the above: the heat exchanged by a closed system over an interval equals
@@ -101,7 +98,7 @@ not open problems. The ones that need no rate law:
 
 | Target (path under `library/WantedExt/`) | Relation to BioCore |
 |---|---|
-| `Chemistry/ThermodynamicsCoagulation/ShapiroShapleyChemicalEquilibriumUniquenessWanted.lean` | the mole-fraction form with existence, compactness, strict convexity, element potentials and the mass-action condition; `ideal_equilibrium_unique` and the planned `IdealEquilibriumExists` are the amount form of its core |
+| `Chemistry/ThermodynamicsCoagulation/ShapiroShapleyChemicalEquilibriumUniquenessWanted.lean` | the mole-fraction form with existence, compactness, strict convexity, element potentials and the mass-action condition; `ideal_equilibrium_unique` and `ideal_equilibrium_exists` are the amount form of its core |
 | `Chemistry/ReactionQuotientWanted.lean` | reaction quotient against the equilibrium constant, with charges and an electric potential; near `potentialOfActivity` |
 | `Chemistry/ThermodynamicsCoagulation/LeChatelierBraunThermodynamicStabilityWanted.lean` | thermodynamic stability; the target was not read in detail; not started here |
 | `Chemistry/ThermodynamicsCoagulation/CaratheodoryAdiabaticInaccessibilityTheoremWanted.lean`, `LiebYngvasonAxiomaticEntropyTheoremWanted.lean` | axiomatic second law; a project of its own |

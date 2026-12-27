@@ -150,4 +150,36 @@ example : !![(-1 : ℝ); 1]ᵀ *ᵥ potentialOfActivity 0 1 ![1 / 2, 3 / 2] ≠ 
   have h0 := congrFun this 0
   norm_num at h0
 
+/-- From `(1/2, 3/2)` the reaction leads to an equilibrium, and it is `(1, 1)`. -/
+theorem isomerisation_equilibrium_exists :
+    ∃ w : Fin 1 → ℝ, ![1, 1] - ![1 / 2, 3 / 2] = !![(-1 : ℝ); 1] *ᵥ w := by
+  obtain ⟨y, hy, ⟨w, hw⟩, hey⟩ := ideal_equilibrium_exists !![(-1 : ℝ); 1] 0 one_pos
+    (x := ![1 / 2, 3 / 2]) (by intro i; fin_cases i <;> norm_num)
+  have h11 : ![1, 1] = y := by
+    refine isomerisation_equilibrium_unique hy ⟨w + ![1 / 2], ?_⟩ hey
+    ext i
+    have h := congrFun hw i
+    fin_cases i <;> simp [mulVec, dotProduct] at h ⊢ <;> linarith
+  exact ⟨w, h11 ▸ hw⟩
+
+/-- No conserved weights are needed. `∅ → A` conserves no positive weights, and it has an equilibrium. -/
+example : (¬ ∃ w : Fin 1 → ℝ, (∀ i, 0 < w i) ∧ w ᵥ* !![(1 : ℝ)] = 0) ∧
+    ∃ y : Fin 1 → ℝ, (∀ i, 0 < y i) ∧ !![(1 : ℝ)]ᵀ *ᵥ potentialOfActivity 0 1 y = 0 := by
+  constructor
+  · rintro ⟨w, hw, h⟩
+    have h0 := congrFun h 0
+    simp [vecMul, dotProduct] at h0
+    linarith [hw 0]
+  · obtain ⟨y, hy, -, hey⟩ := ideal_equilibrium_exists !![(1 : ℝ)] 0 one_pos (x := 1) (by simp)
+    exact ⟨y, hy, hey⟩
+
+/-- False variant refused: without a positive start there may be no positive composition in the class.
+Nothing comes from an empty vessel. -/
+example : ¬ ∃ y : Fin 2 → ℝ, (∀ i, 0 < y i) ∧ ∃ w : Fin 1 → ℝ, y - 0 = !![(-1 : ℝ); 1] *ᵥ w := by
+  rintro ⟨y, hy, w, hw⟩
+  have h0 := congrFun hw 0
+  have h1 := congrFun hw 1
+  simp [mulVec, dotProduct] at h0 h1
+  linarith [hy 0, hy 1]
+
 end BioCoreTest.Combined

@@ -204,10 +204,10 @@ in the cytosol. Fritzemeier \emph{et al.} {[}1{]} ask the same question for ATP.
 Table 2 lists the four files of this section. Three of them contain a reaction with a positive lower bound: cyclic electron flow in the two diatom files (0.3) and the biomass reaction in iJN746 (1). Such a reaction must run, which is impossible once the boundary is closed. We therefore set these lower bounds to zero, here and in the test of the diatom files in section~\ref{sec:4.1.3}. The reactions of the reported cycles keep their stoichiometry and bounds as deposited.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0756}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3895}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.4070}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1279}}@{}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1912}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3284}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3431}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1373}}@{}}
 \caption{Model files that permit an ATP-generating cycle.}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -386,11 +386,11 @@ At a factor 1.96 the four constants absorb 1.96$^{4}$ = 14.76, and a checked wit
 Figure 5 shows the 18 cycles with a closure gap. Their required error factors run from 1.006 to 5.47. In eleven cycles the factor exceeds 1.41, the effect of the pH window on a constant with one proton; table 4 lists these, and appendix A the other seven. Each refusal follows from the theorem on a spontaneous loop, and each witness is a list of species values that Lean checks against the definition.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3608}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0825}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3608}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0412}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1546}}@{}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3465}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0941}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3465}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0644}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1485}}@{}}
 \caption{The eleven cycles whose required error factor exceeds 1.41, ordered by that factor. The last column gives the two factors of the Lean statements, which enclose the required error factor: the cycle is refused at the first and consistent at the second. Sources are the codes of the database, which begin with the year. The number of matched records of all reactions of the cycle follows the sources. ``Gap'' is the closure gap.}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -452,13 +452,13 @@ At equilibrium the standard Gibbs energy of binding is $\Delta$\emph{G} = \emph{
 The first row of table 5 shows the argument. Its printed constant corresponds to $-$8.5 kcal/mol, and its printed $\Delta$\emph{G} is $-$19.8 kcal/mol. The theorem allows any \emph{K}\textsubscript{d} down to 0.1 $\mu$M and any temperature up to 373.15 K, and shows that $\Delta$\emph{G} then stays above $-$12.61 kcal/mol. In the last two rows the printed $\Delta$\emph{G} is higher than the constant allows.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.3409}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0852}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1023}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0909}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1818}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0852}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1136}}@{}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.3243}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1081}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1081}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0865}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1730}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0919}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1081}}@{}}
 \caption{Four rows in which the printed $\Delta$\emph{G} and \emph{K}\textsubscript{d} are incompatible for one-site binding at the standard state 1 mol/L. Cells are as printed in the PubMed Central text; energies are in kcal/mol, the unit of the articles. ``Bound on $\Delta$\emph{G}'' is the limit that the theorem proves from the premises, with the rounding described in table 1. ``Value in the theorem'' is the printed $\Delta$\emph{G} moved towards the bound as far as the rounding of its last digit and, in the last two rows, its printed error allow. Even this value lies on the refused side of the bound.}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -538,7 +538,7 @@ The formal statement adds five things to the arithmetic that finds an inconsiste
 
 \textbf{Meaning of a refusal.} A refusal locates an inconsistency in a set of data; finding its cause needs the source. For models, a set of reactions that can form an ATP-generating cycle is not necessarily an error of the reconstruction. As Fritzemeier \emph{et al.} note {[}1{]}, one part of a cycle may be feasible under one condition and the rest under another.
 
-\textbf{Reading of published files.} The result depends on how a file is interpreted. Our first run used a 2019 repository of source files of the BiGG database and flagged eight files. Seven of these state no flux bounds, and for them our file reader used the attribute that marks a reaction as reversible. Four of the eight findings are absent from the database version of the same model, and we withdrew them. For Recon 1, the stoichiometry of 154 matched reactions outside the cycle differs between the JSON and SBML files after our matching of species identifiers; the cause is open. For the diatom models, the bounds used in the published test are unknown to us; we did not examine the simulation scripts of the article (its S4 File), which may change bounds.
+\textbf{Reading of published files.} The result depends on how a file is interpreted (section~\ref{sec:6.1}). We state findings only for files that give their own flux bounds. For Recon 1, the stoichiometry of 154 matched reactions outside the cycle differs between the JSON and SBML files after our matching of species identifiers; the cause is open. For the diatom models, the bounds used in the published test are unknown to us; we did not examine the simulation scripts of the article (its S4 File), which may change bounds.
 
 \textbf{Scope of the model test.} The test covers ATP in the cytosol only, without other energy carriers or the proton gradient. The four files come from a limited first run and give no estimate of how frequent such cycles are. The repository lists every file tested, with its outcome (appendix B).
 
@@ -548,7 +548,7 @@ The formal statement adds five things to the arithmetic that finds an inconsiste
 
 \textbf{Independence of the checks.} The same AI assistant wrote the code that recomputed the numbers in the Lean statements, the file reader, the search and the proofs. An independent repetition by other people is still to be done.
 
-\textbf{Prior art.} For two quantities we found no published count: cycles in the enzyme database that fail to close, and binding tables whose entries contradict each other. Our statements that we found no earlier publication rest on two literature searches, which did not cover quality tests of metabolic models or the curation of binding databases.
+\textbf{Prior art.} For two quantities we found no published count: cycles in the enzyme database that fail to close, and binding tables whose entries contradict each other. These statements rest on our literature searches and may have missed work on the curation of binding databases.
 
 \section{Outlook}\label{sec:7}
 
@@ -568,11 +568,11 @@ The formal statement adds five things to the arithmetic that finds an inconsiste
 Table 6 lists the cycles with a closure gap whose required error factor is at most 1.41. The pH window alone could explain a gap of this size in a constant with one proton.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3684}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0842}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3474}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0421}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1579}}@{}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3632}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0945}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3284}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0647}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1493}}@{}}
 \caption{The seven cycles with a closure gap whose required error factor does not exceed 1.41, in the form of table 4. A lower factor of 1.00 means the intervals without widening.}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -672,11 +672,11 @@ The mirror statement & \texttt{no\_\allowbreak{}temperature\_\allowbreak{}of\_\a
 \end{longtable}
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2041}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2041}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2041}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1837}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2041}}@{}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1934}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1934}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1934}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1740}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2459}}@{}}
 \caption{The examples and their Lean sources, all in the folder \texttt{BioCoreTest}. The file of binding rows holds a fifth row, left out of table 5 because its source describes a sequential binding model.}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright

@@ -334,7 +334,7 @@ The formal statement adds five things to the arithmetic that finds an inconsiste
 
 **Meaning of a refusal.** A refusal locates an inconsistency in a set of data; finding its cause needs the source. For models, a set of reactions that can form an ATP-generating cycle is not necessarily an error of the reconstruction. As Fritzemeier *et al.* note [1], one part of a cycle may be feasible under one condition and the rest under another.
 
-**Reading of published files.** The result depends on how a file is interpreted. Our first run used a 2019 repository of source files of the BiGG database and flagged eight files. Seven of these state no flux bounds, and for them our file reader used the attribute that marks a reaction as reversible. Four of the eight findings are absent from the database version of the same model, and we withdrew them. For Recon 1, the stoichiometry of 154 matched reactions outside the cycle differs between the JSON and SBML files after our matching of species identifiers; the cause is open. For the diatom models, the bounds used in the published test are unknown to us; we did not examine the simulation scripts of the article (its S4 File), which may change bounds.
+**Reading of published files.** The result depends on how a file is interpreted (section 6.1). We state findings only for files that give their own flux bounds. For Recon 1, the stoichiometry of 154 matched reactions outside the cycle differs between the JSON and SBML files after our matching of species identifiers; the cause is open. For the diatom models, the bounds used in the published test are unknown to us; we did not examine the simulation scripts of the article (its S4 File), which may change bounds.
 
 **Scope of the model test.** The test covers ATP in the cytosol only, without other energy carriers or the proton gradient. The four files come from a limited first run and give no estimate of how frequent such cycles are. The repository lists every file tested, with its outcome (appendix B).
 
@@ -344,7 +344,7 @@ The formal statement adds five things to the arithmetic that finds an inconsiste
 
 **Independence of the checks.** The same AI assistant wrote the code that recomputed the numbers in the Lean statements, the file reader, the search and the proofs. An independent repetition by other people is still to be done.
 
-**Prior art.** For two quantities we found no published count: cycles in the enzyme database that fail to close, and binding tables whose entries contradict each other. Our statements that we found no earlier publication rest on two literature searches, which did not cover quality tests of metabolic models or the curation of binding databases.
+**Prior art.** For two quantities we found no published count: cycles in the enzyme database that fail to close, and binding tables whose entries contradict each other. These statements rest on our literature searches and may have missed work on the curation of binding databases.
 
 ## 7. Outlook
 

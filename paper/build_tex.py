@@ -71,6 +71,22 @@ def widen_tables(md):
             ncol = len(rows[0])
             width = [min(max(len(r[c]) if c < len(r) else 0 for r in rows), 70) for c in range(ncol)]
             width = [max(w, 8) for w in width]
+
+            # no column may be narrower than its longest unbreakable word (about 88 characters fit across the page)
+            def longest(cell):
+                plain = re.sub(r"</?su[bp]>|\*", "", cell)
+                parts = []
+                for tok in plain.split():
+                    if tok.startswith("`") or tok.endswith("`") or "`" in tok:
+                        parts += re.split(r"[_.]", tok.replace("`", ""))  # code breaks at _ and .
+                    else:
+                        parts += re.split(r"(?<=[-/–])", tok)
+                return max((len(x) for x in parts), default=0)
+
+            need = [max(longest(r[c]) if c < len(r) else 0 for r in rows) for c in range(ncol)]
+            for _ in range(4):
+                total = sum(width)
+                width = [max(w, int(n * total / 70) + 2) for w, n in zip(width, need)]
             block[1] = "|" + "|".join("-" * w for w in width) + "|"
             out += block
             i = j

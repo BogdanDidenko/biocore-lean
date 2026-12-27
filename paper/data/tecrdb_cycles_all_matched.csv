@@ -1,29 +1,29 @@
-cycle,size,T,pH,conditions,closure_gap,largest_refused_factor,gap_at_least_favourable,enzymes
-54,4,298.15,7.9,4,897.9591836734692,5.474117928084465,897.9591836734692,glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | homoserine dehydrogenase
-26,4,297.15,7.0,1,509.09090909090855,4.7500571567835514,509.09090909090855,ADP-glucose phosphorylase | ADPglucose phosphodiesterase | Ca2+-transporting ATPase | adenylate kinase
-29,3,303.0,7.4,2,65.33333333333329,4.027587078653515,207.99999999999923,alkaline phosphatase | sulfate adenylyltransferase | sulfate adenylyltransferase and inorganic pyrophosphatase
-48,4,298.15,7.92,8,92.85714285714234,3.10422955281891,395.8333333333325,glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | glyoxylate reductase | glyoxylate reductase (NADP+)
-40,3,298.15,7.9,6,27.922077922077936,3.033769481886841,27.922077922077936,alanine dehydrogenase | alanine transaminase | glutamate dehydrogenase
-77,3,308.15,7.8,7,13.770000000000012,2.3968709221362046,47.75722543352604,alkaline phosphatase | pyrophosphate-serine phosphotransferase
-154,4,298.15,7.9,3,14.521713087750827,1.9521107946254526,14.521713087750827,alcohol dehydrogenase | homoserine dehydrogenase
-122,3,298.15,6.99,3,5.9163,1.8086313840214396,5.9163,4-hydroxybutyrate dehydrogenase | NAD(P)+ transhydrogenase | succinate-semialdehyde reductase
-153,4,298.15,7.14,4,7.437816176470589,1.6514345266288792,13.3448944591029,4-hydroxybutyrate dehydrogenase | alcohol dehydrogenase | succinate-semialdehyde reductase
-49,4,311.15,6.9,3,7.106944444444448,1.6327539012944385,22.966666666666658,glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | glutathione reductase (NAD(P)H)
-127,3,298.15,7.37,5,3.790375741595257,1.5591722188424793,3.790375741595257,aspartate transaminase | malate dehydrogenase | malate dehydrogenase and aspartate aminotransferase
-158,3,310.15,7.4,2,2.6315789473684212,1.3806135595834632,2.6315789473684212,hypoxanthine phosphoribosyltransferase
-100,4,311.15,7.5,1,2.6666666666666665,1.2778862084925449,2.6666666666666665,D-alanine 2-hydroxymethyltransferase
-51,4,300.15,6.79,3,1.9642857142857155,1.1838622286623857,1.9642857142857155,glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | methylenetetrahydrofolate dehydrogenase (NAD+) | methylenetetrahydrofolate dehydrogenase (NADP+)
-11,3,311.15,7.0,2,1.2596006144393241,1.079968167340022,1.2596006144393241,purine-nucleoside phosphorylase | purine-nucleoside phosphorylase and pyrimidine-nucleoside phosphorylase | pyrimidine-nucleoside phosphorylase
-138,4,298.15,7.85,13,1.1631027253668753,1.0384952593144552,433.8029283735661,alcohol dehydrogenase | glyoxylate reductase | glyoxylate reductase (NADP+)
-53,4,300.15,7.06,9,1.084845323741008,1.0205680198660927,5.138741007194249,4-hydroxybutyrate dehydrogenase | glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | succinate-semialdehyde reductase
-88,4,311.15,5.8,2,1.0252976190476197,1.006265277880922,1.0528301886792453,alkaline phosphatase
-46,3,298.1,7.0,31,1.0,1.0,269.44444444444434,NAD(P)+ transhydrogenase | glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+)
-52,4,298.1,7.0,40,1.0,1.0,111.11815068493144,alcohol dehydrogenase | glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+)
-55,4,298.1,7.3,11,1.0,1.0,1.0,aspartate ammonia-lyase | fumarate hydratase | glutamate dehydrogenase | malate dehydrogenase and aspartate aminotransferase
-121,3,298.15,7.45,23,1.0,1.0,2.2556149044340055,NAD(P)+ transhydrogenase | alcohol dehydrogenase
-103,3,310.15,7.0,19,1.0,1.0,1.0,glyceraldehyde-3-phosphate dehydrogenase | glyceraldehyde-3-phosphate dehydrogenase and phosphoglycerate kinase | phosphoglycerate kinase
-102,3,298.15,7.4,2,1.0,1.0,1.0,aconitate hydratase
-124,4,298.15,7.45,5,1.0,1.0,1.0,D-xylulose reductase | NAD(P)+ transhydrogenase | aldehyde reductase | xylose isomerase
-126,3,298.15,7.85,7,1.0,1.0,6.574838709677421,L-lactate dehydrogenase | lactate-malate transhydrogenase | malate dehydrogenase
-140,4,298.15,7.85,9,1.0,1.0,18.474431818181806,glyoxylate reductase | glyoxylate reductase (NADP+) | homoserine dehydrogenase
-162,3,310.15,7.0,7,1.0,1.0,1.0416666666666672,fructose-biphosphate aldolase | fructose-biphosphate aldolase and triose-phosphate isomerase | triose-phosphate isomerase
+cycle,reactions,T,pH,conditions,closure_gap,required_error_factor,enzymes
+54,4,298.15,7.9,4,897.9591836734692,5.474117928084465,glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | homoserine dehydrogenase
+26,4,297.15,7.0,1,509.09090909090855,4.7500571567835514,ADP-glucose phosphorylase | ADPglucose phosphodiesterase | Ca2+-transporting ATPase | adenylate kinase
+29,3,303.0,7.4,2,65.33333333333329,4.027587078653515,alkaline phosphatase | sulfate adenylyltransferase | sulfate adenylyltransferase and inorganic pyrophosphatase
+48,4,298.15,7.92,8,92.85714285714234,3.10422955281891,glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | glyoxylate reductase | glyoxylate reductase (NADP+)
+40,3,298.15,7.9,6,27.922077922077936,3.033769481886841,alanine dehydrogenase | alanine transaminase | glutamate dehydrogenase
+77,3,308.15,7.8,7,13.770000000000012,2.3968709221362046,alkaline phosphatase | pyrophosphate-serine phosphotransferase
+154,4,298.15,7.9,3,14.521713087750827,1.9521107946254526,alcohol dehydrogenase | homoserine dehydrogenase
+122,3,298.15,6.99,3,5.9163,1.8086313840214394,4-hydroxybutyrate dehydrogenase | NAD(P)+ transhydrogenase | succinate-semialdehyde reductase
+153,4,298.15,7.14,4,7.437816176470589,1.6514345266288792,4-hydroxybutyrate dehydrogenase | alcohol dehydrogenase | succinate-semialdehyde reductase
+49,4,311.15,6.9,3,7.106944444444448,1.6327539012944385,glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | glutathione reductase (NAD(P)H)
+127,3,298.15,7.37,5,3.790375741595257,1.5591722188424793,aspartate transaminase | malate dehydrogenase | malate dehydrogenase and aspartate aminotransferase
+158,3,310.15,7.4,2,2.6315789473684212,1.3806135595834632,hypoxanthine phosphoribosyltransferase
+100,4,311.15,7.5,1,2.6666666666666665,1.2778862084925449,D-alanine 2-hydroxymethyltransferase
+51,4,300.15,6.79,3,1.9642857142857155,1.1838622286623857,glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | methylenetetrahydrofolate dehydrogenase (NAD+) | methylenetetrahydrofolate dehydrogenase (NADP+)
+11,3,311.15,7.0,2,1.2596006144393241,1.079968167340022,purine-nucleoside phosphorylase | purine-nucleoside phosphorylase and pyrimidine-nucleoside phosphorylase | pyrimidine-nucleoside phosphorylase
+138,4,298.15,7.85,13,1.1631027253668753,1.0384952593144552,alcohol dehydrogenase | glyoxylate reductase | glyoxylate reductase (NADP+)
+53,4,300.15,7.06,9,1.084845323741008,1.0205680198660927,4-hydroxybutyrate dehydrogenase | glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+) | succinate-semialdehyde reductase
+88,4,311.15,5.8,2,1.0252976190476197,1.006265277880922,alkaline phosphatase
+46,3,298.1,7.0,31,1.0,1.0,NAD(P)+ transhydrogenase | glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+)
+52,4,298.1,7.0,40,1.0,1.0,alcohol dehydrogenase | glutamate dehydrogenase | glutamate dehydrogenase (NAD(P)+)
+55,4,298.1,7.3,11,1.0,1.0,aspartate ammonia-lyase | fumarate hydratase | glutamate dehydrogenase | malate dehydrogenase and aspartate aminotransferase
+121,3,298.15,7.45,23,1.0,1.0,NAD(P)+ transhydrogenase | alcohol dehydrogenase
+103,3,310.15,7.0,19,1.0,1.0,glyceraldehyde-3-phosphate dehydrogenase | glyceraldehyde-3-phosphate dehydrogenase and phosphoglycerate kinase | phosphoglycerate kinase
+102,3,298.15,7.4,2,1.0,1.0,aconitate hydratase
+124,4,298.15,7.45,5,1.0,1.0,D-xylulose reductase | NAD(P)+ transhydrogenase | aldehyde reductase | xylose isomerase
+126,3,298.15,7.85,7,1.0,1.0,L-lactate dehydrogenase | lactate-malate transhydrogenase | malate dehydrogenase
+140,4,298.15,7.85,9,1.0,1.0,glyoxylate reductase | glyoxylate reductase (NADP+) | homoserine dehydrogenase
+162,3,310.15,7.0,7,1.0,1.0,fructose-biphosphate aldolase | fructose-biphosphate aldolase and triose-phosphate isomerase | triose-phosphate isomerase

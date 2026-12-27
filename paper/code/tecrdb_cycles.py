@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cycles of published equilibrium constants: enumeration, matching and largest refused factor.
+"""Cycles of published equilibrium constants: enumeration, matching and required error factor.
 
 Input: tecrdb.csv from training-data.zip of the Zenodo record 10.5281/zenodo.25105599.
 Usage: python3 tecrdb_cycles.py path/to/tecrdb.csv
@@ -72,7 +72,8 @@ for ci, c in enumerate(allc):
         lo = sum(s*(m.lnK.min() if s > 0 else m.lnK.max()) for s, m in zip(w, iv)); hi = sum(s*(m.lnK.max() if s > 0 else m.lnK.min()) for s, m in zip(w, iv))
         gap = 0.0 if lo <= 0 <= hi else min(abs(lo), abs(hi))
         if best is None or (gap, T0, p0) < best[:3]: best = (gap, T0, p0, iv)
-    if best: rows.append(dict(cycle=ci, size=len(c), T=best[1], pH=best[2], closure_gap=math.exp(best[0]), largest_refused_factor=math.exp(best[0]/len(c)), enzymes=" | ".join(sorted({m.enzyme_name.iloc[0] for m in best[3]}))))
-T = pd.DataFrame(rows).sort_values("largest_refused_factor", ascending=False); print("cycles with a matched condition:", len(T))
-for f in (1.25, 1.5, 2.0, 3.0): print("refused at factor", f, ":", int((T.largest_refused_factor > f).sum()))
+    if best: rows.append(dict(cycle=ci, size=len(c), T=best[1], pH=best[2], closure_gap=math.exp(best[0]), required_error_factor=math.exp(best[0]/len(c)), enzymes=" | ".join(sorted({m.enzyme_name.iloc[0] for m in best[3]}))))
+T = pd.DataFrame(rows).sort_values("required_error_factor", ascending=False); print("cycles with a matched condition:", len(T))
+print("cycles that close within the ranges of their records:", int((T.closure_gap <= 1).sum()), "| that fail to close:", int((T.closure_gap > 1).sum()))
+print("required error factor (n-th root of the closure gap) above 10**0.15:", int((T.required_error_factor > 10**0.15).sum()), "| largest:", round(float(T.required_error_factor.max()), 4))
 T.to_csv("tecrdb_cycles_all_matched.csv", index=False)

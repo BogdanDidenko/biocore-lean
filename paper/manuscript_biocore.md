@@ -8,7 +8,7 @@
 
 ## Abstract
 
-Much published biochemical data must obey three elementary laws: atoms and charge are conserved, reactions run down the Gibbs energy, and Gibbs energy is a function of state. BioCore is a library for the proof assistant Lean 4 that states these laws as definitions and proves general theorems about them. From a published file or table we write a short statement with exact numbers and stated assumptions. Lean checks its proof, which covers every value of the quantities left open, such as chemical potentials. We apply it to three kinds of object. Four metabolic model files permit cycles whose only net effect is making ATP; whenever ATP hydrolysis runs downhill or is at equilibrium, at least one reaction of each cycle fails to run downhill. Of 28 cycles of published enzyme equilibrium constants comparable at one temperature and pH, eleven fail to multiply to one even when each constant may be wrong by a factor 1.5 beyond the range of its records; five fail even at a factor 3. In four rows of binding tables, the printed Gibbs energy differs from the value that the printed dissociation constant gives for one-site binding at a standard concentration of 1 mol/L.
+Much published biochemical data must obey three elementary laws: atoms and charge are conserved, reactions run down the Gibbs energy, and Gibbs energy is a function of state. BioCore is a library for the proof assistant Lean 4 that states these laws as definitions and proves general theorems about them. From a published file or table we write a short statement with exact numbers and stated assumptions. Lean checks its proof, which covers every value of the quantities left open, such as chemical potentials. We apply it to three kinds of object. Four metabolic model files permit cycles whose only net effect is making ATP; whenever ATP hydrolysis runs downhill or is at equilibrium, at least one reaction of each cycle fails to run downhill. Of 28 cycles of published enzyme equilibrium constants comparable at one temperature and pH, 18 fail to multiply to one within the ranges of their records; two theorems per cycle bracket the error that one of its constants must carry, up to a factor 5.47. In four rows of binding tables, the printed Gibbs energy differs from the value that the printed dissociation constant gives for one-site binding at a standard concentration of 1 mol/L.
 
 **Keywords:** proof assistant; thermodynamic consistency; metabolic models; energy-generating cycles; equilibrium constants; conservation laws
 
@@ -34,7 +34,7 @@ The published formal proofs in chemistry that we found concern theory or softwar
 
 ### 1.3 Contributions and results
 
-We describe BioCore, a library for the proof assistant Lean [9] (section 2), a route from a published file or table to a small checked statement (section 3), and examples from published data (section 4). The examples give three results. Each of four published model files (Recon 1, iLB1027_lipid, iLB1025 and iJN746) permits an ATP-generating cycle, and no chemical potentials with ATP hydrolysis downhill or at equilibrium let all its reactions run downhill. Eleven cycles of published enzyme equilibrium constants are inconsistent even if each constant may be wrong by a factor 1.5, and five of them also at a factor 3. Four rows of binding tables print a Gibbs energy that differs from the value that the constant beside it gives for one-site binding, at every temperature in a wide range.
+We describe BioCore, a library for the proof assistant Lean [9] (section 2), a route from a published file or table to a small checked statement (section 3), and examples from published data (section 4). The examples give three results. Each of four published model files (Recon 1, iLB1027_lipid, iLB1025 and iJN746) permits an ATP-generating cycle, and no chemical potentials with ATP hydrolysis downhill or at equilibrium let all its reactions run downhill. Eighteen cycles of published enzyme equilibrium constants fail to close within the ranges of their records; for each, a refusal and a witness bracket the error factor that at least one constant must carry, which runs from 1.006 to 5.47. Four rows of binding tables print a Gibbs energy that differs from the value that the constant beside it gives for one-site binding, at every temperature in a wide range.
 
 ## 2. The library
 
@@ -86,7 +86,7 @@ Table 1 lists the main theorems, and figure 1 shows which laws they use and wher
 
 ![Figure 1](figures/fig3_theorem_map.png)
 
-**Figure 1.** The main theorems of the library, the laws on which they rest, and the examples that apply them. Rows are thirteen theorems of table 1; the five further rows of that table are variants of these. A filled circle marks a law that the theorem uses; an open circle marks a law outside it. In the last row the filled circle stands for the relation between Gibbs energy and equilibrium constant. A square marks a theorem from which refusals of section 4 follow. The cycles of constants have two squares: the spontaneous loop for all refusals, and the cycle criterion with bounds for the worked example of section 4.2.2.
+**Figure 1.** The main theorems of the library, the laws on which they rest, and the examples that apply them. Rows are thirteen theorems of table 1; the five further rows of that table are variants of these. A filled circle marks a law that the theorem uses; an open circle marks a law outside it. In the last row the filled circle stands for the relation between Gibbs energy and equilibrium constant. A square marks a theorem from which refusals of section 4 follow. The cycles of constants have two squares: the spontaneous loop for all refusals, and the cycle criterion with bounds, which fixes the required error factor (section 4.2.1) and gives a second proof of the worked example (table 6).
 
 The loop characterisation and Farkas' lemma, the standard result that a system of linear inequalities has either a solution or a certificate that it has none, rest on proofs imported from ATLAS, a public Lean library of formalised mathematics [10]. BioCore connects them to the definitions above and derives the versions with bounds.
 
@@ -104,7 +104,7 @@ The loop characterisation and Farkas' lemma, the standard result that a system o
 
 ### 2.4 Size and build
 
-BioCore is written for Lean 4.36.0 and version 4.36.0 of the mathematical library Mathlib [11]. The core has 33 source files and 168 named theorems. Beside it, the repository holds statements on data copied from public databases, among them 18,601 reactions of Rhea, a database of biochemical reactions [12] (18,595 balanced and 6 unbalanced), and a set of tests, which includes the examples of section 4. The axiom check covers 20,732 theorems, most of them generated statements about single Rhea reactions. One command compiles everything and runs the checks. [TO DO: give the identifier of the released commit]
+BioCore is written for Lean 4.36.0 and version 4.36.0 of the mathematical library Mathlib [11]. The core has 33 source files and 168 named theorems. Beside it, the repository holds statements on data copied from public databases, among them 18,601 reactions of Rhea, a database of biochemical reactions [12] (18,595 balanced and 6 unbalanced), and a set of tests, which includes the examples of section 4. The axiom check covers 20,997 theorems, most of them generated statements about single Rhea reactions. One command compiles everything and runs the checks. [TO DO: give the identifier of the released commit]
 
 ## 3. From a published object to a theorem
 
@@ -129,7 +129,7 @@ The kernel guarantees that the conclusion follows from the premises. Three other
 
 **The file reader.** A misread number leads to a correct theorem about the wrong data. We therefore compare the output of the file reader with a second, independent program or with another published form of the same object.
 
-**The premises.** Whether a constant may be wrong by a factor 1.5 is a question of biochemistry, for the person who reads the theorem to judge.
+**The premises.** Whether a premise holds is a question of biochemistry, for the person who reads the theorem to judge: for example, whether records taken within 0.15 pH units of each other may be compared as records at one pH.
 
 **The statement.** The formal statement must match its description in words. The definitions behind the examples are therefore few, and each source file describes its statements in words.
 
@@ -231,57 +231,66 @@ theorem refused (μ : Fin 12 → ℝ) (hATP : 0 ≤ (fun i => (net i : ℝ)) ⬝
 
 ### 4.2 Cycles of published equilibrium constants
 
-#### 4.2.1 Data, matching and error factors
+#### 4.2.1 Data, matching and the required error
 
 We ask whether the constants published for the reactions of a cycle multiply to one, as the Wegscheider conditions require. The database Thermodynamics of Enzyme-Catalyzed Reactions is a collection of apparent equilibrium constants *K*′ [24,25], that is, constants at a stated pH, written for the total concentrations of all ionic forms. We used its re-curated table, which is distributed with the training data of the program equilibrator-estimator [26]. Of its 4,013 records, 3,975 give an apparent equilibrium constant, a pH and a temperature. Counting a reaction and its reverse as one, they cover 500 reactions.
 
 We looked for cycles of three or four different reactions in which each runs once, forwards or backwards, and which contain no smaller cycle. There are 164 of them, 40 of three reactions and 124 of four. In the product around a cycle, the constant of a reaction that runs backwards is inverted.
 
-The constants of a cycle can be compared only at one common condition. The temperature and pH of one record of the cycle serve as the reference condition, and the records of each reaction within 2.5 K and 0.15 pH units of it (limits included) are matched to it. For 28 cycles there is at least one condition at which every reaction has a matched record. Where several conditions qualify, we used the one at which the constants come closest to closing, which is the choice most favourable to the data; of equally close conditions, the one with the lowest temperature and then the lowest pH. The interval of a reaction runs from its smallest to its largest matched constant, so disagreement between laboratories widens the interval and makes a refusal harder.
+The constants of a cycle can be compared only at one common condition. The temperature and pH of one record of the cycle serve as the reference condition, and the records of each reaction within 2.5 K and 0.15 pH units of it (limits included) are matched to it. For 28 cycles there is at least one condition at which every reaction has a matched record. Where several conditions qualify, we used the one at which the constants come closest to closing, which is the choice most favourable to the data; of equally close conditions, the one with the lowest temperature and then the lowest pH. The interval of a reaction runs from its smallest to its largest matched constant, so disagreement between laboratories widens the interval and makes a refusal harder. The records print no uncertainty, and we assume none.
 
-The records print no uncertainty. We therefore allow each constant to be wrong by an *error factor*: the true constant lies in the interval of its reaction, widened on each side by this factor. The error factor written into a theorem is its *tolerance factor*, and we use two values, 1.5 and 3. For a constant that depends on one proton, a pH difference of 0.15 changes it by a factor 10<sup>0.15</sup> = 1.41. The smaller tolerance factor covers this, and the larger covers it together with a further factor of about 2.1 of experimental error.
+The *closure gap* of a cycle is the factor by which the product of the constants misses one when the most favourable value is taken from each interval. Ten of the 28 cycles have no gap: values within the intervals multiply to one. For the other 18, the cycle closes only if some constant lies outside the interval of its records.
 
-The *closure gap* of a cycle is the factor by which the product of the constants misses one when the most favourable value is taken from each interval of matched records, before any widening. A cycle of *n* reactions is refused exactly when its closure gap exceeds the *n*-th power of the error factor. The *largest refused error factor* is therefore the *n*-th root of the closure gap.
+How far outside follows from the law alone. Suppose that every constant may lie outside its interval by a factor of at most *f*, so that each interval is widened on both sides by *f*. By the cycle criterion with bounds (table 1), a cycle of *n* reactions then closes exactly when *f*<sup>*n*</sup> reaches the closure gap. The *n*-th root of the closure gap is therefore the *required error factor* of the cycle: unless at least one of its constants lies outside the interval of its records by this factor or more, the constants cannot be those of one set of species. No tolerance is chosen. For each of the 18 cycles two Lean statements bracket the number from the data: the constants are refused when the intervals are widened by a factor just below it, and a witness shows them consistent at a factor just above. The two factors differ by 0.01 or 0.02.
 
-#### 4.2.2 A worked example, refused and consistent
+One comparison helps to read these numbers. For a constant that depends on one proton, the pH window of 0.15 corresponds to a factor 10<sup>0.15</sup> = 1.41.
 
-Four records at 298.15 K and pH 7.9 to 8.02 form a cycle that shows both verdicts (figure 4). They are the constants for the oxidation of 2-propanol to acetone and of homoserine to aspartate 4-semialdehyde, each with NAD and with NADP. For either substrate, the constant with NAD divided by the constant with NADP is the constant of one and the same reaction, NAD + NADPH = NADH + NADP. The records for 2-propanol give 0.962 for it and those for homoserine give 14.0, a factor 14.5 apart.
+#### 4.2.2 A worked example
+
+Four records at 298.15 K and pH 7.9 to 8.02 form a cycle that shows both statements (figure 4). They are the constants for the oxidation of 2-propanol to acetone and of homoserine to aspartate 4-semialdehyde, each with NAD and with NADP. For either substrate, the constant with NAD divided by the constant with NADP is the constant of one and the same reaction, NAD + NADPH = NADH + NADP. The records for 2-propanol give 0.962 for it and those for homoserine give 14.0, a factor 14.5 apart.
 
 ![Figure 4](figures/fig5_worked_cycle.png)
 
 **Figure 4.** A cycle of four published equilibrium constants. Each row divides the recorded constant with NAD by the recorded constant with NADP and so gives a value for the constant of NAD + NADPH = NADH + NADP. Grey codes are the database's codes of the sources.
 
-If each constant may be wrong by a factor 1.5, four constants together can absorb a factor 1.5⁴ = 5.06, less than 14.5, and the records are refused. The library proves this in two ways: from the cycle criterion with bounds, and from the theorem on a spontaneous loop. The second proof has a physical reading. It names a composition at which, for all constants within the bounds, every reaction of the cycle would run downhill, so that the cycle would turn spontaneously without net conversion.
+The closure gap is 14.5 and the cycle has four reactions, so its required error factor is the fourth root of 14.5, which is 1.952. Lean checks both sides of this number. If each constant may lie outside its record by a factor 1.95, four constants together absorb 1.95⁴ = 14.46, just less than the gap, and the records are refused. The proof uses the theorem on a spontaneous loop and has a physical reading. It names a composition at which, for all constants within the bounds, every reaction of the cycle would run downhill, so that the cycle would turn spontaneously without net conversion.
 
-At an error factor of 4 the verdict changes, because four constants can then absorb a factor 4⁴ = 256. A checked witness reproduces all four constants within these wider bounds.
+At a factor 1.96 the four constants absorb 1.96⁴ = 14.76, and a checked witness gives values for the eight species that reproduce all four constants within the widened intervals. At least one of the four published constants is therefore off by a factor of more than 1.95, and a factor 1.96 is enough to reconcile them. Which constant it is, the law cannot say.
 
-#### 4.2.3 The refused cycles
+#### 4.2.3 The cycles that fail to close
 
-Table 4 and figure 5 show the refused cycles among those with a matched condition. Each refusal follows from the theorem on a spontaneous loop.
+Table 4 and figure 5 show the 18 cycles with a closure gap. Their required error factors run from 1.006 to 5.47; in eleven cycles the factor exceeds 1.41, the effect of the pH window on a constant with one proton. Each refusal follows from the theorem on a spontaneous loop, and each witness is a list of species values that Lean checks against the definition.
 
-**Table 4.** The eleven cycles refused at a tolerance factor of 1.5, ordered by the largest refused error factor. The first five are also refused at 3, by a second theorem each. Sources are the codes of the database, which begin with the year. "Records" counts the matched records of all reactions of the cycle. Largest refused error factors are rounded down.
+**Table 4.** The 18 cycles that fail to close within the intervals of their matched records, ordered by the required error factor. The last number column gives the two factors of the Lean statements, which enclose the required error factor: the cycle is refused at the first and consistent at the second; 1.00 means the intervals without widening. Sources are the codes of the database, which begin with the year. The number of matched records of all reactions of the cycle follows the sources. "Gap" is the closure gap.
 
-| Cycle and its reactions | *T* (K), pH | Records | Sources | Closure gap | Largest refused error factor | Name in Lean |
-|---|---|---|---|---|---|---|
-| **Glutamate and homoserine dehydrogenases, NAD and NADP.** Glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; the same with NADP; homoserine + NAD = aspartate 4-semialdehyde + NADH; the same with NADP | 298.15, 7.9 | 6 | 38EUL/ADL; 55BLA/WRI3; 59FRI | 898 | 5.47 | `Cycle54` |
-| **ATP hydrolysis, adenylate kinase and two ADP-glucose reactions.** ATP + H₂O = ADP + phosphate; 2 ADP = AMP + ATP; ADP-glucose + H₂O = glucose 1-phosphate + AMP; ADP + glucose 1-phosphate = ADP-glucose + phosphate | 297.15, 7.0 | 8 | 00ROD/BAR; 06MCC/ARA; 61ATK/BUR; 83KHO/KAR; 85FAG/DEW; 91TEW/GOL2 | 509 | 4.75 | `Cycle26` |
-| **ATP sulfurylase, pyrophosphatase and their sum.** ATP + sulfate = adenosine 5′-phosphosulfate + pyrophosphate; pyrophosphate + H₂O = 2 phosphate; ATP + sulfate + H₂O = 2 phosphate + adenosine 5′-phosphosulfate | 303, 7.4 | 7 | 58WIL/BAN; 74FLO/FLE; 86DAL/REN | 65.3 | 4.02 | `Cycle29` |
-| **Glutamate dehydrogenases and glyoxylate reductases, NAD and NADP.** Glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; the same with NADP; glycolate + NAD = glyoxylate + NADH; the same with NADP | 298.15, 7.92 | 17 | 38EUL/ADL; 55ZEL; 59FRI; 66CAR/HUL; 68KOH/JAK2 | 92.9 | 3.10 | `Cycle48` |
-| **Alanine and glutamate dehydrogenases, alanine transaminase.** Alanine + NAD + H₂O = pyruvate + NADH + ammonia; glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; alanine + 2-oxoglutarate = pyruvate + glutamate | 298.15, 7.9 | 7 | 38EUL/ADL; 60PIE/WIA; 65BUL/HAN; 81GRI/CLE | 27.9 | 3.03 | `Cycle40` |
-| **Phosphoserine and pyrophosphate hydrolysis.** Pyrophosphate + H₂O = 2 phosphate; phosphoserine + H₂O = serine + phosphate; pyrophosphate + serine = phosphate + phosphoserine | 308.15, 7.8 | 70 | 72CAG/FRI; 82DEM; 84DEM; 89ROM/DEM | 13.8 | 2.39 | `Cycle77` |
-| **2-Propanol and homoserine dehydrogenases, NAD and NADP.** 2-Propanol + NAD = acetone + NADH; the same with NADP; homoserine + NAD = aspartate 4-semialdehyde + NADH; the same with NADP | 298.15, 7.9 | 4 | 03KIN; 55BLA/WRI3; 80COO/BLA | 14.5 | 1.95 | `Cycle154` |
-| **Transhydrogenase and 4-hydroxybutanoate dehydrogenases.** NADH + NADP = NAD + NADPH; 4-hydroxybutanoate + NAD = 4-oxobutanoate + NADH; 4-oxobutanoate + NADPH = 4-hydroxybutanoate + NADP | 298.15, 6.99 | 3 | 60NIR/JAK; 77VEE/KRU; 85HEA/CHU | 5.92 | 1.80 | `Cycle122` |
-| **2-Propanol and 4-hydroxybutanoate dehydrogenases.** 2-Propanol + NAD = acetone + NADH; the same with NADP; 4-hydroxybutanoate + NAD = 4-oxobutanoate + NADH; 4-oxobutanoate + NADPH = 4-hydroxybutanoate + NADP | 298.15, 7.14 | 10 | 03KIN; 52BUR; 53BUR/WIL; 60NIR/JAK; 85HEA/CHU | 7.44 | 1.65 | `Cycle153` |
-| **Glutamate dehydrogenases and glutathione reductases, NAD and NADP.** Glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; the same with NADP; 2 reduced glutathione + NAD = oxidised glutathione + NADH; the same with NADP | 311.15, 6.9 | 7 | 63SCO/DUN; 64ROS/RAP; 67ENG/DAL; 68VEE | 7.11 | 1.63 | `Cycle49` |
-| **Malate dehydrogenase and aspartate transaminase.** Glutamate + malate + NAD = aspartate + 2-oxoglutarate + NADH; malate + NAD = oxaloacetate + NADH; aspartate + 2-oxoglutarate = oxaloacetate + glutamate | 298.15, 7.37 | 4 | 37EUL/ADL; 53KRE2; 66BER/MOE; 80PET/AMI | 3.79 | 1.55 | `Cycle127` |
+| Cycle and its reactions | *T*, pH | Sources | Gap | Required error factor, between | Name in Lean |
+|---|---|---|---|---|---|
+| **Glutamate and homoserine dehydrogenases, NAD and NADP.** Glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; the same with NADP; homoserine + NAD = aspartate 4-semialdehyde + NADH; the same with NADP | 298.15 K pH 7.9 | 38EUL/ADL; 55BLA/WRI3; 59FRI (6 records) | 898 | 5.47–5.48 | `Cycle54` |
+| **ATP hydrolysis, adenylate kinase and two ADP-glucose reactions.** ATP + H₂O = ADP + phosphate; 2 ADP = AMP + ATP; ADP-glucose + H₂O = glucose 1-phosphate + AMP; ADP + glucose 1-phosphate = ADP-glucose + phosphate | 297.15 K pH 7.0 | 00ROD/BAR; 06MCC/ARA; 61ATK/BUR; 83KHO/KAR; 85FAG/DEW; 91TEW/GOL2 (8 records) | 509 | 4.74–4.76 | `Cycle26` |
+| **ATP sulfurylase, pyrophosphatase and their sum.** ATP + sulfate = adenosine 5′-phosphosulfate + pyrophosphate; pyrophosphate + H₂O = 2 phosphate; ATP + sulfate + H₂O = 2 phosphate + adenosine 5′-phosphosulfate | 303 K pH 7.4 | 58WIL/BAN; 74FLO/FLE; 86DAL/REN (7 records) | 65.3 | 4.02–4.03 | `Cycle29` |
+| **Glutamate dehydrogenases and glyoxylate reductases, NAD and NADP.** Glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; the same with NADP; glycolate + NAD = glyoxylate + NADH; the same with NADP | 298.15 K pH 7.92 | 38EUL/ADL; 55ZEL; 59FRI; 66CAR/HUL; 68KOH/JAK2 (17 records) | 92.9 | 3.10–3.11 | `Cycle48` |
+| **Alanine and glutamate dehydrogenases, alanine transaminase.** Alanine + NAD + H₂O = pyruvate + NADH + ammonia; glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; alanine + 2-oxoglutarate = pyruvate + glutamate | 298.15 K pH 7.9 | 38EUL/ADL; 60PIE/WIA; 65BUL/HAN; 81GRI/CLE (7 records) | 27.9 | 3.03–3.04 | `Cycle40` |
+| **Phosphoserine and pyrophosphate hydrolysis.** Pyrophosphate + H₂O = 2 phosphate; phosphoserine + H₂O = serine + phosphate; pyrophosphate + serine = phosphate + phosphoserine | 308.15 K pH 7.8 | 72CAG/FRI; 82DEM; 84DEM; 89ROM/DEM (70 records) | 13.8 | 2.39–2.40 | `Cycle77` |
+| **2-Propanol and homoserine dehydrogenases, NAD and NADP.** 2-Propanol + NAD = acetone + NADH; the same with NADP; homoserine + NAD = aspartate 4-semialdehyde + NADH; the same with NADP | 298.15 K pH 7.9 | 03KIN; 55BLA/WRI3; 80COO/BLA (4 records) | 14.5 | 1.95–1.96 | `Cycle154` |
+| **Transhydrogenase and 4-hydroxybutanoate dehydrogenases.** NADH + NADP = NAD + NADPH; 4-hydroxybutanoate + NAD = 4-oxobutanoate + NADH; 4-oxobutanoate + NADPH = 4-hydroxybutanoate + NADP | 298.15 K pH 6.99 | 60NIR/JAK; 77VEE/KRU; 85HEA/CHU (3 records) | 5.92 | 1.80–1.81 | `Cycle122` |
+| **2-Propanol and 4-hydroxybutanoate dehydrogenases.** 2-Propanol + NAD = acetone + NADH; the same with NADP; 4-hydroxybutanoate + NAD = 4-oxobutanoate + NADH; 4-oxobutanoate + NADPH = 4-hydroxybutanoate + NADP | 298.15 K pH 7.14 | 03KIN; 52BUR; 53BUR/WIL; 60NIR/JAK; 85HEA/CHU (10 records) | 7.44 | 1.65–1.66 | `Cycle153` |
+| **Glutamate dehydrogenases and glutathione reductases, NAD and NADP.** Glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; the same with NADP; 2 reduced glutathione + NAD = oxidised glutathione + NADH; the same with NADP | 311.15 K pH 6.9 | 63SCO/DUN; 64ROS/RAP; 67ENG/DAL; 68VEE (7 records) | 7.11 | 1.63–1.64 | `Cycle49` |
+| **Malate dehydrogenase and aspartate transaminase.** Glutamate + malate + NAD = aspartate + 2-oxoglutarate + NADH; malate + NAD = oxaloacetate + NADH; aspartate + 2-oxoglutarate = oxaloacetate + glutamate | 298.15 K pH 7.37 | 37EUL/ADL; 53KRE2; 66BER/MOE; 80PET/AMI (4 records) | 3.79 | 1.55–1.56 | `Cycle127` |
+| **Hypoxanthine phosphoribosyltransferase with hypoxanthine and guanine.** Hypoxanthine + 5-phosphoribosyl diphosphate = IMP + pyrophosphate; guanine + 5-phosphoribosyl diphosphate = GMP + pyrophosphate; GMP + hypoxanthine = IMP + guanine | 310.15 K pH 7.4 | 82SAL/GIA; 92KIM/KIN (3 records) | 2.63 | 1.38–1.39 | `Cycle158` |
+| **D-Alanine 2-hydroxymethyltransferase with two substrates.** 2-Methylserine + tetrahydrofolate = 5,10-methylenetetrahydrofolate + D-alanine + H₂O; 2-hydroxymethylserine + tetrahydrofolate = 5,10-methylenetetrahydrofolate + D-serine + H₂O; 2-methylserine = D-alanine + formaldehyde; 2-hydroxymethylserine = D-serine + formaldehyde | 311.15 K pH 7.5 | 62WIL/SNE (4 records) | 2.67 | 1.27–1.28 | `Cycle100` |
+| **Glutamate and methylenetetrahydrofolate dehydrogenases, NAD and NADP.** Glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; the same with NADP; 5,10-methylenetetrahydrofolate + NAD = 5,10-methenyltetrahydrofolate + NADH; the same with NADP | 300.15 K pH 6.79 | 67ENG/DAL; 67UYE/RAB; 84RAG/LJU (27 records) | 1.96 | 1.18–1.19 | `Cycle51` |
+| **Purine and pyrimidine nucleoside phosphorylases.** 5-Methyluridine + phosphate = thymine + ribose 1-phosphate; inosine + thymine = 5-methyluridine + hypoxanthine; inosine + phosphate = hypoxanthine + ribose 1-phosphate | 311.15 K pH 7.0 | 63DEV/GOU; 75JEN/NYG; 82SAL/JOR; 91HOR/UEH; 92KIM/KIN (6 records) | 1.26 | 1.07–1.09 | `Cycle11` |
+| **2-Propanol dehydrogenases and glyoxylate reductases, NAD and NADP.** Glycolate + NAD = glyoxylate + NADH; the same with NADP; 2-propanol + NAD = acetone + NADH; the same with NADP | 298.15 K pH 7.85 | 03KIN; 55ZEL; 66CAR/HUL; 68KOH/JAK2; 80COO/BLA (13 records) | 1.16 | 1.03–1.04 | `Cycle138` |
+| **Glutamate and 4-hydroxybutanoate dehydrogenases, NAD and NADP.** Glutamate + NAD + H₂O = 2-oxoglutarate + NADH + ammonia; the same with NADP; 4-hydroxybutanoate + NAD = 4-oxobutanoate + NADH; 4-oxobutanoate + NADPH = 4-hydroxybutanoate + NADP | 300.15 K pH 7.06 | 38EUL/ADL; 53OLS/ANF; 60NIR/JAK; 67ENG/DAL; 85HEA/CHU (42 records) | 1.08 | 1.02–1.03 | `Cycle53` |
+| **Hydrolysis of fructose phosphates.** Fructose 1,6-bisphosphate + H₂O = fructose 6-phosphate + phosphate; fructose 6-phosphate + H₂O = fructose + phosphate; fructose 1-phosphate + H₂O = fructose + phosphate; fructose 1,6-bisphosphate + H₂O = fructose 1-phosphate + phosphate | 311.15 K pH 5.8 | 49MEY/GRE (4 records) | 1.03 | 1.00–1.01 | `Cycle88` |
 
 ![Figure 5](figures/fig4_cycle_factors.png)
 
-**Figure 5.** Largest refused error factor of each cycle of table 4, on a logarithmic axis. Each line spans the error factors at which the cycle is refused. Dashed lines mark the two tolerance factors; filled circles lie beyond the larger one, open diamonds between the two. The shaded band shows the effect of the pH matching window on one constant (section 4.2.1).
+**Figure 5.** Required error factor of each cycle of table 4, on a logarithmic axis. Each line spans the factors at which the cycle is refused, and the circle marks the factor at which it becomes consistent. The shaded band shows the effect of the pH matching window on a constant with one proton (section 4.2.1).
 
 The cycle of ATP sulfurylase and pyrophosphatase shows how the intervals work. The four matched constants for the hydrolysis of pyrophosphate run from 980 to 3,300. The most favourable of them, 980, multiplied by 4 × 10⁻⁸ for the sulfurylase, is still 65 times the recorded constant of the summed reaction (6 × 10⁻⁷).
 
-A cycle can be refused even when the records of one reaction scatter widely. In the cycle of glutamate dehydrogenases and glyoxylate reductases, the eight matched constants of the reaction of glycolate with NAD span a factor of about 560. This cycle and that of alanine and glutamate dehydrogenases are refused at the larger tolerance factor by a small margin: their largest refused error factors exceed 3 by only 3 % and 1 %.
+A cycle can fail to close even when the records of one reaction scatter widely. In the cycle of glutamate dehydrogenases and glyoxylate reductases, the eight matched constants of the reaction of glycolate with NAD span a factor of about 560, and the required error factor is still 3.10. Two cycles of the table rest on a single source each, so their gaps lie within one article.
 
 ### 4.3 Printed Gibbs energies against the constant beside them
 
@@ -311,19 +320,21 @@ Table 6 gives the statement and its place in the repository for each group of ex
 | Published object | Laws used | Statement refused | Declared premises | Lean file and theorems |
 |---|---|---|---|---|
 | Model files of table 2 | direction and state functions for the refusal; conservation for the balance of each reaction | the rates of the ATP-generating cycle | ATP hydrolysis in the cytosol is downhill or at equilibrium | `ModelEnergyCycles.lean`; `conserved`, `rates_allowed`, `net_eq`, `refused` under the names `Recon1`, `ILB1027_lipid`, `ILB1025`, `IJN746` |
-| Cycles of table 4 | state functions and direction; conservation, because the cycle leaves every amount unchanged | the constants of each cycle, taken together | the tolerance factor; one temperature and pH for all constants of a cycle | `TecrdbLoops.lean`; `refused` and `refused3` under the names of table 4 |
-| Worked example of section 4.2.2 | the same | the same, with a proof of consistency at an error factor of 4 | the same | `TecrdbCycles.lean`; `refused`, `refused_by_cycle`, `wide_admissible` |
+| Cycles of table 4 | state functions and direction; conservation, because the cycle leaves every amount unchanged | the constants of each cycle, taken together, within intervals widened by the lower factor of table 4; a witness shows consistency at the upper factor | one temperature and pH for all constants of a cycle | `TecrdbLoops.lean`; `refused` and `consistent` under the names of table 4 |
+| Worked example of section 4.2.2, earlier hand-written version | the same | the same constants with wider margins: refused at a factor 1.5 by two routes, the spontaneous loop and the cycle criterion with bounds; consistent at a factor 4 | the same | `TecrdbCycles.lean`; `refused`, `refused_by_cycle`, `wide_admissible` |
 | Binding rows of table 5 | relation Δ*G* = *RT* ln *K* | the printed Δ*G* together with the printed *K*<sub>d</sub> | standard state 1 mol/L; one binding site; the bounds of table 5 | `BindingTables.lean`; `brca2_kif2c`, `e6ap_row1`, `gm_pp1_row2`, `h2a_h2b_nrp1` |
 
 ## 5. What the proofs add
 
-The formal statement adds four things to the arithmetic that finds an inconsistency.
+The formal statement adds five things to the arithmetic that finds an inconsistency.
 
 **Explicit premises.** Beyond the laws and the data read from the file, the refusal of an ATP-generating cycle rests on one assumption, and the theorem names it, together with the reactions and their directions. A curator can read from it that blocking any one of these reactions in its direction removes this cycle; other cycles may remain.
 
 **Statements about every case.** The random assignments of figure 3 are a sample; the theorem for Recon 1 covers all assignments that meet the premise. The ceiling on a coupled yield holds for every network, known or unknown.
 
 **Exact arithmetic.** In the statements on models all balances are exact, so the conclusion is independent of solver settings.
+
+**Verdicts in both directions.** For each cycle of table 4 a refusal and a witness enclose the required error factor. The number is fixed by the data and two checked statements, without a tolerance chosen by the analyst.
 
 **Reuse.** The general theorems were proved once. One of them, on the spontaneous loop, gives every refusal of table 4; each cycle adds only its data, its certificate and its premises.
 
@@ -347,13 +358,13 @@ The formal statement adds four things to the arithmetic that finds an inconsiste
 
 **Scope of the model test.** The test covers ATP in the cytosol only, without other energy carriers or the proton gradient. The four files come from a limited first run and give no estimate of how frequent such cycles are. [TO DO: list in the supplement all files tested, with the outcome of each, and the four further files used to check the file reader]
 
-**Conditions and independence of the equilibrium constants.** Apparent constants also depend on ionic strength and free magnesium, which are mostly not recorded and are not corrected for. The constants are used as the database gives them. [TO DO: check conventions and units in the original articles for the cycles refused at the larger tolerance factor] Three of these cycles share records: the same three constants for glutamate with NAD, all from one source, enter each of them.
+**Conditions and independence of the equilibrium constants.** Apparent constants also depend on ionic strength and free magnesium, which are mostly not recorded and are not corrected for. The constants are used as the database gives them. [TO DO: check conventions and units in the original articles for the five cycles with the largest required error factors] Three of these five cycles share records: the same three constants for glutamate with NAD, all from one source, enter each of them.
 
 **Source of the printed values.** The binding rows were taken from PubMed Central and await comparison with the publisher's version. Other explanations remain possible: a different binding model, standard state or unit, a constant from another method, or a character changed in the conversion of the text. [TO DO: compare the four rows with the version of record and read the source articles in full]
 
 **Independence of the checks.** The same AI assistant wrote the code that recomputed the numbers in the Lean statements, the file reader, the search and the proofs. An independent repetition by other people is still to be done.
 
-**Prior art.** For two quantities we found no published count: cycles in the enzyme database that fail to close at a stated error factor, and binding tables whose entries contradict each other. Our statements that we found no earlier publication rest on two literature searches, which did not cover quality tests of metabolic models or the curation of binding databases.
+**Prior art.** For two quantities we found no published count: cycles in the enzyme database that fail to close, and binding tables whose entries contradict each other. Our statements that we found no earlier publication rest on two literature searches, which did not cover quality tests of metabolic models or the curation of binding databases.
 
 ## 7. Outlook
 
@@ -361,7 +372,7 @@ The formal statement adds four things to the arithmetic that finds an inconsiste
 
 *Kinetic models.* A kinetic model implies an equilibrium constant for each reversible reaction. The Wegscheider conditions (table 1) then decide whether the constants of the model are consistent.
 
-*Correction to a common pH.* If the equilibrium constants of a cycle are first converted to one pH, the error factor has to cover experimental error only. The cycles of table 4 that are not refused at the larger tolerance factor can then be tested against the experimental error alone.
+*Correction to a common pH.* If the equilibrium constants of a cycle are first converted to one pH, the matching window for pH is no longer needed, and the required error factor of a cycle then reflects experimental error alone.
 
 *Formulas, masses and compositions.* An earlier screening of printed formulas against the masses and elemental compositions beside them, made with a separate program, is left to a separate report.
 
@@ -373,7 +384,7 @@ This work used only published articles, databases and model files. It involved n
 
 ### Data accessibility
 
-The BioCore library is public in the repository [https://github.com/BogdanDidenko/biocore-lean](https://github.com/BogdanDidenko/biocore-lean). [TO DO: publish the commits that contain the examples of section 4 and this manuscript] The folder `paper/data` holds the table of ATP-generating cycles with the SHA-256 hash of each model file, the table of the refused cycles of equilibrium constants, and the table of all cycles with a matched condition. The records used, and the hash of their source archive, are listed in the Lean file of these cycles (table 6). The folder `paper/code` holds the file reader with the test for ATP-generating cycles, and the program that enumerates and matches the cycles of equilibrium constants. [TO DO: add the generators of the two Lean files, the scripts that draw the figures and the scripts of the earlier screening, and deposit everything at Zenodo; DOI] The model files are available from the sources given in table 2, and the equilibrium constants at Zenodo [26].
+The BioCore library is public in the repository [https://github.com/BogdanDidenko/biocore-lean](https://github.com/BogdanDidenko/biocore-lean). [TO DO: publish the commits that contain the examples of section 4 and this manuscript] The folder `paper/data` holds the table of ATP-generating cycles with the SHA-256 hash of each model file, the table of the cycles of equilibrium constants that fail to close, with the two factors of each, and the table of all cycles with a matched condition. The records used, and the hash of their source archive, are listed in the Lean file of these cycles (table 6). The folder `paper/code` holds the file reader with the test for ATP-generating cycles, and the program that enumerates and matches the cycles of equilibrium constants. [TO DO: add the generators of the two Lean files, the scripts that draw the figures and the scripts of the earlier screening, and deposit everything at Zenodo; DOI] The model files are available from the sources given in table 2, and the equilibrium constants at Zenodo [26].
 
 ### Declaration of AI use
 

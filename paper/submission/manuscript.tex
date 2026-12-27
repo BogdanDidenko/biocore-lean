@@ -21,7 +21,7 @@
 \address{Lviv Polytechnic National University, Lviv, Ukraine}
 \subject{biochemistry, computational chemistry, bioinformatics}
 \keywords{proof assistant, thermodynamic consistency, metabolic models, energy-generating cycles, equilibrium constants, conservation laws}
-\corres{Bohdan Didenko\\ e-mail: [e-mail address to be supplied by the author]}
+\corres{Bohdan Didenko\\ e-mail: bohdan.didenko.asp.2025@lpnu.ua}
 \begin{abstract}
 Much published biochemical data must obey three elementary laws: atoms and charge are conserved, reactions run down the Gibbs energy, and Gibbs energy is a function of state. BioCore is a library for the proof assistant Lean 4 that states these laws as definitions and proves general theorems about them. From a published file or table we write a short statement with exact numbers and stated assumptions. Lean checks its proof, which covers every value of the quantities left open, such as chemical potentials. We apply it to three kinds of object. Four metabolic model files permit cycles whose only net effect is making ATP; whenever ATP hydrolysis runs downhill or is at equilibrium, at least one reaction of each cycle fails to run downhill. Of 28 cycles of published enzyme equilibrium constants comparable at one temperature and pH, 18 fail to multiply to one within the ranges of their records; two theorems per cycle bracket the error that one of its constants must carry, up to a factor 5.47. In four rows of binding tables, the printed Gibbs energy differs from the value that the printed dissociation constant gives for one-site binding at a standard concentration of 1 mol/L.
 \end{abstract}
@@ -506,7 +506,7 @@ Article on the histone chaperone NRP1 {[}30{]}, row H2A--H2B:NRP1 & 0.1 $\mu$M (
 
 Other printed cells help to locate the mismatch in the row on the E6/E6AP/p53 complex. Its printed $\Delta$\emph{G} agrees with the printed $\Delta$\emph{H} = $-$17.4 and \emph{T}$\Delta$\emph{S} = $-$0.926, so the mismatch lies between these three cells and the constant. The first row of the table on glycogen protein phosphatase 1 is consistent: its constant, 26.5 nM, gives $-$10.3 kcal/mol at 25 $^{\circ}$C, equal to the printed value.
 
-The four rows are illustrations of the theorem. They come from the rows flagged by an earlier screening of binding tables in open-access texts (section~\ref{sec:7}). How they were picked among the flagged rows was not recorded, so they say nothing about how often such rows occur.
+The four rows are illustrations of the theorem, chosen by stated criteria. They come from an earlier screening of binding tables (section~\ref{sec:7}), in which a program parsed the tables of 10,335 open-access texts and tested the relation on 4,923 rows, and every flagged table was transcribed a second time, independently. Rows were set aside where the table states a caveat, such as another binding model or a constant taken from another method, or where another reading of the unit label reconciles the two cells. Of the 118 rows that remained, the rows of table 5 meet three further conditions: the printed $\Delta$\emph{G} differs from the value given by the constant by more than 2 kcal/mol, the energies of the row have magnitudes usual for binding, and we read the table ourselves in the source text. Crossref lists no correction or retraction for the four articles (27 December 2026). Rows chosen in this way show what the theorem does; they say nothing about how often such rows occur.
 
 \section{What the proofs add}\label{sec:5}
 

@@ -4,7 +4,7 @@
 
 **Affiliation.** Lviv Polytechnic National University, Lviv, Ukraine
 
-**Corresponding author.** Bohdan Didenko, e-mail: [e-mail address to be supplied by the author]
+**Corresponding author.** Bohdan Didenko, e-mail: bohdan.didenko.asp.2025@lpnu.ua
 
 ## Abstract
 
@@ -302,7 +302,7 @@ The first row of table 5 shows the argument. Its printed constant corresponds to
 
 Other printed cells help to locate the mismatch in the row on the E6/E6AP/p53 complex. Its printed Δ*G* agrees with the printed Δ*H* = −17.4 and *T*Δ*S* = −0.926, so the mismatch lies between these three cells and the constant. The first row of the table on glycogen protein phosphatase 1 is consistent: its constant, 26.5 nM, gives −10.3 kcal/mol at 25 °C, equal to the printed value.
 
-The four rows are illustrations of the theorem. They come from the rows flagged by an earlier screening of binding tables in open-access texts (section 7). How they were picked among the flagged rows was not recorded, so they say nothing about how often such rows occur.
+The four rows are illustrations of the theorem, chosen by stated criteria. They come from an earlier screening of binding tables (section 7), in which a program parsed the tables of 10,335 open-access texts and tested the relation on 4,923 rows, and every flagged table was transcribed a second time, independently. Rows were set aside where the table states a caveat, such as another binding model or a constant taken from another method, or where another reading of the unit label reconciles the two cells. Of the 118 rows that remained, the rows of table 5 meet three further conditions: the printed Δ*G* differs from the value given by the constant by more than 2 kcal/mol, the energies of the row have magnitudes usual for binding, and we read the table ourselves in the source text. Crossref lists no correction or retraction for the four articles (27 December 2026). Rows chosen in this way show what the theorem does; they say nothing about how often such rows occur.
 
 ## 5. What the proofs add
 

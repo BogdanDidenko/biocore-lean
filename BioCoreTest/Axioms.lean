@@ -13,6 +13,7 @@ import BioCoreTest.Aconitase
 import BioCoreTest.TecrdbCycles
 import BioCoreTest.TecrdbLoops
 import BioCoreTest.BindingTables
+import BioCoreTest.ModelEnergyCycles
 import BioCoreTest.Combined
 /-!
 # Axioms check

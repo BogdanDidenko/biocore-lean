@@ -64,3 +64,21 @@ File hashes, the reactions and the rates are in `paper/data/model_energy_cycles.
 Reader and test: `gemcheck.py` (not yet in the repository; to be deposited). Sources: BiGG API 1.6
 (`bigg.ucsd.edu/static/models/<id>.json`, last updated 2019-10-31); PLoS ONE S3 File of
 doi:10.1371/journal.pone.0155038; `cdanielmachado/embl_gems` commit 260d0f1.
+
+## Added 27 December 2026
+
+- **Axiom check.** `BioCoreTest/Axioms.lean` now imports `ModelEnergyCycles`; the build reports 20,657 theorems
+  checked, only `propext`, `Classical.choice`, `Quot.sound`.
+- **The authors' own test on the diatom files.** Levering et al. write that they "ensured that ATP could not be
+  produced without inputs", tested by maximising the ATP maintenance reaction with CO2 and photon uptake
+  closed. On the deposited files (`iLB1027_lipid.xml`, `iLB1025.xml`), the maximum flux through the model's own
+  maintenance reaction `ATPM_c` (bounds 0 to 1) is 1.0, its upper bound, in three settings: CO2 and photon
+  uptake closed; all uptake closed; every boundary reaction closed. The deposited files therefore do not
+  behave as the article describes for the tested model; we do not know which bounds the authors' test used.
+  This is an independent confirmation of the cycle that uses the file's own reaction instead of ours.
+- **Recon 2.2, table 2.** Recon 1's maximum ATP yield is given as infinite for every listed carbon source that
+  the model contains (C6:0, C10:0, C12:0 and C22:0 are marked as not present), aerobic and anaerobic.
+- **RECON1, JSON against SBML.** Bounds are identical for all 3,570 reactions matched by identifier; the five
+  reactions of the cycle have identical bounds and stoichiometry in both. Stoichiometry differs for 154 matched
+  reactions after our identifier normalisation, not examined further (species identifiers differ between the
+  two files).

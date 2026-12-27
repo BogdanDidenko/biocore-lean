@@ -104,7 +104,7 @@ The loop characterisation and Farkas' lemma, the standard result that a system o
 
 ### 2.4 Size and build
 
-BioCore is written for Lean 4.36.0 and version 4.36.0 of the mathematical library Mathlib [11]. The core has 33 source files and 168 named theorems. Beside it, the repository holds statements on data copied from public databases, among them 18,601 reactions of Rhea, a database of biochemical reactions [12] (18,595 balanced and 6 unbalanced), and a set of tests, which includes the examples of section 4. The axiom check covers 20,997 theorems, most of them generated statements about single Rhea reactions. One command compiles everything and runs the checks. Appendix B describes the parts of the repository.
+BioCore is written for Lean 4.36.0 and version 4.36.0 of the mathematical library Mathlib [11]. The core has 33 source files and 168 named theorems. Beside it, the repository holds statements on data copied from public databases, among them 18,601 reactions of Rhea, a database of biochemical reactions [12] (18,595 balanced and 6 unbalanced), and a set of tests, which includes the examples of section 4. The axiom check covers 21,004 theorems, most of them generated statements about single Rhea reactions. One command compiles everything and runs the checks. Appendix B describes the parts of the repository.
 
 ## 3. From a published object to a theorem
 

@@ -1,0 +1,776 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc}
+\usepackage{alltt}
+\usepackage{amssymb}
+\usepackage{caption}
+\usepackage{etoolbox}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\AtBeginEnvironment{longtable}{\footnotesize\setlength{\tabcolsep}{3pt}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\providecommand{\pandocbounded}[1]{#1}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\LTcapwidth}{\linewidth}
+\setlength{\parskip}{0.4em}
+\begin{document}
+\title{BioCore: a Lean library that turns published biochemical data into checkable impossibility statements}
+\author{Bohdan Didenko\\[4pt] {\normalsize Lviv Polytechnic National University, Lviv, Ukraine}\\ {\normalsize \texttt{bohdan.didenko.asp.2025@lpnu.ua}}}
+\date{{\normalsize Preprint. This version has not been peer reviewed.}}
+\maketitle
+\begin{abstract}
+Much published biochemical data must obey three elementary laws: atoms and charge are conserved, reactions run down the Gibbs energy, and Gibbs energy is a function of state. BioCore is a library for the proof assistant Lean 4 that states these laws as definitions and proves general theorems about them. From a published file or table we write a short statement with exact numbers and stated assumptions. Lean checks its proof, which covers every value of the quantities left open, such as chemical potentials. We apply it to three kinds of object. Four metabolic model files permit cycles whose only net effect is making ATP; whenever ATP hydrolysis runs downhill or is at equilibrium, at least one reaction of each cycle fails to run downhill. Of 28 cycles of published enzyme equilibrium constants comparable at one temperature and pH, 18 fail to multiply to one within the ranges of their records; two theorems per cycle bracket the error that one of its constants must carry, up to a factor 5.47. In four rows of binding tables, the printed Gibbs energy differs from the value that the printed dissociation constant gives for one-site binding at a standard concentration of 1 mol/L.
+\end{abstract}
+\noindent\textbf{Keywords:} proof assistant, thermodynamic consistency, metabolic models, energy-generating cycles, equilibrium constants, conservation laws
+
+\section{Introduction}\label{sec:1}
+
+Many statements in the biochemical literature are derived from other data. A genome-scale metabolic model permits some directions of flux and forbids others. A collection of equilibrium constants implies the constants of all combined reactions. A table of binding data prints a Gibbs energy beside the constant from which it follows. Elementary laws constrain such statements, so they can be tested at the desk. If a set of statements breaks a law, at least one of them, or one of the assumptions made in reading them, is wrong.
+
+\subsection{Existing checks}\label{sec:1.1}
+
+Checks of this kind exist in several separate fields, as numerical programs.
+
+For metabolic models, a well-studied object is the \emph{energy-generating cycle}: a set of reactions that charges an energy carrier while nothing is taken up. When the carrier is ATP we call it an \emph{ATP-generating cycle}, a set of reactions of a model whose only net effect is ATP synthesis. Fritzemeier \emph{et al.} {[}1{]} started from 350 published networks in three databases and searched for energy-generating cycles for 14 energy metabolites and for the proton gradient. They found them in 68 \% of the tested models, with large differences between the databases, and proposed a method of removal. The test suite MEMOTE provides standard tests for such models {[}2{]}. A related rule, the \emph{loop law}, states that no net flux can run around a closed cycle of internal reactions {[}3,4{]}. Other programs detect sets of reactions that cannot conserve mass {[}5{]}.
+
+For thermodynamic data, the corresponding rule is that the equilibrium constants around a cycle must multiply to one. In kinetics it is known as the Wegscheider conditions, and it is used in the calibration of kinetic models {[}6{]}. Gibbs energies of biochemical reactions are made consistent by fitting them to measured equilibrium constants {[}7,8{]}.
+
+These checks share a logical form. Exact or bounded data are combined with a law, and the result is that no values of the unknown quantities satisfy both. The assumptions behind such a result (tolerances, standard states, the boundary of the system, assumed directions) are often settings of a program, and the published sentence reports the result without them.
+
+\subsection{What a proof assistant can add}\label{sec:1.2}
+
+A proof assistant is a program in which a mathematical statement and its proof are written in a formal language. A small part of it, the \emph{kernel}, accepts a proof only if every step follows from the axioms. A formal statement lists every assumption it uses and says for which values of the open quantities the conclusion holds. For a model file, the result is a theorem that names the reactions of the cycle and the one assumption about ATP, and that anyone can check again.
+
+The published formal proofs in chemistry that we found concern theory or software (section~\ref{sec:6.1}). We found no published use of a proof assistant to show that numbers printed in the literature contradict each other.
+
+\subsection{Contributions and results}\label{sec:1.3}
+
+We describe BioCore, a library for the proof assistant Lean {[}9{]} (section~\ref{sec:2}), a route from a published file or table to a small checked statement (section~\ref{sec:3}), and examples from published data (section~\ref{sec:4}). The examples give three results. Each of four published model files (Recon 1, iLB1027\_lipid, iLB1025 and iJN746) permits an ATP-generating cycle, and no chemical potentials with ATP hydrolysis downhill or at equilibrium let all its reactions run downhill. Eighteen cycles of published enzyme equilibrium constants fail to close within the ranges of their records; for each, a refusal and a witness bracket the error factor that at least one constant must carry, which runs from 1.006 to 5.47. Four rows of binding tables print a Gibbs energy that differs from the value that the constant beside it gives for one-site binding, at every temperature in a wide range.
+
+\section{The library}\label{sec:2}
+
+\subsection{Three laws}\label{sec:2.1}
+
+\textbf{Conservation.} A chemical step is any change in the amounts of the species that keeps the total of every chemical element and the total electric charge. The definition covers every balanced change, including reactions that nobody has yet described.
+
+\textbf{Direction.} At fixed temperature and pressure, a reaction with a nonzero net rate runs in the direction in which its Gibbs energy falls. The Gibbs energy of a reaction is computed from the chemical potentials of its species. These potentials are treated as unknown real numbers, or as known within declared bounds.
+
+\textbf{State functions.} Enthalpy and Gibbs energy are functions of state. Declared values for reactions, such as reaction enthalpies or logarithms of equilibrium constants, must therefore be differences of values that belong to the species.
+
+Each law is written in Lean as a definition: of a chemical step, of an admissible pattern of rates, or of admissible data. Every theorem is about all objects that meet the definition, and the logic of Lean needs no added axiom.
+
+\subsection{The main theorems}\label{sec:2.2}
+
+Six terms are needed.
+
+\begin{itemize}
+\tightlist
+\item
+  A \emph{cycle} is a set of reactions, each with a rate, whose net change is zero: every amount stays as it was.
+\item
+  A \emph{pattern of rates} (a flux distribution, in the language of metabolic modelling) is one real number per reaction: positive if the reaction runs forwards, negative if it runs backwards, zero if it stands still.
+\item
+  A pattern is \emph{admissible} at given potentials if every running reaction goes down its Gibbs energy.
+\item
+  A \emph{certificate} is a short list of numbers from which an impossibility follows by addition and multiplication.
+\item
+  A \emph{witness} is a set of values that shows a possibility.
+\item
+  Data or a pattern are \emph{refused} when it is proved that no values of the unknowns, under the stated premises, agree with them.
+\end{itemize}
+
+Table 1 lists the main theorems, and figure 1 shows which laws they use and where the examples of section~\ref{sec:4} apply them. Several theorems are exact, with ``if and only if'': either the data are impossible and a certificate proves it, or they are possible and a witness shows it.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.3636}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.6364}}@{}}
+\caption{Main theorems of the library in plain words; appendix B gives their names in Lean. All express known physics or known mathematics. The first column names the laws under which a statement is applied. The certificate for an impossible net change and the balances known within intervals are general results of linear algebra, listed under conservation because the library uses them there. \emph{K} is an equilibrium constant, \emph{R} the gas constant, \emph{T} the absolute temperature and $\Delta$\emph{G} a standard Gibbs energy.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Laws used
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Statement
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Laws used
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Statement
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Conservation & \textbf{Reachability by conserving steps.} A state can be reached from another by some chain of conserving steps if and only if the totals of all conserved quantities agree. The theorem covers all balanced changes and amounts of either sign. \\
+Conservation & \textbf{Unknown reactions.} If a total differs, the state is out of reach in every system whose steps all conserve; adding unknown reactions of this kind leaves the verdict unchanged. \\
+Conservation & \textbf{Certificate for an impossible net change.} For a given list of reactions, each running forwards by some amount or standing still, a net change is impossible if and only if there is a weighting of the species that no listed reaction increases and that the net change increases (Farkas' lemma). \\
+Conservation & \textbf{Balances known within intervals.} Rates known within intervals are incompatible with linear balances known within intervals if and only if a certificate exists. \\
+Direction & \textbf{Loop characterisation.} A pattern of rates is admissible for no chemical potentials if and only if it contains a loop, that is, a nonzero cycle in which each participating reaction runs in the direction given by the pattern. \\
+Direction & \textbf{Certificates with bounds on potentials.} If each potential is known within an interval, a pattern is admissible for no potentials within the intervals if and only if a certificate exists. \\
+Direction & \textbf{Certificates with bounds on activities.} The same for given standard potentials and temperature, when each activity is known within an interval of positive numbers. \\
+Direction, state functions & \textbf{Net conversion runs downhill.} If the rates are admissible and at least one is nonzero, the net conversion of the whole network has a negative Gibbs energy. \\
+Direction, state functions & \textbf{Yield ceiling of a coupled process.} If a running network turns over one unit of a driving conversion together with \emph{y} units of a conversion that is uphill at the given potentials, then \emph{y} is smaller than the Gibbs energy lost by the first divided by that gained by the second. \\
+Conservation, direction & \textbf{Existence of some conserving network.} A network of conserving reactions achieves exactly what a single conserving step can achieve. If each potential is known within an interval, a given nonzero net change is performed by some such network, at some potentials within the intervals, if and only if the change itself conserves and the smallest value of its Gibbs energy within the intervals is negative. \\
+State functions & \textbf{Cycle criterion for reaction values.} Values declared for reactions come from values of the species if and only if every cycle sums them to zero. \\
+State functions & \textbf{Wegscheider conditions.} The same for the logarithms of positive equilibrium constants. \\
+State functions & \textbf{Cycle criterion with bounds.} If each reaction value is known only within an interval, no species values fit all intervals if and only if, for some cycle, zero lies outside the range of sums that the intervals allow. \\
+Conservation, direction, state functions & \textbf{Spontaneous loop against bounded energies.} If there is a composition at which every reaction of a cycle would run downhill, for all reaction energies within their bounds, then no species values give reaction energies within the bounds. \\
+Direction, state functions & \textbf{Closed system.} Assume fixed temperature and pressure, amounts that change only by the reactions, a differentiable Gibbs energy \emph{G} of the amounts whose partial derivatives are the potentials, the law of direction at every later time, and continuity of \emph{G} at the start. Then \emph{G} never increases. \\
+Direction, state functions & \textbf{No return.} Under the same assumptions, if the amounts at two times are equal, no reaction ran in between. \\
+Relation $\Delta$\emph{G} = \emph{RT} ln \emph{K} & \textbf{Gibbs energy against its constant.} If \emph{K} is at least a stated bound and \emph{R} and \emph{T} are at most stated maxima, \emph{RT} ln \emph{K} is at least a limit computed from these three numbers. A printed $\Delta$\emph{G} below the limit is therefore refused. For the limit, ln \emph{K} is rounded to a whole number on the safe side. \\
+Relation $\Delta$\emph{G} = \emph{RT} ln \emph{K} & \textbf{The mirror statement} for a $\Delta$\emph{G} that is too high, with an upper bound on \emph{K} and minima for \emph{R} and \emph{T}. \\
+\end{longtable}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_theorem_map.pdf}
+\caption{The main theorems of the library, the laws on which they rest, and the examples that apply them. Rows are thirteen theorems of table 1; the five further rows of that table are variants of these. A filled circle marks a law that the theorem uses; an open circle marks a law outside it. In the last row the filled circle stands for the relation between Gibbs energy and equilibrium constant. A square marks a theorem from which refusals of section~\ref{sec:4} follow. The cycles of constants have two squares: the spontaneous loop for all refusals, and the cycle criterion with bounds, which fixes the required error factor (section~\ref{sec:4.2.1}) and gives a second proof for the worked example of section~\ref{sec:4.2.2}.}
+\end{figure}
+
+The loop characterisation and Farkas' lemma, the standard result that a system of linear inequalities has either a solution or a certificate that it has none, rest on proofs imported from ATLAS, a public Lean library of formalised mathematics {[}10{]}. BioCore connects them to the definitions above and derives the versions with bounds.
+
+\subsection{Design rules}\label{sec:2.3}
+
+\textbf{Theory and data are separate.} The core of the library holds only definitions and general theorems. Formulas, masses, reactions and measured constants live in separate source files, and an automatic check stops the build if a file of the core uses one of them.
+
+\textbf{Declared premises.} Numerical premises, such as a range of temperature, stand in the theorem or in the definitions of its bounds. Premises of interpretation, such as a standard state, stand in the comment beside the theorem and in the tables of section~\ref{sec:4}.
+
+\textbf{Exact numbers.} Data enter the statements as integers or fractions. Where a bound has to be rounded, it is rounded outwards, so that rounding can only make a refusal harder.
+
+\textbf{Standard axioms only.} A second automatic check covers the core, the data and all examples of this article. It stops the build if a theorem has an unfinished proof or depends on more than the three standard axioms of Lean.
+
+\textbf{Directions only.} The law of direction uses only the signs of the rates, so the theorems built on it hold for every kinetic model.
+
+\subsection{Size and build}\label{sec:2.4}
+
+BioCore is written for Lean 4.36.0 and version 4.36.0 of the mathematical library Mathlib {[}11{]}. The core has 33 source files and 168 named theorems. Beside it, the repository holds statements on data copied from public databases, among them 18,601 reactions of Rhea, a database of biochemical reactions {[}12{]} (18,595 balanced and 6 unbalanced), and a set of tests, which includes the examples of section~\ref{sec:4}. The axiom check covers 21,004 theorems, most of them generated statements about single Rhea reactions. One command compiles everything and runs the checks. Appendix B describes the parts of the repository.
+
+\section{From a published object to a theorem}\label{sec:3}
+
+\subsection{The route}\label{sec:3.1}
+
+The route has four steps (figure 2).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{File reader.} A program reads the published file or the transcribed table and extracts the numbers needed: stoichiometric coefficients, flux bounds, formulas and charges, or printed constants. It records a hash (a digital fingerprint) of the source file.
+\item
+  \textbf{Certificate search.} Ordinary software looks for a certificate, for example a cycle, and expresses it in exact fractions.
+\item
+  \textbf{Lean statement.} The data, the declared premises and the certificate are written into a Lean file. For the larger examples a program writes this file.
+\item
+  \textbf{Kernel.} Lean checks that the certificate proves the statement.
+\end{enumerate}
+
+Readers can take the first two steps with their own model. The file reader in the repository takes a model file that uses BiGG identifiers and returns an ATP-generating cycle in exact fractions, if the file permits one.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_route.pdf}
+\caption{The route from a published object to a kernel-checked statement, and what controls each step. The dashed box, the certificate search, is controlled by the kernel, which rejects a wrong certificate. The result relies on the solid blue boxes; ``Reader'' is the file reader.}
+\end{figure}
+
+\subsection{What has to be trusted}\label{sec:3.2}
+
+The kernel guarantees that the conclusion follows from the premises. Three other parts need their own control.
+
+\textbf{The file reader.} A misread number leads to a correct theorem about the wrong data. We therefore compare the output of the file reader with a second, independent program or with another published form of the same object.
+
+\textbf{The premises.} Whether a premise holds is a question of biochemistry, for the person who reads the theorem to judge: for example, whether records taken within 0.15 pH units of each other may be compared as records at one pH.
+
+\textbf{The statement.} The formal statement must match its description in words. The definitions behind the examples are therefore few, and each source file describes its statements in words.
+
+\section{Examples}\label{sec:4}
+
+The examples run from the model files, which use all three laws and the most data, to single table rows. Appendix B names their Lean statements. The numbers in these statements were recomputed with separately written code from the source files, the database table or the transcribed cells (section~\ref{sec:6.2} states who wrote it).
+
+\subsection{Metabolic model files that permit an ATP-generating cycle}\label{sec:4.1}
+
+\subsubsection{The test and the files}\label{sec:4.1.1}
+
+A genome-scale metabolic model lists reactions with their stoichiometry and gives each a lower and an upper bound on its flux. A negative lower bound permits the reaction to run backwards. We closed every reaction that moves matter into or out of the system (exchange, demand and sink reactions) and asked whether the remaining bounds still permit a combination of internal reactions whose only net effect is
+
+ADP + phosphate + H$^{+}$ $\rightarrow$ ATP + H$_{2}$O
+
+in the cytosol. Fritzemeier \emph{et al.} {[}1{]} ask the same question for ATP. The test is applied to files that state their own flux bounds. Metabolic models are exchanged in the format SBML {[}13{]}, whose extension for flux balance carries these bounds {[}14{]}; the BiGG database {[}15{]} also distributes its models in the format JSON.
+
+Table 2 lists the four files of this section. Three of them contain a reaction with a positive lower bound: cyclic electron flow in the two diatom files (0.3) and the biomass reaction in iJN746 (1). Such a reaction must run, which is impossible once the boundary is closed. We therefore set these lower bounds to zero, here and in the test of the diatom files in section~\ref{sec:4.1.3}. The reactions of the reported cycles keep their stoichiometry and bounds as deposited.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1912}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3284}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3431}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1373}}@{}}
+\caption{Model files that permit an ATP-generating cycle.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Organism and source article
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+File used
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reactions in the cycle
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Organism and source article
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+File used
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reactions in the cycle
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Recon 1 & human; Duarte \emph{et al.} 2007 {[}16{]} & BiGG Models 1.6, \texttt{RECON1.\allowbreak{}json}; the article names the BiGG site as the source of the model & 5 \\
+iLB1027\_lipid & the diatom \emph{Phaeodactylum tricornutum}; Levering \emph{et al.} 2016 {[}17{]} & model file in the supplement of the article (S3 File) & 13 \\
+iLB1025 & the same article {[}17{]} & model file in the same supplement & 13 \\
+iJN746 & \emph{Pseudomonas putida}; Nogales \emph{et al.} 2008 {[}18{]} & BiGG Models 1.6, \texttt{iJN746.\allowbreak{}json} & 4 \\
+\end{longtable}
+
+We checked the file reader in two ways. For the two diatom files (4,456 and 2,156 reactions), an SBML version of Recon 1 and four further files, it gives the same stoichiometry and bounds as the library libSBML {[}19{]}, version 5.22.0, for every reaction. For Recon 1, the JSON file used here and the SBML version give identical bounds for all 3,570 reactions matched by identifier, and identical stoichiometry for the five reactions of the cycle.
+
+\subsubsection{A worked example}\label{sec:4.1.2}
+
+For each file, Lean checks four statements.
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Conservation, reaction by reaction.} Each reaction of the ATP-generating cycle conserves every element and the charge, with the formulas and charges of the source.
+\item
+  \emph{Permitted directions.} The flux bounds read from the file allow the direction of every rate.
+\item
+  \emph{Net effect.} At the stated rates, which are integers, the reactions make ATP and water from ADP, phosphate and H$^{+}$ and leave every other amount unchanged.
+\item
+  \emph{Refusal.} The premise on ATP is that ATP hydrolysis in the cytosol runs downhill or is at equilibrium. For every assignment of chemical potentials that meets this premise, the rates are refused: at least one reaction fails to run down its Gibbs energy.
+\end{itemize}
+
+The shortest cycle, in iJN746, shows the argument (table 3).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1833}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.4167}}@{}}
+\caption{The ATP-generating cycle in iJN746. The rows follow the order of the columns in listing 1. A rate of $-$1 means that the reaction runs backwards; each step is written in the direction in which it runs.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Identifier in the file
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Enzyme
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rate
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Step
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Identifier in the file
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Enzyme
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rate
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Step
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ALDD2x\_copy2 & aldehyde dehydrogenase & $-$1 & acetate + NADH + 2 H$^{+}$ $\rightarrow$ acetaldehyde + NAD$^{+}$ + H$_{2}$O \\
+ACALD & acetaldehyde dehydrogenase (acetylating) & 1 & acetaldehyde + CoA + NAD$^{+}$ $\rightarrow$ acetyl-CoA + NADH + H$^{+}$ \\
+ACKr & acetate kinase & $-$1 & acetyl phosphate + ADP $\rightarrow$ acetate + ATP \\
+PTAr & phosphotransacetylase & 1 & acetyl-CoA + phosphate $\rightarrow$ acetyl phosphate + CoA \\
+\textbf{Sum} & & & \textbf{ADP + phosphate + H$^{+}$ $\rightarrow$ ATP + H$_{2}$O} \\
+\end{longtable}
+
+Because Gibbs energy is a state function, the Gibbs energies of the four steps add up to that of the sum. If every step ran downhill, the sum would run downhill as well (in the library, the theorem that a net conversion runs downhill), and ATP hydrolysis, its reverse, would be uphill. This contradicts the premise. An ATP-generating cycle has a net effect, so it lies outside the loop characterisation, and the premise on ATP supplies what the refusal needs.
+
+Listing 1 shows the four statements for iJN746. Because the theorem uses only directions (section~\ref{sec:2.3}), the magnitudes of the four fluxes are free. The potentials are arbitrary real numbers, so the refusal covers all concentrations and every pH. For cycles that cross a membrane, the potential of an ion in a compartment can include its electrical term, and the refusal covers every membrane potential.
+
+\begin{figure}[!ht]
+{\scriptsize\begin{alltt}
+def stoich : Matrix (Fin 12) (Fin 4) \(\mathbb{Z}\) :=
+  !![1, 0, -1, 0; -1, -1, 0, 0; 0, 1, 0, -1; 0, 0, 1, 1; 0, 0, 1, 0; 0, 0, -1, 0;
+     0, -1, 0, 1; -1, 0, 0, 0; 2, 1, 0, 0; -1, -1, 0, 0; 1, 1, 0, 0; 0, 0, 0, -1]
+def comp : Matrix (Fin 7) (Fin 12) \(\mathbb{Z}\) :=
+  !![2, 2, 23, 2, 10, 10, 21, 0, 0, 21, 21, 0;
+     3, 4, 34, 3, 12, 12, 32, 2, 1, 26, 27, 1;
+     0, 0, 7, 0, 5, 5, 7, 0, 0, 7, 7, 0;
+     2, 1, 17, 5, 10, 13, 16, 1, 0, 14, 14, 4;
+     0, 0, 3, 1, 2, 3, 3, 0, 0, 2, 2, 1;
+     0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0;
+     -1, 0, -4, -2, -3, -4, -4, 0, 1, -1, -2, -2]
+def rates : Fin 4 \(\rightarrow\) \(\mathbb{Z}\) := ![-1, 1, -1, 1]
+def lower : Fin 4 \(\rightarrow\) \(\mathbb{Z}\) := ![-999999, -999999, -999999, -999999]
+def upper : Fin 4 \(\rightarrow\) \(\mathbb{Z}\) := ![999999, 999999, 999999, 999999]
+def net : Fin 12 \(\rightarrow\) \(\mathbb{Z}\) := ![0, 0, 0, 0, -1, 1, 0, 1, -1, 0, 0, -1]
+
+theorem conserved : comp * stoich = 0
+
+theorem rates_allowed :
+    \(\forall\) j, (rates j < 0 \(\rightarrow\) lower j < 0) \(\wedge\) (0 < rates j \(\rightarrow\) 0 < upper j)
+
+theorem net_eq : stoich *\(_{v}\) rates = net
+
+theorem refused (\(\mu\) : Fin 12 \(\rightarrow\) \(\mathbb{R}\)) (hATP : 0 \(\leq\) (fun i => (net i : \(\mathbb{R}\))) \(\cdot_{v}\) \(\mu\)) :
+    \(\neg\) Admissible (stoich.map (Int.cast : \(\mathbb{Z}\) \(\rightarrow\) \(\mathbb{R}\))) \(\mu\) (fun j => (rates j : \(\mathbb{R}\)))
+\end{alltt}}
+\caption*{\textbf{Listing 1.} The definitions and four statements for iJN746 from the Lean file, regrouped, with proofs, comments and one auxiliary lemma omitted and line breaks added. Rows of \texttt{stoich} are the twelve species in the order acetate, acetaldehyde, acetyl-CoA, acetyl phosphate, ADP, ATP, CoA, water, H$^{+}$, NAD$^{+}$, NADH, phosphate; its columns are the reactions of table 3, in the same order, in the direction in which the file writes them. The columns of \texttt{comp} are the same species, and its rows are C, H, N, O, P, S and the charge. \texttt{lower} and \texttt{upper} are the flux bounds of the file, \texttt{stoich\ *$_{v}$\ rates} is the net change produced by the rates, and $\mu$ stands for any twelve real numbers, the chemical potentials. The hypothesis \texttt{hATP} is the premise on ATP, written as: the Gibbs energy of the net change, ATP synthesis, is zero or positive. The sign \texttt{$\neg$} means ``not'', \texttt{$\forall$\ j} means ``for every reaction'', and \texttt{Int.\allowbreak{}cast} converts integers to real numbers.}
+\end{figure}
+
+\subsubsection{What each file permits}\label{sec:4.1.3}
+
+\textbf{Recon 1.} All five reactions are transport steps (figure 3). ATP is made by an ATP-driven exporter of bilirubin glucuronide that the file permits to run backwards. Swainston \emph{et al.} {[}20{]} report an infinite maximum ATP yield for Recon 1, with and without oxygen, on every listed carbon source that the model contains; the cycle of figure 3 permits such a yield. In the BiGG file of the later human model Recon3D {[}21{]} the exporter is irreversible, and the test finds no ATP-generating cycle.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_recon1_cycle.pdf}
+\caption{The ATP-generating cycle of five transport reactions that the Recon 1 file permits. (\emph{a}) One turn. Two exchangers of cysteine and serine bring 2 Na$^{+}$ in, a cotransporter takes 2 Na$^{+}$ and 6 HCO$_{3}^{-}$ out, an antiporter brings 6 HCO$_{3}^{-}$ in and 6 bilirubin glucuronide out, and an exporter, run backwards, brings 6 bilirubin glucuronide in and makes 6 ATP. (\emph{b}) Rate times Gibbs energy of each reaction for one example assignment of chemical potentials. Admissible rates need all five bars to be negative. Their sum is the Gibbs energy of the 6 ATP made, which is positive in this example, so at least one bar is positive. The bicarbonate cotransporter and antiporter are the second and third transporters of panel \emph{a}; exchangers 1 and 2 are the first. (\emph{c}) Number of uphill reactions in 100,000 random assignments, each potential drawn uniformly between $-$100 and 100 kJ/mol with a fixed seed, as an illustration of the theorem. The bars show the 50,310 assignments that meet the premise on ATP; each has at least one uphill reaction.}
+\end{figure}
+
+\textbf{The two diatom files.} Both cycles have the same mechanism. A shuttle of pyruvate, alanine, a branched-chain amino acid (leucine in iLB1027\_lipid, isoleucine in iLB1025) and the related keto acids carries protons out of the mitochondrion, and ATP synthase uses their return. The article reports that the authors ``ensured that ATP could not be produced without inputs'', in a test that maximises the ATP maintenance reaction with the uptake of CO$_{2}$ and photons closed {[}17{]}. We repeated it on the deposited files with the forced lower bound set to zero (section~\ref{sec:4.1.1}); without this change the files have no steady state when the uptake of CO$_{2}$ and photons, or every boundary reaction, is closed. With the change, the maintenance reaction of each file reaches its upper bound of 1.0 in all three settings tried: with the uptake of CO$_{2}$ and photons closed, with all uptake closed, and with every boundary reaction closed. Apart from that one bound, the deposited files therefore permit ATP production without inputs, measured with their own reaction.
+
+\textbf{iJN746.} The BiGG file gives formulas; the charges, which only the conservation statement uses, are those of the same identifiers in the \emph{Escherichia coli} model iJO1366. For all twelve species, formulas and charges are identical to those in the source article (Additional file 8). The reaction table of that article (Additional file 9) writes all four reactions with a reversible arrow and the same stoichiometry, where the aldehyde dehydrogenase carries a different identifier, so the published tables permit the cycle as well. The supplementary table of Fritzemeier \emph{et al.} {[}1{]} agrees: it has test values for 65 BiGG models and flags three of them, and iJN746 is the one flagged for ATP.
+
+\textbf{A collection without such cycles.} We applied the same test to 5,587 bacterial models built by the program CarveMe {[}22,23{]}, which all state explicit flux bounds. It found no ATP-generating cycle in any of them.
+
+\subsection{Cycles of published equilibrium constants}\label{sec:4.2}
+
+\subsubsection{Data, matching and the required error}\label{sec:4.2.1}
+
+We ask whether the constants published for the reactions of a cycle multiply to one, as the Wegscheider conditions require. The database Thermodynamics of Enzyme-Catalyzed Reactions is a collection of apparent equilibrium constants \emph{K}$'$ {[}24,25{]}, that is, constants at a stated pH, written for the total concentrations of all ionic forms. We used its re-curated table, which is distributed with the training data of the program equilibrator-estimator {[}26{]}. Of its 4,013 records, 3,975 give an apparent equilibrium constant, a pH and a temperature. Counting a reaction and its reverse as one, they cover 500 reactions.
+
+We looked for cycles of three or four different reactions in which each runs once, forwards or backwards, and which contain no smaller cycle. There are 164 of them, 40 of three reactions and 124 of four. In the product around a cycle, the constant of a reaction that runs backwards is inverted.
+
+The constants of a cycle can be compared only at one common condition. The temperature and pH of one record of the cycle serve as the reference condition, and the records of each reaction within 2.5 K and 0.15 pH units of it (limits included) are matched to it. For 28 cycles there is at least one condition at which every reaction has a matched record. Where several conditions qualify, we used the one at which the constants come closest to closing, which is the choice most favourable to the data; of equally close conditions, the one with the lowest temperature and then the lowest pH. The interval of a reaction runs from its smallest to its largest matched constant, so disagreement between laboratories widens the interval and makes a refusal harder. The records print no uncertainty, and we assume none.
+
+The \emph{closure gap} of a cycle is the factor by which the product of the constants misses one when the most favourable value is taken from each interval. Ten of the 28 cycles have no gap: values within the intervals multiply to one. For the other 18, the cycle closes only if some constant lies outside the interval of its records.
+
+How far outside follows from the law alone. Suppose that every constant may lie outside its interval by a factor of at most \emph{f}, so that each interval is widened on both sides by \emph{f}. By the cycle criterion with bounds (table 1), a cycle of \emph{n} reactions then closes exactly when \emph{f}\textsuperscript{\emph{n}} reaches the closure gap. The \emph{n}-th root of the closure gap is therefore the \emph{required error factor} of the cycle: unless at least one of its constants lies outside the interval of its records by this factor or more, the constants cannot be those of one set of species. No tolerance is chosen. For each of the 18 cycles two Lean statements bracket the number from the data: the constants are refused when the intervals are widened by a factor just below it, and a witness shows them consistent at a factor just above. The two factors differ by 0.01 or 0.02.
+
+One comparison helps to read these numbers. For a constant that depends on one proton, the pH window of 0.15 corresponds to a factor 10\textsuperscript{0.15} = 1.41.
+
+\subsubsection{A worked example}\label{sec:4.2.2}
+
+Four records at 298.15 K and pH 7.9 to 8.02 form a cycle that shows both statements (figure 4). They are the constants for the oxidation of 2-propanol to acetone and of homoserine to aspartate 4-semialdehyde, each with NAD and with NADP. For either substrate, the constant with NAD divided by the constant with NADP is the constant of one and the same reaction, NAD + NADPH = NADH + NADP. The records for 2-propanol give 0.962 for it and those for homoserine give 14.0, a factor 14.5 apart.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_worked_cycle.pdf}
+\caption{A cycle of four published equilibrium constants. Each row divides the recorded constant with NAD by the recorded constant with NADP and so gives a value for the constant of NAD + NADPH = NADH + NADP. Grey codes are the database's codes of the sources.}
+\end{figure}
+
+The closure gap is 14.5 and the cycle has four reactions, so its required error factor is the fourth root of 14.5, which is 1.952. Lean checks both sides of this number. If each constant may lie outside its record by a factor 1.95, four constants together absorb 1.95$^{4}$ = 14.46, just less than the gap, and the records are refused. The proof uses the theorem on a spontaneous loop and has a physical reading. It names a composition at which, for all constants within the bounds, every reaction of the cycle would run downhill, so that the cycle would turn spontaneously without net conversion. A second proof of the same refusal applies the cycle criterion with bounds directly.
+
+At a factor 1.96 the four constants absorb 1.96$^{4}$ = 14.76, and a checked witness gives values for the eight species that reproduce all four constants within the widened intervals. At least one of the four published constants is therefore off by a factor of more than 1.95, and a factor 1.96 is enough to reconcile them. Which constant it is, the law cannot say.
+
+\subsubsection{The cycles that fail to close}\label{sec:4.2.3}
+
+Figure 5 shows the 18 cycles with a closure gap. Their required error factors run from 1.006 to 5.47. In eleven cycles the factor exceeds 1.41, the effect of the pH window on a constant with one proton; table 4 lists these, and appendix A the other seven. Each refusal follows from the theorem on a spontaneous loop, and each witness is a list of species values that Lean checks against the definition.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3465}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0941}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3465}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0644}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1485}}@{}}
+\caption{The eleven cycles whose required error factor exceeds 1.41, ordered by that factor. The last column gives the two factors of the Lean statements, which enclose the required error factor: the cycle is refused at the first and consistent at the second. Sources are the codes of the database, which begin with the year. The number of matched records of all reactions of the cycle follows the sources. ``Gap'' is the closure gap.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cycle and its reactions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\emph{T}, pH
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sources
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Gap
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Required error factor, between
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cycle and its reactions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\emph{T}, pH
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sources
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Gap
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Required error factor, between
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Glutamate and homoserine dehydrogenases, NAD and NADP.} Glutamate + NAD + H$_{2}$O = 2-oxoglutarate + NADH + ammonia; the same with NADP; homoserine + NAD = aspartate 4-semialdehyde + NADH; the same with NADP & 298.15 K pH 7.9 & 38EUL/ADL; 55BLA/WRI3; 59FRI (6 records) & 898 & 5.47--5.48 \\
+\textbf{ATP hydrolysis, adenylate kinase and two ADP-glucose reactions.} ATP + H$_{2}$O = ADP + phosphate; 2 ADP = AMP + ATP; ADP-glucose + H$_{2}$O = glucose 1-phosphate + AMP; ADP + glucose 1-phosphate = ADP-glucose + phosphate & 297.15 K pH 7.0 & 00ROD/BAR; 06MCC/ARA; 61ATK/BUR; 83KHO/KAR; 85FAG/DEW; 91TEW/GOL2 (8 records) & 509 & 4.74--4.76 \\
+\textbf{ATP sulfurylase, pyrophosphatase and their sum.} ATP + sulfate = adenosine 5$'$-phosphosulfate + pyrophosphate; pyrophosphate + H$_{2}$O = 2 phosphate; ATP + sulfate + H$_{2}$O = 2 phosphate + adenosine 5$'$-phosphosulfate & 303 K pH 7.4 & 58WIL/BAN; 74FLO/FLE; 86DAL/REN (7 records) & 65.3 & 4.02--4.03 \\
+\textbf{Glutamate dehydrogenases and glyoxylate reductases, NAD and NADP.} Glutamate + NAD + H$_{2}$O = 2-oxoglutarate + NADH + ammonia; the same with NADP; glycolate + NAD = glyoxylate + NADH; the same with NADP & 298.15 K pH 7.92 & 38EUL/ADL; 55ZEL; 59FRI; 66CAR/HUL; 68KOH/JAK2 (17 records) & 92.9 & 3.10--3.11 \\
+\textbf{Alanine and glutamate dehydrogenases, alanine transaminase.} Alanine + NAD + H$_{2}$O = pyruvate + NADH + ammonia; glutamate + NAD + H$_{2}$O = 2-oxoglutarate + NADH + ammonia; alanine + 2-oxoglutarate = pyruvate + glutamate & 298.15 K pH 7.9 & 38EUL/ADL; 60PIE/WIA; 65BUL/HAN; 81GRI/CLE (7 records) & 27.9 & 3.03--3.04 \\
+\textbf{Phosphoserine and pyrophosphate hydrolysis.} Pyrophosphate + H$_{2}$O = 2 phosphate; phosphoserine + H$_{2}$O = serine + phosphate; pyrophosphate + serine = phosphate + phosphoserine & 308.15 K pH 7.8 & 72CAG/FRI; 82DEM; 84DEM; 89ROM/DEM (70 records) & 13.8 & 2.39--2.40 \\
+\textbf{2-Propanol and homoserine dehydrogenases, NAD and NADP.} 2-Propanol + NAD = acetone + NADH; the same with NADP; homoserine + NAD = aspartate 4-semialdehyde + NADH; the same with NADP & 298.15 K pH 7.9 & 03KIN; 55BLA/WRI3; 80COO/BLA (4 records) & 14.5 & 1.95--1.96 \\
+\textbf{Transhydrogenase and 4-hydroxybutanoate dehydrogenases.} NADH + NADP = NAD + NADPH; 4-hydroxybutanoate + NAD = 4-oxobutanoate + NADH; 4-oxobutanoate + NADPH = 4-hydroxybutanoate + NADP & 298.15 K pH 6.99 & 60NIR/JAK; 77VEE/KRU; 85HEA/CHU (3 records) & 5.92 & 1.80--1.81 \\
+\textbf{2-Propanol and 4-hydroxybutanoate dehydrogenases.} 2-Propanol + NAD = acetone + NADH; the same with NADP; 4-hydroxybutanoate + NAD = 4-oxobutanoate + NADH; 4-oxobutanoate + NADPH = 4-hydroxybutanoate + NADP & 298.15 K pH 7.14 & 03KIN; 52BUR; 53BUR/WIL; 60NIR/JAK; 85HEA/CHU (10 records) & 7.44 & 1.65--1.66 \\
+\textbf{Glutamate dehydrogenases and glutathione reductases, NAD and NADP.} Glutamate + NAD + H$_{2}$O = 2-oxoglutarate + NADH + ammonia; the same with NADP; 2 reduced glutathione + NAD = oxidised glutathione + NADH; the same with NADP & 311.15 K pH 6.9 & 63SCO/DUN; 64ROS/RAP; 67ENG/DAL; 68VEE (7 records) & 7.11 & 1.63--1.64 \\
+\textbf{Malate dehydrogenase and aspartate transaminase.} Glutamate + malate + NAD = aspartate + 2-oxoglutarate + NADH; malate + NAD = oxaloacetate + NADH; aspartate + 2-oxoglutarate = oxaloacetate + glutamate & 298.15 K pH 7.37 & 37EUL/ADL; 53KRE2; 66BER/MOE; 80PET/AMI (4 records) & 3.79 & 1.55--1.56 \\
+\end{longtable}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_cycle_factors.pdf}
+\caption{Required error factor of each of the 18 cycles with a closure gap, on a logarithmic axis. Each line spans the factors at which the cycle is refused, and the circle marks the factor at which it becomes consistent. The shaded band shows the effect of the pH matching window on a constant with one proton (section~\ref{sec:4.2.1}).}
+\end{figure}
+
+The cycle of ATP sulfurylase and pyrophosphatase shows how the intervals work. The four matched constants for the hydrolysis of pyrophosphate run from 980 to 3,300. The most favourable of them, 980, multiplied by 4 $\times$ 10$^{-8}$ for the sulfurylase, is still 65 times the recorded constant of the summed reaction (6 $\times$ 10$^{-7}$).
+
+A cycle can fail to close even when the records of one reaction scatter widely. In the cycle of glutamate dehydrogenases and glyoxylate reductases, the eight matched constants of the reaction of glycolate with NAD span a factor of about 560, and the required error factor is still 3.10. Two of the seven cycles of appendix A rest on a single source each, so their gaps lie within one article.
+
+\subsection{Printed Gibbs energies against the constant beside them}\label{sec:4.3}
+
+At equilibrium the standard Gibbs energy of binding is $\Delta$\emph{G} = \emph{RT} ln \emph{K}\textsubscript{d}, where \emph{K}\textsubscript{d} is the dissociation constant in units of the standard concentration, 1 mol/L. A table that prints both quantities can be checked row by row. Each theorem fixes a generous bound on \emph{K}\textsubscript{d} and a range of temperature. It states that \emph{RT} ln \emph{K}\textsubscript{d} differs from one value, the end of the printed Gibbs energy nearest to the bound (table 5), for every \emph{K}\textsubscript{d} on the stated side of the bound and every temperature in the range.
+
+The first row of table 5 shows the argument. Its printed constant corresponds to $-$8.5 kcal/mol, and its printed $\Delta$\emph{G} is $-$19.8 kcal/mol. The theorem allows any \emph{K}\textsubscript{d} down to 0.1 $\mu$M and any temperature up to 373.15 K, and shows that $\Delta$\emph{G} then stays above $-$12.61 kcal/mol. In the last two rows the printed $\Delta$\emph{G} is higher than the constant allows.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.3243}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1081}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1081}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0865}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1730}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0919}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1081}}@{}}
+\caption{Four rows in which the printed $\Delta$\emph{G} and \emph{K}\textsubscript{d} are incompatible for one-site binding at the standard state 1 mol/L. Cells are as printed in the PubMed Central text; energies are in kcal/mol, the unit of the articles. ``Bound on $\Delta$\emph{G}'' is the limit that the theorem proves from the premises, with the rounding described in table 1. ``Value in the theorem'' is the printed $\Delta$\emph{G} moved towards the bound as far as the rounding of its last digit and, in the last two rows, its printed error allow. Even this value lies on the refused side of the bound.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Source of the row
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Printed \emph{K}\textsubscript{d}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Printed $\Delta$\emph{G}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+$\Delta$\emph{G} from \emph{K}\textsubscript{d}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Premises of the theorem
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bound on $\Delta$\emph{G}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Value in the theorem
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Source of the row
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Printed \emph{K}\textsubscript{d}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Printed $\Delta$\emph{G}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+$\Delta$\emph{G} from \emph{K}\textsubscript{d}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Premises of the theorem
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bound on $\Delta$\emph{G}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Value in the theorem
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Article on KIF2C, PLK1 and BRCA2 {[}27{]}, first row & 0.48 $\pm$ 0.04 $\mu$M & $-$19.8 (20 $^{\circ}$C) & $-$8.5 & \emph{K}\textsubscript{d} $\geq$ 0.1 $\mu$M, \emph{T} $\leq$ 373.15 K & at least $-$12.61 & $-$19.75 \\
+Article on the E6/E6AP/p53 complex {[}28{]}, first row & 22.1 $\pm$ 4.5 $\mu$M & $-$16.5 (25 $^{\circ}$C) & $-$6.4 & \emph{K}\textsubscript{d} $\geq$ 10 $\mu$M, \emph{T} $\leq$ 373.15 K & at least $-$8.90 & $-$16.45 \\
+Article on glycogen protein phosphatase 1 {[}29{]}, second row & 20.8 $\pm$ 2.4 nM & $-$8.4 $\pm$ 0.1 (25 $^{\circ}$C) & $-$10.5 & \emph{K}\textsubscript{d} $\leq$ 50 nM, \emph{T} $\geq$ 273.15 K & at most $-$8.68 & $-$8.55 \\
+Article on the histone chaperone NRP1 {[}30{]}, row H2A--H2B:NRP1 & 0.1 $\mu$M ($\pm$ 20 \%) & $-$7.1 $\pm$ 0.1 (25 $^{\circ}$C) & $-$9.5 & \emph{K}\textsubscript{d} $\leq$ 0.15 $\mu$M, \emph{T} $\geq$ 273.15 K & at most $-$8.14 & $-$7.25 \\
+\end{longtable}
+
+Other printed cells help to locate the mismatch in the row on the E6/E6AP/p53 complex. Its printed $\Delta$\emph{G} agrees with the printed $\Delta$\emph{H} = $-$17.4 and \emph{T}$\Delta$\emph{S} = $-$0.926, so the mismatch lies between these three cells and the constant. The first row of the table on glycogen protein phosphatase 1 is consistent: its constant, 26.5 nM, gives $-$10.3 kcal/mol at 25 $^{\circ}$C, equal to the printed value.
+
+The four rows are illustrations of the theorem, chosen by stated criteria. They come from an earlier screening of binding tables (section~\ref{sec:7}), in which a program parsed the tables of 10,335 open-access texts and tested the relation on 4,923 rows, and every flagged table was transcribed a second time, independently. Rows were set aside where the table states a caveat, such as another binding model or a constant taken from another method, or where another reading of the unit label reconciles the two cells. Of the 118 rows that remained, the rows of table 5 meet three further conditions: the printed $\Delta$\emph{G} differs from the value given by the constant by more than 2 kcal/mol, the energies of the row have magnitudes usual for binding, and we read the table ourselves in the source text. Crossref lists no correction or retraction for the four articles (27 December 2026). Rows chosen in this way show what the theorem does; they say nothing about how often such rows occur.
+
+\section{What the proofs add}\label{sec:5}
+
+The formal statement adds five things to the arithmetic that finds an inconsistency.
+
+\textbf{Explicit premises.} Beyond the laws and the data read from the file, the refusal of an ATP-generating cycle rests on one assumption, and the theorem names it, together with the reactions and their directions. A curator can read from it that blocking any one of these reactions in its direction removes this cycle; other cycles may remain.
+
+\textbf{Statements about every case.} The random assignments of figure 3 are a sample; the theorem for Recon 1 covers all assignments that meet the premise. The ceiling on a coupled yield holds for every network, known or unknown.
+
+\textbf{Exact arithmetic.} In the statements on models all balances are exact, so the conclusion is independent of solver settings.
+
+\textbf{Verdicts in both directions.} For each cycle of section~\ref{sec:4.2} that fails to close, a refusal and a witness enclose the required error factor. The number is fixed by the data and two checked statements, without a tolerance chosen by the analyst.
+
+\textbf{Reuse.} The general theorems were proved once. One of them, on the spontaneous loop, gives every refusal of section~\ref{sec:4.2}; each cycle adds only its data, its certificate and its premises.
+
+\section{Related work and limitations}\label{sec:6}
+
+\subsection{Related work}\label{sec:6.1}
+
+\emph{Metabolic models.} The corrected reconstruction Recon 2.2 gives finite ATP yields {[}20{]}. MONGOOSE analyses the structure of metabolic models in exact rational arithmetic and returns with each result a certificate that can be checked independently of the solver {[}31{]}. It also applies energy balance constraints, a form of the direction law, to find reactions that can carry no flux. For 44 of 89 published models with a defined biomass reaction it reported that the model cannot grow {[}31{]}. A correspondence attributed most of these reports to the reading of the model files, in which boundary metabolites had been treated as balanced, and proposed that models be published in one unambiguous format, SBML with its extension for flux balance {[}32{]}. After a new analysis with the reading convention of the correspondence, the authors of MONGOOSE reported 36 of the 89 models as unable to grow, and described one model for which most of the floating-point solvers they tried report growth that exact arithmetic excludes {[}33{]}. Like MONGOOSE, BioCore works with exact numbers and certificates; it adds the statement of each result as a theorem that a proof assistant checks. The exchange also shows how strongly a result on a model depends on the reading of its file, the step discussed in sections~\ref{sec:3} and 6.2.
+
+\emph{Thermodynamic data.} An updated group-contribution method estimates Gibbs energies at different temperatures {[}34{]}. A recent preprint audits Haldane relations, which connect the kinetic constants of an enzyme with its equilibrium constant {[}35{]}.
+
+\emph{Binding and characterisation data.} The thermodynamics of protein--ligand binding has been analysed across many complexes {[}36{]}, and elemental analysis has been discussed as a purity control that is open to manipulation {[}37{]}. A large audit of Supporting Information files has examined calculated accurate masses {[}38{]}. Erroneous values in datasets mined from the literature are the subject of a preprint {[}39{]}.
+
+\emph{Formal proof.} In Lean, published work covers derivations in chemical physics {[}40{]} and, as preprints, the calculation of surface areas {[}41{]} and general chemical theory {[}42{]}. A preprint on isothermal reactors uses another prover, KeYmaera X {[}43{]}. ATLAS {[}10{]} also contains formal versions of stoichiometric balance and of the loop law. A further formal development proves Farkas' lemma and duality of linear programming in greater generality {[}44{]}.
+
+\subsection{Limitations}\label{sec:6.2}
+
+\textbf{Meaning of a refusal.} A refusal locates an inconsistency in a set of data; finding its cause needs the source. For models, a set of reactions that can form an ATP-generating cycle is not necessarily an error of the reconstruction. As Fritzemeier \emph{et al.} note {[}1{]}, one part of a cycle may be feasible under one condition and the rest under another.
+
+\textbf{Reading of published files.} The result depends on how a file is interpreted (section~\ref{sec:6.1}). We state findings only for files that give their own flux bounds. For Recon 1, the stoichiometry of 154 matched reactions outside the cycle differs between the JSON and SBML files after our matching of species identifiers; the cause is open. For the diatom models, the bounds used in the published test are unknown to us; we did not examine the simulation scripts of the article (its S4 File), which may change bounds.
+
+\textbf{Scope of the model test.} The test covers ATP in the cytosol only, without other energy carriers or the proton gradient. The four files come from a limited first run and give no estimate of how frequent such cycles are. The repository lists every file tested, with its outcome (appendix B).
+
+\textbf{Conditions and independence of the equilibrium constants.} Apparent constants also depend on ionic strength and free magnesium, which are mostly not recorded and are not corrected for. The constants are used as the database gives them; their conventions and units were not checked in the original articles. Three of the five cycles with the largest required error factors share records: the same three constants for glutamate with NAD, all from one source, enter each of them.
+
+\textbf{Source of the printed values.} The binding rows were taken from PubMed Central and await comparison with the publisher's version. Other explanations remain possible: a different binding model, standard state or unit, a constant from another method, or a character changed in the conversion of the text.
+
+\textbf{Independence of the checks.} The same AI assistant wrote the code that recomputed the numbers in the Lean statements, the file reader, the search and the proofs. An independent repetition by other people is still to be done.
+
+\textbf{Prior art.} For two quantities we found no published count: cycles in the enzyme database that fail to close, and binding tables whose entries contradict each other. These statements rest on our literature searches and may have missed work on the curation of binding databases.
+
+\section{Outlook}\label{sec:7}
+
+\emph{Checks against the sources.} The examples of section~\ref{sec:4} have not yet been taken back to their sources. The binding rows are to be compared with the publisher's version and read in the context of their articles, the constants of the five cycles with the largest required error factors with the original articles, and the test of the diatom models with the simulation scripts of its article. The authors concerned can then be informed.
+
+\emph{Screening of model repositories.} The test of section~\ref{sec:4.1} can be applied to whole collections, with other energy carriers and the proton gradient included.
+
+\emph{Kinetic models.} A kinetic model implies an equilibrium constant for each reversible reaction. The Wegscheider conditions (table 1) then decide whether the constants of the model are consistent.
+
+\emph{Correction to a common pH.} If the equilibrium constants of a cycle are first converted to one pH, the matching window for pH is no longer needed, and the required error factor of a cycle then reflects experimental error alone.
+
+\emph{Formulas, masses and compositions.} An earlier screening of printed formulas against the masses and elemental compositions beside them, made with a separate program, is left to a separate report.
+
+\appendix
+\section{The seven further cycles}\label{app:A}
+
+Table 6 lists the cycles with a closure gap whose required error factor is at most 1.41. The pH window alone could explain a gap of this size in a constant with one proton.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3632}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0945}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3284}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0647}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1493}}@{}}
+\caption{The seven cycles with a closure gap whose required error factor does not exceed 1.41, in the form of table 4. A lower factor of 1.00 means the intervals without widening.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cycle and its reactions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\emph{T}, pH
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sources
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Gap
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Required error factor, between
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cycle and its reactions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\emph{T}, pH
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sources
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Gap
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Required error factor, between
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Hypoxanthine phosphoribosyltransferase with hypoxanthine and guanine.} Hypoxanthine + 5-phosphoribosyl diphosphate = IMP + pyrophosphate; guanine + 5-phosphoribosyl diphosphate = GMP + pyrophosphate; GMP + hypoxanthine = IMP + guanine & 310.15 K pH 7.4 & 82SAL/GIA; 92KIM/KIN (3 records) & 2.63 & 1.38--1.39 \\
+\textbf{D-Alanine 2-hydroxymethyltransferase with two substrates.} 2-Methylserine + tetrahydrofolate = 5,10-methylenetetrahydrofolate + D-alanine + H$_{2}$O; 2-hydroxymethylserine + tetrahydrofolate = 5,10-methylenetetrahydrofolate + D-serine + H$_{2}$O; 2-methylserine = D-alanine + formaldehyde; 2-hydroxymethylserine = D-serine + formaldehyde & 311.15 K pH 7.5 & 62WIL/SNE (4 records) & 2.67 & 1.27--1.28 \\
+\textbf{Glutamate and methylenetetrahydrofolate dehydrogenases, NAD and NADP.} Glutamate + NAD + H$_{2}$O = 2-oxoglutarate + NADH + ammonia; the same with NADP; 5,10-methylenetetrahydrofolate + NAD = 5,10-methenyltetrahydrofolate + NADH; the same with NADP & 300.15 K pH 6.79 & 67ENG/DAL; 67UYE/RAB; 84RAG/LJU (27 records) & 1.96 & 1.18--1.19 \\
+\textbf{Purine and pyrimidine nucleoside phosphorylases.} 5-Methyluridine + phosphate = thymine + ribose 1-phosphate; inosine + thymine = 5-methyluridine + hypoxanthine; inosine + phosphate = hypoxanthine + ribose 1-phosphate & 311.15 K pH 7.0 & 63DEV/GOU; 75JEN/NYG; 82SAL/JOR; 91HOR/UEH; 92KIM/KIN (6 records) & 1.26 & 1.07--1.09 \\
+\textbf{2-Propanol dehydrogenases and glyoxylate reductases, NAD and NADP.} Glycolate + NAD = glyoxylate + NADH; the same with NADP; 2-propanol + NAD = acetone + NADH; the same with NADP & 298.15 K pH 7.85 & 03KIN; 55ZEL; 66CAR/HUL; 68KOH/JAK2; 80COO/BLA (13 records) & 1.16 & 1.03--1.04 \\
+\textbf{Glutamate and 4-hydroxybutanoate dehydrogenases, NAD and NADP.} Glutamate + NAD + H$_{2}$O = 2-oxoglutarate + NADH + ammonia; the same with NADP; 4-hydroxybutanoate + NAD = 4-oxobutanoate + NADH; 4-oxobutanoate + NADPH = 4-hydroxybutanoate + NADP & 300.15 K pH 7.06 & 38EUL/ADL; 53OLS/ANF; 60NIR/JAK; 67ENG/DAL; 85HEA/CHU (42 records) & 1.08 & 1.02--1.03 \\
+\textbf{Hydrolysis of fructose phosphates.} Fructose 1,6-bisphosphate + H$_{2}$O = fructose 6-phosphate + phosphate; fructose 6-phosphate + H$_{2}$O = fructose + phosphate; fructose 1-phosphate + H$_{2}$O = fructose + phosphate; fructose 1,6-bisphosphate + H$_{2}$O = fructose 1-phosphate + phosphate & 311.15 K pH 5.8 & 49MEY/GRE (4 records) & 1.03 & 1.00--1.01 \\
+\end{longtable}
+
+\section{The repository}\label{app:B}
+
+The library is public at \url{https://github.com/BogdanDidenko/biocore-lean}. It has four parts.
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{The core} (folder \texttt{BioCore}). Its subfolder \texttt{Laws} holds the laws of direction and of state functions and the theorems that use several laws; \texttt{Theory} holds conservation, balances and certificates; \texttt{Data} holds the definitions of formulas and reactions; \texttt{Imported} holds the links to ATLAS. The core contains no data.
+\item
+  \emph{Data from public databases} (folder \texttt{BioCoreMaterial}): formulas, masses and the reactions of Rhea, with the statements that follow from them.
+\item
+  \emph{Tests and examples} (folder \texttt{BioCoreTest}): the examples of section~\ref{sec:4} (table 8) and the two automatic checks of section~\ref{sec:2.3}.
+\item
+  \emph{Material of this article} (folder \texttt{paper}). Its subfolder \texttt{data} holds four tables: the ATP-generating cycles with the SHA-256 hash of each model file; every model file tested, with its outcome; the cycles of equilibrium constants that fail to close, with the two factors of each; and all 28 cycles with a matched condition. Its subfolder \texttt{code} holds the file reader with the test for ATP-generating cycles, the program that enumerates and matches the cycles of equilibrium constants, and the notebook cells that wrote the Lean file of these cycles and drew the figures.
+\end{itemize}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4556}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5444}}@{}}
+\caption{Names in Lean of the theorems of table 1, in the same order.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Statement of table 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Name in Lean
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Statement of table 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Name in Lean
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Reachability by conserving steps & \texttt{reflTransGen\_\allowbreak{}chemStep\_\allowbreak{}iff} \\
+Unknown reactions & \texttt{IsAdmissible.\allowbreak{}not\_\allowbreak{}reflTransGen} \\
+Certificate for an impossible net change & \texttt{not\_\allowbreak{}exists\_\allowbreak{}flux\_\allowbreak{}iff\_\allowbreak{}exists\_\allowbreak{}certificate} \\
+Balances known within intervals & \texttt{not\_\allowbreak{}exists\_\allowbreak{}within\_\allowbreak{}iff\_\allowbreak{}certificate} \\
+Loop characterisation & \texttt{excluded\_\allowbreak{}iff\_\allowbreak{}containsLoop} \\
+Certificates with bounds on potentials & \texttt{excludedWithin\_\allowbreak{}iff\_\allowbreak{}certificate} \\
+Certificates with bounds on activities & \texttt{excludedWithinActivities\_\allowbreak{}iff\_\allowbreak{}certificate} \\
+Net conversion runs downhill & \texttt{dotProduct\_\allowbreak{}net\_\allowbreak{}neg} \\
+Yield ceiling of a coupled process & \texttt{yield\_\allowbreak{}lt} \\
+Existence of some conserving network & \texttt{exists\_\allowbreak{}network\_\allowbreak{}iff} \\
+Cycle criterion for reaction values & \texttt{fromSpeciesValues\_\allowbreak{}iff\_\allowbreak{}cycles} \\
+Wegscheider conditions & \texttt{equilibriumConstants\_\allowbreak{}consistent\_\allowbreak{}iff} \\
+Cycle criterion with bounds & \texttt{excludedWithin\_\allowbreak{}iff\_\allowbreak{}cycle} \\
+Spontaneous loop against bounded energies & \texttt{not\_\allowbreak{}fromSpeciesValuesWithin\_\allowbreak{}of\_\allowbreak{}spontaneous\_\allowbreak{}loop} \\
+Closed system & \texttt{ClosedSystem.\allowbreak{}gibbs\_\allowbreak{}antitoneOn} \\
+No return & \texttt{ClosedSystem.\allowbreak{}no\_\allowbreak{}return} \\
+Gibbs energy against its constant & \texttt{no\_\allowbreak{}temperature\_\allowbreak{}of\_\allowbreak{}too\_\allowbreak{}negative} \\
+The mirror statement & \texttt{no\_\allowbreak{}temperature\_\allowbreak{}of\_\allowbreak{}too\_\allowbreak{}small} \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1934}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1934}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1934}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1740}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2459}}@{}}
+\caption{The examples and their Lean sources, all in the folder \texttt{BioCoreTest}. The file of binding rows holds a fifth row, left out of table 5 because its source describes a sequential binding model.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Published object
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Laws used
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Statement refused
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Declared premises
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lean file and theorems
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Published object
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Laws used
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Statement refused
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Declared premises
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lean file and theorems
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Model files of table 2 & direction and state functions for the refusal; conservation for the balance of each reaction & the rates of the ATP-generating cycle & ATP hydrolysis in the cytosol is downhill or at equilibrium & \texttt{ModelEnergyCycles.\allowbreak{}lean}; \texttt{conserved}, \texttt{rates\_\allowbreak{}allowed}, \texttt{net\_\allowbreak{}eq}, \texttt{refused} under the names \texttt{Recon1}, \texttt{ILB1027\_\allowbreak{}lipid}, \texttt{ILB1025}, \texttt{IJN746} \\
+Cycles of table 4 and table 6 & state functions and direction; conservation, because the cycle leaves every amount unchanged & the constants of each cycle, taken together, within intervals widened by the lower factor; a witness shows consistency at the upper factor & one temperature and pH for all constants of a cycle & \texttt{TecrdbLoops.\allowbreak{}lean}; \texttt{refused} and \texttt{consistent} under the names listed below \\
+Worked example of section~\ref{sec:4.2.2}, written by hand with a comment on each law & the same & the same, refused at a factor 1.95 by two routes and consistent at 1.96 & the same & \texttt{TecrdbCycles.\allowbreak{}lean}; \texttt{refused}, \texttt{refused\_\allowbreak{}by\_\allowbreak{}cycle}, \texttt{wide\_\allowbreak{}admissible} \\
+Binding rows of table 5 & relation $\Delta$\emph{G} = \emph{RT} ln \emph{K} & the printed $\Delta$\emph{G} together with the printed \emph{K}\textsubscript{d} & standard state 1 mol/L; one binding site; the bounds of table 5 & \texttt{BindingTables.\allowbreak{}lean}; \texttt{brca2\_\allowbreak{}kif2c}, \texttt{e6ap\_\allowbreak{}row1}, \texttt{gm\_\allowbreak{}pp1\_\allowbreak{}row2}, \texttt{h2a\_\allowbreak{}h2b\_\allowbreak{}nrp1} \\
+\end{longtable}
+
+The cycles of table 4 and table 6 carry, in the order of the tables, the names \texttt{Cycle54}, \texttt{Cycle26}, \texttt{Cycle29}, \texttt{Cycle48}, \texttt{Cycle40}, \texttt{Cycle77}, \texttt{Cycle154}, \texttt{Cycle122}, \texttt{Cycle153}, \texttt{Cycle49}, \texttt{Cycle127}, \texttt{Cycle158}, \texttt{Cycle100}, \texttt{Cycle51}, \texttt{Cycle11}, \texttt{Cycle138}, \texttt{Cycle53}, \texttt{Cycle88}. The records of each cycle, and the hash of their source archive, are listed in the Lean file.
+
+\paragraph{Ethics.} {This work used only published articles, databases and model files. It involved no human participants, animals or personal data, and required no ethical approval. The authors of the models and of the binding tables have not been contacted.}
+\paragraph{Data accessibility.} {The BioCore library, the Lean statements of the examples, the tables of results and the programs are public in the repository \url{https://github.com/BogdanDidenko/biocore-lean}; appendix B describes its parts. A snapshot of the repository will be deposited at Zenodo when the article is accepted. The model files are available from the sources given in table 2, and the equilibrium constants at Zenodo {[}26{]}.}
+\paragraph{Declaration of AI use.} {\enskip An AI assistant (Claude, Anthropic) was used throughout this work: to search and read the literature, to write and run the analysis code, to state and prove the Lean theorems, to draw the figures and to draft and revise the text. The author set the questions, chose the direction, and repeatedly corrected both the aims of the study and the standard of rigour applied. These corrections include the rules that no external data enter the core of the library and that every example states its premises. All proofs are checked by the Lean kernel, independently of the assistant. The author has reviewed the manuscript and takes responsibility for its content.}
+\paragraph{Author's contributions.} {B.D.: conceptualisation, methodology, supervision of the AI-assisted analysis, validation, writing (review and editing).}
+\paragraph{Competing interests.} {The author declares no competing interests.}
+\paragraph{Funding.} {The author received no specific funding for this work.}
+\paragraph{Acknowledgements.} {The author thanks the D. F. Chebotarev Institute of Gerontology of the National Academy of Medical Sciences of Ukraine and Dmytro Krasnienkov, head of its Laboratory of Epigenetics, for access to the Claude Science subscription used in this research.}
+
+\begin{thebibliography}{99}
+\bibitem{r1} Fritzemeier CJ, Hartleb D, Szappanos B, Papp B, Lercher MJ. 2017 Erroneous energy-generating cycles in published genome scale metabolic networks: Identification and removal. \emph{PLOS Computational Biology} \textbf{13}, e1005494. (doi:10.1371/journal.pcbi.1005494)
+\bibitem{r2} Lieven C, Beber ME, Olivier BG, Bergmann FT, Ataman M, Babaei P, Bartell JA, Blank LM, Chauhan S, Correia K \emph{et al.} 2020 MEMOTE for standardized genome-scale metabolic model testing. \emph{Nature Biotechnology} \textbf{38}, 272--276. (doi:10.1038/s41587-020-0446-y)
+\bibitem{r3} Beard DA, Liang S, Qian H. 2002 Energy Balance for Analysis of Complex Metabolic Networks. \emph{Biophysical Journal} \textbf{83}, 79--86. (doi:10.1016/S0006-3495(02)75150-3)
+\bibitem{r4} Noor E, Lewis NE, Milo R. 2012 A proof for loop-law constraints in stoichiometric metabolic networks. \emph{BMC Systems Biology} \textbf{6}, 140. (doi:10.1186/1752-0509-6-140)
+\bibitem{r5} Gevorgyan A, Poolman MG, Fell DA. 2008 Detection of stoichiometric inconsistencies in biomolecular models. \emph{Bioinformatics} \textbf{24}, 2245--2251. (doi:10.1093/bioinformatics/btn425)
+\bibitem{r6} Jenkinson G, Goutsias J. 2011 Thermodynamically consistent model calibration in chemical kinetics. \emph{BMC Systems Biology} \textbf{5}, 64. (doi:10.1186/1752-0509-5-64)
+\bibitem{r7} Noor E, Haraldsdóttir HS, Milo R, Fleming RMT. 2013 Consistent Estimation of Gibbs Energy Using Component Contributions. \emph{PLoS Computational Biology} \textbf{9}, e1003098. (doi:10.1371/journal.pcbi.1003098)
+\bibitem{r8} Beber ME, Gollub MG, Mozaffari D, Shebek KM, Flamholz AI, Milo R, Noor E. 2022 eQuilibrator 3.0: a database solution for thermodynamic constant estimation. \emph{Nucleic Acids Research} \textbf{50}, D603--D609. (doi:10.1093/nar/gkab1106)
+\bibitem{r9} de Moura L, Ullrich S. 2021 The Lean 4 Theorem Prover and Programming Language. In \emph{Automated Deduction -- CADE 28 (Lecture Notes in Computer Science)}, pp.~625--635. (doi:10.1007/978-3-030-79876-5\_37)
+\bibitem{r10} ATLAS contributors. 2026 ATLAS: a Lean 4 library of formalized mathematics. GitHub repository facebookresearch/atlas-lean. https://github.com/facebookresearch/atlas-lean/tree/5bb0413ff5c4659cb8c3180ebdc4be76e82d3c6a (accessed 27 December 2026)
+\bibitem{r11} The mathlib Community. 2020 The lean mathematical library. In \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, pp.~367--381. (doi:10.1145/3372885.3373824)
+\bibitem{r12} Bansal P, Morgat A, Axelsen KB, Muthukrishnan V, Coudert E, Aimo L, Hyka-Nouspikel N, Gasteiger E, Kerhornou A, Neto TB \emph{et al.} 2022 Rhea, the reaction knowledgebase in 2022. \emph{Nucleic Acids Research} \textbf{50}, D693--D700. (doi:10.1093/nar/gkab1016)
+\bibitem{r13} Hucka M, Finney A, Sauro HM, Bolouri H, Doyle JC, Kitano H, Arkin AP, Bornstein BJ, Bray D, Cornish-Bowden A \emph{et al.} 2003 The systems biology markup language (SBML): a medium for representation and exchange of biochemical network models. \emph{Bioinformatics} \textbf{19}, 524--531. (doi:10.1093/bioinformatics/btg015)
+\bibitem{r14} Olivier BG, Bergmann FT. 2018 SBML Level 3 Package: Flux Balance Constraints version 2. \emph{Journal of Integrative Bioinformatics} \textbf{15}. (doi:10.1515/jib-2017-0082)
+\bibitem{r15} King ZA, Lu J, Dräger A, Miller P, Federowicz S, Lerman JA, Ebrahim A, Palsson BO, Lewis NE. 2016 BiGG Models: A platform for integrating, standardizing and sharing genome-scale models. \emph{Nucleic Acids Research} \textbf{44}, D515--D522. (doi:10.1093/nar/gkv1049)
+\bibitem{r16} Duarte NC, Becker SA, Jamshidi N, Thiele I, Mo ML, Vo TD, Srivas R, Palsson BØ. 2007 Global reconstruction of the human metabolic network based on genomic and bibliomic data. \emph{Proceedings of the National Academy of Sciences} \textbf{104}, 1777--1782. (doi:10.1073/pnas.0610772104)
+\bibitem{r17} Levering J, Broddrick J, Dupont CL, Peers G, Beeri K, Mayers J, Gallina AA, Allen AE, Palsson BO, Zengler K. 2016 Genome-Scale Model Reveals Metabolic Basis of Biomass Partitioning in a Model Diatom. \emph{PLOS ONE} \textbf{11}, e0155038. (doi:10.1371/journal.pone.0155038)
+\bibitem{r18} Nogales J, Palsson BØ, Thiele I. 2008 A genome-scale metabolic reconstruction of Pseudomonas putida KT2440: iJN746 as a cell factory. \emph{BMC Systems Biology} \textbf{2}, 79. (doi:10.1186/1752-0509-2-79)
+\bibitem{r19} Bornstein BJ, Keating SM, Jouraku A, Hucka M. 2008 LibSBML: an API Library for SBML. \emph{Bioinformatics} \textbf{24}, 880--881. (doi:10.1093/bioinformatics/btn051)
+\bibitem{r20} Swainston N, Smallbone K, Hefzi H, Dobson PD, Brewer J, Hanscho M, Zielinski DC, Ang KS, Gardiner NJ, Gutierrez JM \emph{et al.} 2016 Recon 2.2: from reconstruction to model of human metabolism. \emph{Metabolomics} \textbf{12}, 109. (doi:10.1007/s11306-016-1051-4)
+\bibitem{r21} Brunk E, Sahoo S, Zielinski DC, Altunkaya A, Dräger A, Mih N, Gatto F, Nilsson A, Preciat Gonzalez GA, Aurich MK \emph{et al.} 2018 Recon3D enables a three-dimensional view of gene variation in human metabolism. \emph{Nature Biotechnology} \textbf{36}, 272--281. (doi:10.1038/nbt.4072)
+\bibitem{r22} cdanielmachado. EMBL GEMs: a collection of genome-scale models for bacterial species. GitHub repository cdanielmachado/embl\_gems. https://github.com/cdanielmachado/embl\_gems/tree/260d0f1 (accessed 27 December 2026)
+\bibitem{r23} Machado D, Andrejev S, Tramontano M, Patil KR. 2018 Fast automated reconstruction of genome-scale metabolic models for microbial species and communities. \emph{Nucleic Acids Research} \textbf{46}, 7542--7553. (doi:10.1093/nar/gky537)
+\bibitem{r24} Goldberg RN, Tewari YB, Bhat TN. 2004 Thermodynamics of enzyme-catalyzed reactions---a database for quantitative biochemistry. \emph{Bioinformatics} \textbf{20}, 2874--2877. (doi:10.1093/bioinformatics/bth314)
+\bibitem{r25} Goldberg RN, Tewari YB, Bhat TN. 2007 Thermodynamics of Enzyme-Catalyzed Reactions: Part 7---2007 Update. \emph{Journal of Physical and Chemical Reference Data} \textbf{36}, 1347--1397. (doi:10.1063/1.2789450)
+\bibitem{r26} Noor E, Beber ME. 2026 equilibrator-estimator 0.1.0b3: parameters and training data. Version 0.1.0b3. Zenodo. (doi:10.5281/zenodo.25105599)
+\bibitem{r27} Skobelkina A, Julien M, Jeannin S, Miron S, Egger T, Chaaban R, Bouvignies G, Alghoul E, Ghouil R, Friel C \emph{et al.} 2025 KIF2C condensation concentrates PLK1 and phosphorylated BRCA2 on kinetochore microtubules in mitosis. \emph{Nucleic Acids Research} \textbf{53}, gkaf476. (doi:10.1093/nar/gkaf476)
+\bibitem{r28} Martinez-Zapien D, Ruiz FX, Poirson J, Mitschler A, Ramirez J, Forster A, Cousido-Siah A, Masson M, Pol SV, Podjarny A \emph{et al.} 2016 Structure of the E6/E6AP/p53 complex required for HPV-mediated degradation of p53. \emph{Nature} \textbf{529}, 541--545. (doi:10.1038/nature16481)
+\bibitem{r29} Kumar GS, Choy MS, Koveal DM, Lorinsky MK, Lyons SP, Kettenbach AN, Page R, Peti W. 2018 Identification of the substrate recruitment mechanism of the muscle glycogen protein phosphatase 1 holoenzyme. \emph{Science Advances} \textbf{4}, eaau6044. (doi:10.1126/sciadv.aau6044)
+\bibitem{r30} González-Arzola K, Díaz-Quintana A, Rivero-Rodríguez F, Velázquez-Campoy A, De la Rosa MA, Díaz-Moreno I. 2017 Histone chaperone activity of Arabidopsis thaliana NRP1 is blocked by cytochrome c.~\emph{Nucleic Acids Research} \textbf{45}, 2150--2165. (doi:10.1093/nar/gkw1215)
+\bibitem{r31} Chindelevitch L, Trigg J, Regev A, Berger B. 2014 An exact arithmetic toolbox for a consistent and reproducible structural analysis of metabolic network models. \emph{Nature Communications} \textbf{5}, 4893. (doi:10.1038/ncomms5893)
+\bibitem{r32} Ebrahim A, Almaas E, Bauer E, Bordbar A, Burgard AP, Chang RL, Dräger A, Famili I, Feist AM, Fleming RMT \emph{et al.} 2015 Do genome-scale models need exact solvers or clearer standards? \emph{Molecular Systems Biology} \textbf{11}, 831. (doi:10.15252/msb.20156157)
+\bibitem{r33} Chindelevitch L, Trigg J, Regev A, Berger B. 2015 Reply to ``Do genome-scale models need exact solvers or clearer standards?'' \emph{Molecular Systems Biology} \textbf{11}, 830. (doi:10.15252/msb.20156548)
+\bibitem{r34} Du B, Zhang Z, Grubner S, Yurkovich JT, Palsson BO, Zielinski DC. 2018 Temperature-Dependent Estimation of Gibbs Energies Using an Updated Group-Contribution Method. \emph{Biophysical Journal} \textbf{114}, 2691--2702. (doi:10.1016/j.bpj.2018.04.030)
+\bibitem{r35} Simons M, Washburn J. 2026 Auditing Haldane Consistency in Reversible Enzyme Kinetics: A Curated Two-Sided Backbone and a Labeled Fold-Error Benchmark. Preprint, arXiv:2607.02784.
+\bibitem{r36} Olsson TSG, Williams MA, Pitt WR, Ladbury JE. 2008 The Thermodynamics of Protein--Ligand Interaction and Solvation: Insights for Ligand Design. \emph{Journal of Molecular Biology} \textbf{384}, 1002--1017. (doi:10.1016/j.jmb.2008.09.073)
+\bibitem{r37} Kandioller W, Theiner J, Keppler BK, Kowol CR. 2022 Elemental analysis: an important purity control but prone to manipulations. \emph{Inorganic Chemistry Frontiers} \textbf{9}, 412--416. (doi:10.1039/D1QI01379C)
+\bibitem{r38} Christmann M. 2025 What I Learned from Analyzing Accurate Mass Data of 3000 Supporting Information Files. \emph{Organic Letters} \textbf{27}, 4--7. (doi:10.1021/acs.orglett.4c03458)
+\bibitem{r39} Manoj A, Aiyer A, Lee A, Saini N, Birla P, Datta D. 2026 No Value Is Better Than a Wrong Value: Finding and Handling Erroneous Data in Literature-Mined Datasets for AI. Preprint, arXiv:2610.34642.
+\bibitem{r40} Bobbin MP, Sharlin S, Feyzishendi P, Dang AH, Wraback CM, Josephson TR. 2024 Formalizing chemical physics using the Lean theorem prover. \emph{Digital Discovery} \textbf{3}, 264--280. (doi:10.1039/D3DD00077J)
+\bibitem{r41} Ugwuanyi ED, Jones CT, Velkey J, Josephson TR. 2026 LeanBET: Formally-verified surface area calculations in Lean. Preprint, arXiv:2605.16169.
+\bibitem{r42} Gong J, Qiu Z, Ye S, Fei B, Wang Z, Tang BZ. 2026 ChemLean: Machine-Checked Formalisation and Relation Analysis of Chemical Theories in Lean 4. Preprint, arXiv:2612.24774.
+\bibitem{r43} Feyzishendi P, Hamer S, Huang J, Josephson TR. 2025 Formal Verification of Isothermal Chemical Reactors. Preprint, arXiv:2509.01130.
+\bibitem{r44} Dvorak M, Kolmogorov V. 2026 Duality theory in linear optimization and its extensions -- formally verified. \emph{Annals of Formalized Mathematics} \textbf{2}, 14253. (doi:10.46298/afm.14253)
+\end{thebibliography}
+\end{document}

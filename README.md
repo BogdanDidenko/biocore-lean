@@ -150,3 +150,9 @@ The general theorems have precedents. Element balance with a proved boolean chec
 - **atlas-lean** is a build dependency, fetched by `lake`; no file of it is included here. Its `LICENSE` is the Apache License 2.0 preceded by one line of its own: "Codebase is not intended for use to train, fine-tune, distill, evaluate, or otherwise develop ML models". Users of BioCore should read it; see `NOTICE.md`.
 
 Copyright 2026 Bogdan Didenko.
+
+## How to cite
+
+Didenko B. 2026 BioCore: a Lean library that turns published biochemical data into checkable impossibility statements. Manuscript submitted for publication. https://github.com/BogdanDidenko/biocore-lean
+
+The file `CITATION.cff` holds the same entry in machine-readable form; GitHub shows it under "Cite this repository". It will be updated with the DOI of the preprint and of the journal article when they are available. The manuscript is in `paper/`: the journal layout in `paper/submission/` and a plain preprint layout in `paper/preprint/`.

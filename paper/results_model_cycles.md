@@ -37,8 +37,8 @@ File hashes, the reactions and the rates are in `paper/data/model_energy_cycles.
    Ebrahim et al. 2015 documented for MONGOOSE; a refusal is now stated only for a file that states its own
    bounds. The diatom models were then tested on the authors' own supplementary files.
 2. **Balance.** With the formulas and charges of the files, every reaction of the four cycles conserves
-   each element and the charge (`conserved`). iJN746 in BiGG has no formulas; those of the same identifiers
-   in iJO1366 were used; they are identical to the authors' Additional file 8.
+   each element and the charge (`conserved`). iJN746 in BiGG has formulas but no charges; the charges of the same identifiers
+   in iJO1366 were used; formulas and charges are identical to the authors' Additional file 8.
 3. **Comparison with Fritzemeier et al. 2017.** Their S2 Table covers 79 BiGG models but has test values
    only for the 65 that grow in their setup; RECON1 and iAT_PLT_636 are among the 14 without values. Of the
    three BiGG models they flag, iJN746 generates ATP (agrees with us); iND750 and iRC1080 generate other
@@ -82,3 +82,15 @@ doi:10.1371/journal.pone.0155038; `cdanielmachado/embl_gems` commit 260d0f1.
   reactions of the cycle have identical bounds and stoichiometry in both. Stoichiometry differs for 154 matched
   reactions after our identifier normalisation, not examined further (species identifiers differ between the
   two files).
+
+## Added 27 December 2026 (after the independent recomputation)
+
+- With every boundary reaction closed, three files have no steady state as deposited because they force a
+  flux: the diatom files force cyclic electron flow (`CEF_h`, lower bound 0.3) and iJN746 forces its biomass
+  reaction. The test sets every forced minimum flux to zero. No reaction of a reported cycle is one of these.
+  The repetition of the authors' ATP test on the diatom files uses the same relaxation.
+- The Lean file now states the flux bounds of each cycle reaction (`lower`, `upper`) and proves that they allow
+  the direction of every rate (`rates_allowed`).
+- An independent recomputation with separate code (paper/reviews/biocore_recompute.md) confirmed, for all four
+  files: stoichiometry, bounds, signs, the exact net change, element and charge balance, and every entry of the
+  Lean matrices.

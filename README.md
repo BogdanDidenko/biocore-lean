@@ -102,7 +102,7 @@ The first build clones Mathlib (pinned to tag `v4.36.0`) and atlas-lean (pinned 
 | Reaction library | 18,601 reactions (18,595 balanced, 6 unbalanced), plus list theorems |
 | **Tests** | 53, and 88 examples (among them the refused false variants) |
 
-The axioms check reports 20,632 theorems of the core, the material and the tests together and 81 theorems of the imported atlas-lean modules, 51 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
+The axioms check reports 20,732 theorems of the core, the material and the tests together and 81 theorems of the imported atlas-lean modules, 51 of them private helpers (the count includes the lemmas that Lean generates for definitions). It selects theorems by the module that declares them, so imported proofs are checked too.
 
 The boundary check (`BioCoreTest/Boundary.lean`) has two parts. First, the core against data: the build fails if any of the 32 core modules imports a module of `BioCoreMaterial` or `BioCoreTest`, or if any of the 519 core constants (generated ones included) uses a constant declared there. Second, atlas-lean: the build fails unless every loaded atlas-lean module is on its allowlist, only `BioCore/Imported/` imports atlas-lean, and the imported physics definitions (law S, law E) are used directly only in the law that admits them. It follows every BioCore constant into atlas-lean proofs: 59 atlas-lean constants are reached, 47 of them private helpers, all from allowlisted modules.
 

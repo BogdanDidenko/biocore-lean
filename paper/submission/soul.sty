@@ -1,0 +1,7 @@
+% Local stand-in for the package soul. rsos.cls loads soul only to letter-space some headings.
+% It exists so that the manuscript compiles where soul is not installed; delete it where soul is available.
+\ProvidesPackage{soul}[2026/12/27 local stand-in]
+\providecommand{\hl}[1]{#1}\providecommand{\ul}[1]{\underline{#1}}\providecommand{\so}[1]{#1}\providecommand{\st}[1]{#1}
+\providecommand{\sethlcolor}[1]{}\providecommand{\caps}[1]{#1}
+\def\sodef#1#2#3#4#5{\def#1##1{{#2##1}}}
+\def\resetso{}

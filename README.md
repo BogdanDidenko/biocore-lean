@@ -36,6 +36,7 @@ All of this is known physics or known mathematics. What the library adds is the 
 | C + S | verdicts of law S do not depend on the potentials assigned to the elements | `admissible_add_conserved_iff` |
 | S + state function | in a closed system the Gibbs energy never increases, and the system never returns to a state it has left (it can oscillate for a while; exact return is what is excluded) | `ClosedSystem.gibbs_antitoneOn`, `ClosedSystem.no_return` |
 | S + ideal dilute model | at most one equilibrium per composition class | `ideal_equilibrium_unique` |
+| S + ideal dilute model | an equilibrium in every composition class, with or without a conservation law | `ideal_equilibrium_exists` |
 | E | declared reaction values come from species values exactly when every cycle sums them to zero; with bounds, exactly when no cycle certificate exists | `fromSpeciesValues_iff_cycles`, `fromSpeciesValuesWithin_iff`, `equilibriumConstants_consistent_iff` |
 
 ## Layout
@@ -49,7 +50,7 @@ The repository has three Lean libraries, and only the first is the core.
 | `BioCore/Data/` | definitions decided by kernel computation, over the integers: formulas, reactions, balance, polymers, weighted sums, mass intervals | no Mathlib import, no tables |
 | `BioCore/Theory/` | theorems for every reaction and every chain, over rings and the real numbers | on Mathlib |
 | `BioCore/Imported/` | the only modules that import atlas-lean, one per topic, re-exported under BioCore names; the map is [docs/reused.md](docs/reused.md) | thin; no proofs |
-| `BioCore/Laws/` | admitted laws beyond conservation, as definitions of admissible patterns or data: law S (`Direction.lean`, the loop law), law E and the Wegscheider conditions (`StateFunctions.lean`); laws used together: a network seen from outside (`NetConversion.lean`), a closed system (`ClosedSystem.lean`), uniqueness of an ideal equilibrium (`IdealEquilibrium.lean`) | on Mathlib and `Imported` |
+| `BioCore/Laws/` | admitted laws beyond conservation, as definitions of admissible patterns or data: law S (`Direction.lean`, the loop law), law E and the Wegscheider conditions (`StateFunctions.lean`); laws used together: a network seen from outside (`NetConversion.lean`), a closed system (`ClosedSystem.lean`), existence and uniqueness of an ideal equilibrium (`IdealEquilibrium.lean`) | on Mathlib and `Imported` |
 | `BioCore/Bridge.lean` | carries a kernel-checked fact of `Data` to a statement of `Theory` | one theorem per notion |
 | `BioCore/Plan.lean` | statements that are planned and not proved, as definitions of propositions | asserts nothing; not loaded by `import BioCore` |
 
@@ -124,9 +125,8 @@ Statements that the library does not prove yet. Each is a definition of a propos
 | # | Definition | Where | Statement | Effort |
 |---|---|---|---|---|
 | 1 | `ClosedSystemComesToRest` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a closed system whose amounts stay away from zero approaches the states where no reaction runs; laws C and S and a Gibbs energy that is a function of state, rates any continuous function of the amounts | about 3 days |
-| 2 | `IdealEquilibriumExists` | core, same file | an ideal dilute mixture has an equilibrium in every composition class; with `ideal_equilibrium_unique`, exactly one | about 2 days |
-| 3 | `PeptideCompositionLattice` | material, [`BioCoreMaterial/Plan.lean`](BioCoreMaterial/Plan.lean) | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations; to be restated for neutral residues and protonated ions first | 2 to 3 days |
-| 4 | `ReachIffExtentsUpToPool` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a change of amounts is reached by firing listed reactions, from a start enlarged by some pool of molecules, exactly when it is a combination of the reactions with non-negative whole extents | form open; lowest priority |
+| 2 | `PeptideCompositionLattice` | material, [`BioCoreMaterial/Plan.lean`](BioCoreMaterial/Plan.lean) | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations; to be restated for neutral residues and protonated ions first | 2 to 3 days |
+| 3 | `ReachIffExtentsUpToPool` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a change of amounts is reached by firing listed reactions, from a start enlarged by some pool of molecules, exactly when it is a combination of the reactions with non-negative whole extents | form open; lowest priority |
 
 **Not planned as a theorem: non-negative whole extents.** Whether listed reactions reach a net effect with non-negative whole extents is the feasibility problem of integer programming, which is NP-complete in general, so no family of short certificates that is complete for it is expected. `BioCoreTest.Harder.whole_nonneg_gap` is a proved instance in which non-negative real extents exist, whole extents exist, and non-negative whole extents do not.
 

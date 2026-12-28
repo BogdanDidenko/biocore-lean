@@ -1,0 +1,22 @@
+{
+  "name": "Respiration",
+  "source": "The network of `BioCoreTest/LoopLaw.lean`, written down from textbook chemistry; charges and protons are left out. The bounds are an illustration in arbitrary units, not measured values.",
+  "species": ["succinate", "fumarate", "ubiquinone", "ubiquinol", "O2", "H2O"],
+  "reactions": [
+    {"name": "succinate dehydrogenase, succinate + Q = fumarate + QH2", "stoich": {"succinate": -1, "ubiquinone": -1, "fumarate": 1, "ubiquinol": 1}},
+    {"name": "fumarate reductase, fumarate + QH2 = succinate + Q", "stoich": {"fumarate": -1, "ubiquinol": -1, "succinate": 1, "ubiquinone": 1}},
+    {"name": "quinol oxidase, 2 QH2 + O2 = 2 Q + 2 H2O", "stoich": {"ubiquinol": -2, "O2": -1, "ubiquinone": 2, "H2O": 2}}
+  ],
+  "questions": [
+    {"name": "Respiring", "kind": "direction", "pattern": [1, 0, 1],
+     "note": "Dehydrogenase and oxidase forward, reductase inactive."},
+    {"name": "BothForward", "kind": "direction", "pattern": [1, 1, 0],
+     "note": "False variant of `Respiring`: dehydrogenase and reductase both forward form a loop."},
+    {"name": "RespiringWithin", "kind": "direction", "pattern": [1, 0, 1],
+     "potential_bounds": {"lo": [-100, -100, 0, 9, 30, 0], "hi": [100, 100, 1, 10, 31, 1]},
+     "note": "The respiring pattern with the potentials known within bounds."},
+    {"name": "ReverseOxidaseWithin", "kind": "direction", "pattern": [1, 0, -1],
+     "potential_bounds": {"lo": [-100, -100, 0, 9, 30, 0], "hi": [100, 100, 1, 10, 31, 1]},
+     "note": "False variant of `RespiringWithin`: the oxidase run backward within the same bounds."}
+  ]
+}

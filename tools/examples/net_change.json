@@ -1,0 +1,15 @@
+{
+  "name": "HexoseStart",
+  "source": "Two steps written down from textbook chemistry for this example; protons and water are left out, so the verdicts concern the listed species only.",
+  "species": ["glucose", "ATP", "glucose 6-phosphate", "ADP", "fructose 6-phosphate"],
+  "reactions": [
+    {"name": "hexokinase, glucose + ATP = glucose 6-phosphate + ADP", "stoich": {"glucose": -1, "ATP": -1, "glucose 6-phosphate": 1, "ADP": 1}},
+    {"name": "glucose-6-phosphate isomerase, glucose 6-phosphate = fructose 6-phosphate", "stoich": {"glucose 6-phosphate": -1, "fructose 6-phosphate": 1}}
+  ],
+  "questions": [
+    {"name": "WithATP", "kind": "net_change", "change": {"glucose": -1, "ATP": -1, "fructose 6-phosphate": 1, "ADP": 1},
+     "note": "Glucose and ATP to fructose 6-phosphate and ADP."},
+    {"name": "WithoutATP", "kind": "net_change", "change": {"glucose": -1, "fructose 6-phosphate": 1},
+     "note": "False variant of `WithATP`: glucose to fructose 6-phosphate with ATP untouched."}
+  ]
+}

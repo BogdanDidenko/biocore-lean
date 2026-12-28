@@ -72,7 +72,7 @@ The repository has three Lean libraries, and only the first is the core.
 | Path | What it holds | Rule |
 |---|---|---|
 | `BioCoreTest/` | the theorems on real material, refused false variants, the axioms check, the boundary checks | built by `lake build` |
-| `tools/` | generators of the generated files; not trusted | |
+| `tools/` | generators of the generated files; not trusted; `find_witness.py` finds a witness or a certificate for a network of your own and prints it as Lean text ([docs/witnesses.md](docs/witnesses.md)) | |
 | `docs/` | [theory.md](docs/theory.md) (the laws, the theorems, the limits), [reused.md](docs/reused.md) (what comes from atlas-lean), [rhea.md](docs/rhea.md) (the reaction library), [priorities.md](docs/priorities.md) (which theorems to prove next), [statements.md](docs/statements.md) (how a theorem is stated) | |
 | `results/` | `rhea_results.parquet`: one row per Rhea reaction with its class, theorem and flags | |
 

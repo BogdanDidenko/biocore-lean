@@ -1,0 +1,94 @@
+{
+  "name": "TecrdbCycle54",
+  "source": "Cycle 54 of the generated `BioCoreTest/TecrdbLoops.lean` (TECRDB records 1525, 1526, 1532, 2425, 4126, 4127 at 298.15 K, pH 7.9); the bounds are those of that file, on `-ln K'`.",
+  "species": [
+    "kegg:C00001",
+    "kegg:C00003",
+    "kegg:C00004",
+    "kegg:C00005",
+    "kegg:C00006",
+    "kegg:C00014",
+    "kegg:C00025",
+    "kegg:C00026",
+    "kegg:C00263",
+    "kegg:C00441"
+  ],
+  "reactions": [
+    {
+      "name": "glutamate dehydrogenase, C00004 + C00014 + C00026 = C00001 + C00003 + C00025",
+      "stoich": {
+        "kegg:C00001": 1,
+        "kegg:C00003": 1,
+        "kegg:C00004": -1,
+        "kegg:C00014": -1,
+        "kegg:C00025": 1,
+        "kegg:C00026": -1
+      }
+    },
+    {
+      "name": "glutamate dehydrogenase (NAD(P)+), C00005 + C00014 + C00026 = C00001 + C00006 + C00025",
+      "stoich": {
+        "kegg:C00001": 1,
+        "kegg:C00005": -1,
+        "kegg:C00006": 1,
+        "kegg:C00014": -1,
+        "kegg:C00025": 1,
+        "kegg:C00026": -1
+      }
+    },
+    {
+      "name": "homoserine dehydrogenase, C00004 + C00441 = C00003 + C00263",
+      "stoich": {
+        "kegg:C00003": 1,
+        "kegg:C00004": -1,
+        "kegg:C00263": 1,
+        "kegg:C00441": -1
+      }
+    },
+    {
+      "name": "homoserine dehydrogenase, C00006 + C00263 = C00005 + C00441",
+      "stoich": {
+        "kegg:C00005": 1,
+        "kegg:C00006": -1,
+        "kegg:C00263": -1,
+        "kegg:C00441": 1
+      }
+    }
+  ],
+  "questions": [
+    {
+      "name": "Factor547",
+      "kind": "values",
+      "lo": [
+        "-38489/2000",
+        "-35027/2500",
+        "-64323/10000",
+        "11341/2000"
+      ],
+      "hi": [
+        "-73877/5000",
+        "-106121/10000",
+        "-30337/10000",
+        "90691/10000"
+      ],
+      "note": "The ranges of the matched records widened by a factor 5.47 per constant (rounded outward)."
+    },
+    {
+      "name": "Factor548",
+      "kind": "values",
+      "lo": [
+        "-192463/10000",
+        "-1121/80",
+        "-64341/10000",
+        "56687/10000"
+      ],
+      "hi": [
+        "-147737/10000",
+        "-13263/1250",
+        "-30319/10000",
+        "22677/2500"
+      ],
+      "note": "False variant of `Factor547`: the same ranges widened by a factor 5.48 (rounded inward)."
+    }
+  ]
+}

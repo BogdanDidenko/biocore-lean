@@ -76,6 +76,7 @@ Do not edit these by hand; change the generator and regenerate.
 | `BioCoreMaterial/Rhea/Species*.lean`, `Chunk*.lean`, `Balanced.lean`, `KernelSpecies.lean`, `BioCoreMaterial/Rhea.lean` | `tools/gen_rhea.py` | Rhea release 143, ChEBI release 257 |
 | `BioCoreMaterial/Sites/Data.lean` | no script in the repository | ChEBI release 257 |
 | `BioCoreMaterial/Tables/Equilibrium.lean` | `tools/gen_equilibrium.py` | eQuilibrator training data, Zenodo 10.5281/zenodo.5495826 v1.1 (`TECRDB.csv`) |
+| `BioCoreTest/WitnessExamples.lean` | `tools/find_witness.py` (inputs `tools/examples/*.json`; see `docs/witnesses.md`) | the networks named in the inputs |
 
 The source dumps are not in the repository; the generators take their paths as arguments. A generator copies data and predicts which statement to emit. It is not trusted: the kernel accepts or rejects what it wrote.
 

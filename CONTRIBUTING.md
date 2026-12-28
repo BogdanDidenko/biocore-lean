@@ -29,6 +29,10 @@ Open an issue with the form "Propose a statement to prove". It asks for the plai
 
 A build failure, a wrong docstring or a misleading statement is reported with the form "Report a problem in the library". These issues are not tasks of the plan and are not on the board.
 
+## A verdict on a network of your own
+
+`tools/find_witness.py` takes a network and a question as JSON and prints the verdict as Lean text that the kernel checks; [docs/witnesses.md](docs/witnesses.md) says how.
+
 ## Licence
 
 Contributions are accepted under the licences of the repository: Apache 2.0 for code, CC BY 4.0 for text.

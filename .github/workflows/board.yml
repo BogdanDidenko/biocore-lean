@@ -33,7 +33,8 @@ jobs:
           PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
         with:
           script: |
-            const word = context.payload.comment.body.trim().toLowerCase();
+            // the first line of the comment, so that a signature below the word does not hide it
+            const word = context.payload.comment.body.trim().split(/\r?\n/)[0].trim().toLowerCase();
             if (word !== 'claim' && word !== 'disclaim') return;
             const issue = context.payload.issue;
             const user = context.payload.comment.user.login;

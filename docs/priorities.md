@@ -98,7 +98,7 @@ model or on the degree of reduction was found by a text search there and in Math
    composition matrix of the 21 residues to a triangular form, checked by kernel computation.
 3. **`ReachIffExtentsUpToPool`** (form open). It speaks about a listed set of reactions and may need
    further premises; lowest priority.
-4. **`YieldCeilingByElectronBalance`** (about 1 day). Route: the weighted total `(w ᵥ* A) ⬝ᵥ a` is
+4. **`YieldCeilingByElectronBalance`** (under a day). Route: the weighted total `(w ᵥ* A) ⬝ᵥ a` is
    conserved along every chain (`vecMul_dotProduct_eq_of_reflTransGen`); a non-negative remainder adds a
    non-negative amount of it (as in `coordinate_le_of_observed`); the yield form divides by the weight of
    the product. To go with it in the material: the degree of reduction of the ChEBI species, and
@@ -111,6 +111,12 @@ model or on the degree of reduction was found by a text search there and in Math
    within a range the same route ends in `fromSpeciesValuesWithin_iff`. A reaction declared irreversible
    has no ratio and is outside the statement. A triangle of isomerisations with ratios `2, 1/2, 1`
    (consistent) and `2, 2, 2` (refused, with its cycle) was checked in Lean before the statement was added.
+
+Both statements were read by a second reader who saw only the Lean text and the definitions it uses, not
+the docstrings. The reader found both true as stated and not vacuous, by pen-and-paper argument, and
+asked for the limits now named in the docstrings: for the first, an upper bound that is not claimed to be
+attained, no species of negative weight anywhere in the list, and no second substrate of positive weight;
+for the second, every species internal, a cycle as any vector of the kernel, and no irreversible reaction.
 
 Small extensions worth doing with the above: the heat exchanged by a closed system over an interval equals
 the difference of an enthalpy that is a function of state (law E in the closed-system setting); a variant

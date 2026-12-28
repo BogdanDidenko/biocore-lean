@@ -90,13 +90,16 @@ def ClosedSystemComesToRest : Prop :=
 /-! ## 3. A ceiling on a yield from the balance of available electrons -/
 
 /-- **A ceiling on a yield from the balance of available electrons** (C). Let `w` weigh the conserved
-quantities so that no species has a negative weighted total `(w ᵥ* A) i`: for the degree of reduction,
-4 per carbon, 1 per hydrogen, -2 per oxygen, -3 per nitrogen and -1 per unit of charge, this says that
-no oxidant such as O₂ is among the species, and CO₂, H₂O, NH₃ and H⁺ count zero. Then in every
-admissible world the products observed next to an unknown remainder hold at most the weighted total of
-the start. In particular, when everything in the start other than a substrate `s` counts zero, the
-amount `y` of a product `q` of positive weight is at most the amount of `s` times the ratio of the two
-weights: at most 2 ethanol or 24/14 succinic acid per glucose. Known result: the degree-of-reduction
+quantities so that no species of the list, present at the start or not, has a negative weighted total
+`(w ᵥ* A) i`: for the degree of reduction, 4 per carbon, 1 per hydrogen, -2 per oxygen, -3 per nitrogen
+and -1 per unit of charge, this says that no oxidant such as O₂ is among the species, and CO₂, H₂O, NH₃
+and H⁺ count zero. Then in every admissible world the products observed next to an unknown remainder
+hold at most the weighted total of the start. In particular, when every species of the start other than
+a substrate `s` has weight zero or amount zero (a second reduced substrate is excluded), the amount `y`
+of a product `q` of positive weight is at most the amount of `s` times the ratio of the two weights: at
+most 2 ethanol or 24/14 succinic acid per glucose. This is an upper bound on an amount; that it is
+attained is not claimed, and the yield as a ratio needs a positive amount of `s`. The bound uses
+conservation only and holds whatever the steps of the world are. Known result: the degree-of-reduction
 balance of fermentation (Erickson, Minkevich and Eroshin 1978; Roels 1980). -/
 def YieldCeilingByElectronBalance : Prop :=
   ∀ {k m : ℕ} (A : Matrix (Fin k) (Fin m) ℝ) (r : (Fin m → ℝ) → (Fin m → ℝ) → Prop) (w : Fin k → ℝ),
@@ -112,12 +115,16 @@ def YieldCeilingByElectronBalance : Prop :=
 "activity equals amount" as a hypothesis). A model declares for each listed reaction `j` a positive
 number `H j`, its Haldane ratio, and a rate `v c j` at the amounts `c`. At all positive amounts the rate
 is positive exactly while the logarithm of the reaction quotient, `(Sᵀ *ᵥ log c) j`, is below `log (H j)`,
-and negative exactly while it is above; no formula for the rate is assumed. Then standard potentials
-`μ₀` for which the rates are admissible at all positive amounts exist exactly when every cycle `w` of
-the reactions has `∑ j, w j * log (H j) = 0`. A cycle with a nonzero sum is the certificate. The
-statement judges a declared model: it does not say that any rate law holds, and it speaks about the
-listed reactions. Known result: the Haldane relations and the Wegscheider conditions for kinetic models
-(Ederer and Gilles 2007; Liebermeister and Klipp 2006). -/
+and negative exactly while it is above; no formula for the rate is assumed, and only its sign is used.
+Then standard potentials `μ₀` for which the rates are admissible at all positive amounts exist exactly
+when every cycle `w` of the reactions has `∑ j, w j * log (H j) = 0`. A cycle is any `w` with
+`S *ᵥ w = 0`, with coefficients of either sign; one with a nonzero sum is the certificate. The statement
+judges a declared model: it does not say that any rate law holds, and it speaks about the listed
+reactions. Every species is a row of `S`: a model that holds a species fixed from outside is not covered
+as it stands. A reaction declared irreversible has no ratio and does not satisfy the sign condition. A
+reaction whose column is zero must have `H j = 1`. The hypothesis `0 < H j` keeps the logarithm
+meaningful; the proof does not need it. Known result: the Haldane relations and the Wegscheider
+conditions for kinetic models (Ederer and Gilles 2007; Liebermeister and Klipp 2006). -/
 def KineticModelConsistentIffCycles : Prop :=
   ∀ {m n : ℕ} (S : Matrix (Fin m) (Fin n) ℝ) (H : Fin n → ℝ) (v : (Fin m → ℝ) → Fin n → ℝ) (RT : ℝ),
     0 < RT → (∀ j, 0 < H j) →

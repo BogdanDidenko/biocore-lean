@@ -1,0 +1,143 @@
+# Keeps the project board in step with the issues of the plan.
+#
+#   a comment `claim` on an open statement   -> the author is assigned, the card moves to Claimed
+#   a comment `disclaim` by the assignee     -> the assignment is removed, the card moves to Unclaimed
+#   a pull request that says "Closes #N"     -> the card of issue N moves to In review
+#
+# Moving a card needs the repository secret PROJECT_TOKEN: a personal access token (classic) of the
+# owner of the board with the scope `project`. Without it the assignment still works and the card stays.
+# The workflow runs no code of a pull request and reads comments and descriptions only as text.
+name: Board
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [opened, reopened, edited]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+env:
+  PROJECT_OWNER: BogdanDidenko
+  PROJECT_NUMBER: 4
+
+jobs:
+  claim:
+    if: github.event_name == 'issue_comment' && github.event.issue.pull_request == null
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        with:
+          script: |
+            const word = context.payload.comment.body.trim().toLowerCase();
+            if (word !== 'claim' && word !== 'disclaim') return;
+            const issue = context.payload.issue;
+            const user = context.payload.comment.user.login;
+            const labels = issue.labels.map(l => l.name);
+            if (issue.state !== 'open' || !labels.includes('statement')) return;
+            const say = body => github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body });
+
+            async function gql(query, variables) {
+              const r = await fetch('https://api.github.com/graphql', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${process.env.PROJECT_TOKEN}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query, variables }),
+              });
+              const j = await r.json();
+              if (j.errors) throw new Error(JSON.stringify(j.errors));
+              return j.data;
+            }
+            // Moves the card of the issue to the column `status`; false if it could not.
+            async function move(nodeId, status) {
+              if (!process.env.PROJECT_TOKEN) { core.warning('PROJECT_TOKEN is not set: the card was not moved'); return false; }
+              try {
+                const d = await gql(`query($owner: String!, $number: Int!, $node: ID!) {
+                  user(login: $owner) { projectV2(number: $number) { id field(name: "Status") {
+                    ... on ProjectV2SingleSelectField { id options { id name } } } } }
+                  node(id: $node) { ... on Issue { projectItems(first: 50) { nodes { id project { id } } } } } }`,
+                  { owner: process.env.PROJECT_OWNER, number: Number(process.env.PROJECT_NUMBER), node: nodeId });
+                const project = d.user.projectV2;
+                const item = d.node.projectItems.nodes.find(n => n.project.id === project.id);
+                const option = project.field.options.find(o => o.name === status);
+                if (!item || !option) { core.warning(`no card or no column "${status}"`); return false; }
+                await gql(`mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+                  updateProjectV2ItemFieldValue(input: { projectId: $project, itemId: $item, fieldId: $field,
+                    value: { singleSelectOptionId: $option } }) { projectV2Item { id } } }`,
+                  { project: project.id, item: item.id, field: project.field.id, option: option.id });
+                return true;
+              } catch (e) { core.warning(`the card was not moved: ${e.message}`); return false; }
+            }
+
+            const assignees = issue.assignees.map(a => a.login);
+            if (word === 'claim') {
+              if (labels.includes('not ready')) {
+                await say('This statement is marked `not ready`: its form is still open. Propose the restated definition, or a counterexample, in a comment first.');
+                return;
+              }
+              if (!labels.includes('open statement')) return;
+              if (assignees.includes(user)) return;
+              if (assignees.length > 0) {
+                await say('This statement is already claimed by `' + assignees.join('`, `') + '`.');
+                return;
+              }
+              const mine = await github.paginate(github.rest.issues.listForRepo,
+                { ...context.repo, state: 'open', labels: 'statement', assignee: user });
+              if (mine.length > 0) {
+                await say('You already hold #' + mine.map(i => i.number).join(', #') + '. One task at a time: comment `disclaim` there first.');
+                return;
+              }
+              await github.rest.issues.addAssignees({ ...context.repo, issue_number: issue.number, assignees: [user] });
+              const moved = await move(issue.node_id, 'Claimed');
+              await say('Assigned to you' + (moved ? ' and moved to Claimed.' : '.') + ' If you stop, comment `disclaim`.');
+            } else {
+              if (!assignees.includes(user)) return;
+              await github.rest.issues.removeAssignees({ ...context.repo, issue_number: issue.number, assignees: [user] });
+              const moved = await move(issue.node_id, 'Unclaimed');
+              await say('Released' + (moved ? ' and moved back to Unclaimed.' : '.'));
+            }
+
+  review:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        with:
+          script: |
+            if (!process.env.PROJECT_TOKEN) { core.warning('PROJECT_TOKEN is not set: no card was moved'); return; }
+            const text = context.payload.pull_request.body || '';
+            const numbers = [...new Set([...text.matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi)].map(m => Number(m[1])))];
+            async function gql(query, variables) {
+              const r = await fetch('https://api.github.com/graphql', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${process.env.PROJECT_TOKEN}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query, variables }),
+              });
+              const j = await r.json();
+              if (j.errors) throw new Error(JSON.stringify(j.errors));
+              return j.data;
+            }
+            for (const number of numbers) {
+              try {
+                const { data: issue } = await github.rest.issues.get({ ...context.repo, issue_number: number });
+                if (issue.pull_request || issue.state !== 'open' || !issue.labels.some(l => l.name === 'statement')) continue;
+                const d = await gql(`query($owner: String!, $number: Int!, $node: ID!) {
+                  user(login: $owner) { projectV2(number: $number) { id field(name: "Status") {
+                    ... on ProjectV2SingleSelectField { id options { id name } } } } }
+                  node(id: $node) { ... on Issue { projectItems(first: 50) { nodes { id project { id } } } } } }`,
+                  { owner: process.env.PROJECT_OWNER, number: Number(process.env.PROJECT_NUMBER), node: issue.node_id });
+                const project = d.user.projectV2;
+                const item = d.node.projectItems.nodes.find(n => n.project.id === project.id);
+                const option = project.field.options.find(o => o.name === 'In review');
+                if (!item || !option) { core.warning(`#${number}: no card or no column "In review"`); continue; }
+                await gql(`mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+                  updateProjectV2ItemFieldValue(input: { projectId: $project, itemId: $item, fieldId: $field,
+                    value: { singleSelectOptionId: $option } }) { projectV2Item { id } } }`,
+                  { project: project.id, item: item.id, field: project.field.id, option: option.id });
+              } catch (e) { core.warning(`#${number}: the card was not moved: ${e.message}`); }
+            }

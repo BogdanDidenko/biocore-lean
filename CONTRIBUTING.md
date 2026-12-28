@@ -9,7 +9,7 @@ BioCore takes proofs of the statements it has planned, and proposals of new ones
 
 ## Taking a task
 
-1. Comment the single word `claim` on its issue. A maintainer assigns you and moves the issue to Claimed.
+1. Comment the single word `claim` on its issue. The issue is assigned to you and moves to Claimed at once.
 2. Take one task at a time. If you stop, comment `disclaim`, and the issue returns to Unclaimed.
 3. A task marked `not ready` has an open form. Propose the restated definition, or a counterexample, before a proof.
 

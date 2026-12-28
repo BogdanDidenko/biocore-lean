@@ -152,7 +152,9 @@ example : !![(-1 : ℝ); 1]ᵀ *ᵥ potentialOfActivity 0 1 ![1 / 2, 3 / 2] ≠ 
 
 /-- From `(1/2, 3/2)` the reaction leads to an equilibrium, and it is `(1, 1)`. -/
 theorem isomerisation_equilibrium_exists :
-    ∃ w : Fin 1 → ℝ, ![1, 1] - ![1 / 2, 3 / 2] = !![(-1 : ℝ); 1] *ᵥ w := by
+    ∃ y : Fin 2 → ℝ, (∀ i, 0 < y i) ∧
+      (∃ w : Fin 1 → ℝ, y - ![1 / 2, 3 / 2] = !![(-1 : ℝ); 1] *ᵥ w) ∧
+      !![(-1 : ℝ); 1]ᵀ *ᵥ potentialOfActivity 0 1 y = 0 ∧ y = ![1, 1] := by
   obtain ⟨y, hy, ⟨w, hw⟩, hey⟩ := ideal_equilibrium_exists !![(-1 : ℝ); 1] 0 one_pos
     (x := ![1 / 2, 3 / 2]) (by intro i; fin_cases i <;> norm_num)
   have h11 : ![1, 1] = y := by
@@ -160,7 +162,7 @@ theorem isomerisation_equilibrium_exists :
     ext i
     have h := congrFun hw i
     fin_cases i <;> simp [mulVec, dotProduct] at h ⊢ <;> linarith
-  exact ⟨w, h11 ▸ hw⟩
+  exact ⟨y, hy, ⟨w, hw⟩, hey, h11.symm⟩
 
 /-- No conserved weights are needed. `∅ → A` conserves no positive weights, and it has an equilibrium. -/
 example : (¬ ∃ w : Fin 1 → ℝ, (∀ i, 0 < w i) ∧ w ᵥ* !![(1 : ℝ)] = 0) ∧

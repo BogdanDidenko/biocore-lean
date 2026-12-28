@@ -120,15 +120,14 @@ The boundary check (`BioCoreTest/Boundary.lean`) has two parts. First, the core 
 
 ## Planned theorems
 
-Statements that the library does not prove yet. Each is a definition of a proposition, so the build checks that it is well formed against the current library and nothing more. A definition there asserts nothing, no theorem depends on it, and `import BioCore` does not load the file. None is an open problem: each is expected to follow from known results. How a statement is to be written is in [docs/statements.md](docs/statements.md); the ranking and the routes are in [docs/priorities.md](docs/priorities.md).
+Statements that the library does not prove yet, and the planned statements proved since; the last column says which. Each open one is a definition of a proposition, so the build checks that it is well formed against the current library and nothing more. A definition there asserts nothing, no theorem depends on it, and `import BioCore` does not load the file. None is an open problem: each is expected to follow from known results. How a statement is to be written is in [docs/statements.md](docs/statements.md); the ranking and the routes are in [docs/priorities.md](docs/priorities.md).
 
-| # | Definition | Where | Statement | Effort |
-|---|---|---|---|---|
-| 1 | `ClosedSystemComesToRest` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a closed system whose amounts stay away from zero approaches the states where no reaction runs; laws C and S and a Gibbs energy that is a function of state, rates any continuous function of the amounts | about 3 days |
-| 2 | `PeptideCompositionLattice` | material, [`BioCoreMaterial/Plan.lean`](BioCoreMaterial/Plan.lean) | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations; to be restated for neutral residues and protonated ions first | 2 to 3 days |
-| 3 | `ReachIffExtentsUpToPool` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a change of amounts is reached by firing listed reactions, from a start enlarged by some pool of molecules, exactly when it is a combination of the reactions with non-negative whole extents | form open; lowest priority |
-
-**Proved since it was planned.** `IdealEquilibriumExists` is now the theorem `ideal_equilibrium_exists`, in a stronger form without the hypothesis on conserved weights, and `ideal_equilibrium_existsUnique` states existence and uniqueness together. Both were contributed by [lupazazaza](https://github.com/lupazazaza) in [#1](https://github.com/BogdanDidenko/biocore-lean/pull/1) and [#2](https://github.com/BogdanDidenko/biocore-lean/pull/2).
+| # | Definition | Where | Statement | Effort | Proof |
+|---|---|---|---|---|---|
+| 1 | `ClosedSystemComesToRest` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a closed system whose amounts stay away from zero approaches the states where no reaction runs; laws C and S and a Gibbs energy that is a function of state, rates any continuous function of the amounts | about 3 days | open |
+| 2 | `PeptideCompositionLattice` | material, [`BioCoreMaterial/Plan.lean`](BioCoreMaterial/Plan.lean) | two peptides have the same composition exactly when their residue counts differ by a whole-number combination of fourteen listed relations; to be restated for neutral residues and protonated ions first | 2 to 3 days | open |
+| 3 | `ReachIffExtentsUpToPool` | core, [`BioCore/Plan.lean`](BioCore/Plan.lean) | a change of amounts is reached by firing listed reactions, from a start enlarged by some pool of molecules, exactly when it is a combination of the reactions with non-negative whole extents | form open; lowest priority | open |
+| – | `IdealEquilibriumExists` | core, [`BioCore/Laws/IdealEquilibrium.lean`](BioCore/Laws/IdealEquilibrium.lean); the definition is removed from `Plan.lean` | an ideal dilute mixture has an equilibrium in every composition class; with `ideal_equilibrium_unique`, exactly one | about 2 days | proved, in a stronger form without conserved weights: `ideal_equilibrium_exists`, `ideal_equilibrium_existsUnique`; by [lupazazaza](https://github.com/lupazazaza), [#1](https://github.com/BogdanDidenko/biocore-lean/pull/1) and [#2](https://github.com/BogdanDidenko/biocore-lean/pull/2) |
 
 **Not planned as a theorem: non-negative whole extents.** Whether listed reactions reach a net effect with non-negative whole extents is the feasibility problem of integer programming, which is NP-complete in general, so no family of short certificates that is complete for it is expected. `BioCoreTest.Harder.whole_nonneg_gap` is a proved instance in which non-negative real extents exist, whole extents exist, and non-negative whole extents do not.
 
@@ -143,12 +142,6 @@ Statements that the library does not prove yet. Each is a definition of a propos
 ## Prior work
 
 The general theorems have precedents. Element balance with a proved boolean check in Coq (`CharlesCNorton/rfna-verified`). Balance with a charge coordinate, reaction extents, thermochemistry, the loop law and the feasible-flux definition in Lean 4 on Mathlib (`facebookresearch/atlas-lean`, a dependency; what BioCore takes from it is listed in [docs/reused.md](docs/reused.md)). Farkas' lemma and linear-programming duality over linearly ordered fields in Lean 4 (`madvorak/duality`, Dvorak and Kolmogorov, Annals of Formalized Mathematics 2026, doi:10.46298/afm.14253). Reaction-network theory with mass-action kinetics in Lean 4 (`marpaia/crnt-lean`, `humanfia/chemlib`; global convergence for detailed-balanced systems, arXiv:2610.30808): these assume a rate law, which BioCore does not. Database-scale balance checks by ordinary programs (for example doi:10.1186/1471-2105-7-517). A search on 2026-11-21 and 22 did not find a curated reaction database checked by a proof-assistant kernel; that is a statement about that search and its limits (its record is in the git history, `docs/prior_work/` at commit `e8ee07d`).
-
-## Contributors
-
-- [lupazazaza](https://github.com/lupazazaza): `ideal_equilibrium_exists` and `ideal_equilibrium_existsUnique` in `BioCore/Laws/IdealEquilibrium.lean`, with their tests ([#1](https://github.com/BogdanDidenko/biocore-lean/pull/1), [#2](https://github.com/BogdanDidenko/biocore-lean/pull/2)).
-
-A planned statement can be taken from the table above. A pull request is checked by a full build, which includes the axioms check and the import-boundary check.
 
 ## Licence
 

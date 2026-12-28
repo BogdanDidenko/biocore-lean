@@ -1,5 +1,7 @@
 # BioCore
 
+**Statements open for a proof:** [project board](https://github.com/users/BogdanDidenko/projects/4) · [how to take one](CONTRIBUTING.md) · [the table below](#planned-theorems)
+
 BioCore is a formal framework for deductive reasoning in biochemistry, grounded in fundamental physical laws and designed to remain valid under incomplete biological knowledge. It is written in Lean 4 (release 4.36.0) on Mathlib and reuses proved results of atlas-lean.
 
 The question behind it: how much of biochemistry can be derived deductively from fundamental physical laws alone? A statement here is either derived from stated assumptions and accepted by the Lean kernel, or it is not in the library. The library can say "this cannot be", for every chain of chemical steps and every network of reactions, known or unknown. Where it can, a result is an exact characterisation: an observation is excluded exactly when a certificate exists, and not excluded exactly when a witness exists.

@@ -32,10 +32,10 @@ body = re.sub(r"\{\\vskip5\.5pt\\noindent \\textcolor\{jobcolor\}\{\\fontsize\{9
               lambda m: "\\\\paragraph{Declaration of AI use.} {".replace("\\\\", "\\"), body, count=1)
 assert "jobcolor" not in body, "the AI-use paragraph was not converted"
 
-pre = r"""\documentclass[11pt,a4paper]{article}
+pre = r"""\documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[margin=2.4cm]{geometry}
+\usepackage[margin=2.5cm]{geometry}
 \usepackage{graphicx}
 \usepackage{longtable,booktabs,array}
 \usepackage{calc}

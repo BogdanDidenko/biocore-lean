@@ -120,7 +120,7 @@ The boundary check (`BioCoreTest/Boundary.lean`) has two parts. First, the core 
 
 ## Planned theorems
 
-Statements that the library does not prove yet, and the planned statements proved since; the last column says which. Each open one is a definition of a proposition, so the build checks that it is well formed against the current library and nothing more. A definition there asserts nothing, no theorem depends on it, and `import BioCore` does not load the file. None is an open problem: each is expected to follow from known results. How to take one is in [CONTRIBUTING.md](CONTRIBUTING.md). How a statement is to be written is in [docs/statements.md](docs/statements.md); the ranking and the routes are in [docs/priorities.md](docs/priorities.md).
+Statements that the library does not prove yet, and the planned statements proved since; the last column says which. Each open one is a definition of a proposition, so the build checks that it is well formed against the current library and nothing more. A definition there asserts nothing, no theorem depends on it, and `import BioCore` does not load the file. None is an open problem: each is expected to follow from known results. How to take one is in [CONTRIBUTING.md](CONTRIBUTING.md). Where each one stands is on the [project board](https://github.com/users/BogdanDidenko/projects/4). How a statement is to be written is in [docs/statements.md](docs/statements.md); the ranking and the routes are in [docs/priorities.md](docs/priorities.md).
 
 | # | Definition | Where | Statement | Effort | Proof |
 |---|---|---|---|---|---|

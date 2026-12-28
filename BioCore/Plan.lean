@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import BioCore.Bridge
+public import BioCore.Theory.Budget
 public import BioCore.Laws.ClosedSystem
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
@@ -29,6 +30,11 @@ becomes a test.
   non-negative whole extents.
 - `ClosedSystemComesToRest` : a closed system that stays away from zero amounts approaches the states
   where no reaction runs (laws C and S and a Gibbs energy that is a function of state).
+- `YieldCeilingByElectronBalance` : with no oxidant among the species, the products observed hold at
+  most the available electrons of the start, for every pathway (law C).
+- `KineticModelConsistentIffCycles` : a kinetic model that declares a Haldane ratio for each reaction
+  obeys law S for some standard potentials exactly when every cycle sums the logarithms of the ratios to
+  zero (laws S and E).
 
 The README says for each what is known and where the difficulty is expected.
 
@@ -80,5 +86,46 @@ def ClosedSystemComesToRest : Prop :=
     (∀ t, 0 ≤ t → HasDerivWithinAt c (S *ᵥ r (c t)) (Set.Ici 0) t) → (∀ t, 0 ≤ t → ∀ i, ε ≤ c t i) →
     (∃ x, (∀ i, ε ≤ x i) ∧ r x = 0) ∧
       Tendsto (fun t => Metric.infDist (c t) {x | (∀ i, ε ≤ x i) ∧ r x = 0}) atTop (𝓝 0)
+
+/-! ## 3. A ceiling on a yield from the balance of available electrons -/
+
+/-- **A ceiling on a yield from the balance of available electrons** (C). Let `w` weigh the conserved
+quantities so that no species has a negative weighted total `(w ᵥ* A) i`: for the degree of reduction,
+4 per carbon, 1 per hydrogen, -2 per oxygen, -3 per nitrogen and -1 per unit of charge, this says that
+no oxidant such as O₂ is among the species, and CO₂, H₂O, NH₃ and H⁺ count zero. Then in every
+admissible world the products observed next to an unknown remainder hold at most the weighted total of
+the start. In particular, when everything in the start other than a substrate `s` counts zero, the
+amount `y` of a product `q` of positive weight is at most the amount of `s` times the ratio of the two
+weights: at most 2 ethanol or 24/14 succinic acid per glucose. Known result: the degree-of-reduction
+balance of fermentation (Erickson, Minkevich and Eroshin 1978; Roels 1980). -/
+def YieldCeilingByElectronBalance : Prop :=
+  ∀ {k m : ℕ} (A : Matrix (Fin k) (Fin m) ℝ) (r : (Fin m → ℝ) → (Fin m → ℝ) → Prop) (w : Fin k → ℝ),
+    IsAdmissible A r → (∀ i, 0 ≤ (w ᵥ* A) i) →
+    ∀ a b : Fin m → ℝ, ReflTransGen r a b →
+      (∀ p, Observed p b → (w ᵥ* A) ⬝ᵥ p ≤ (w ᵥ* A) ⬝ᵥ a) ∧
+      ∀ (s q : Fin m) (y : ℝ), 0 < (w ᵥ* A) q → (∀ i, i ≠ s → (w ᵥ* A) i = 0 ∨ a i = 0) →
+        Observed (Pi.single q y) b → y ≤ a s * (w ᵥ* A) s / (w ᵥ* A) q
+
+/-! ## 4. A kinetic model is consistent with law S exactly when its cycles close -/
+
+/-- **A kinetic model is consistent with law S exactly when its cycles close** (S + E; the model
+"activity equals amount" as a hypothesis). A model declares for each listed reaction `j` a positive
+number `H j`, its Haldane ratio, and a rate `v c j` at the amounts `c`. At all positive amounts the rate
+is positive exactly while the logarithm of the reaction quotient, `(Sᵀ *ᵥ log c) j`, is below `log (H j)`,
+and negative exactly while it is above; no formula for the rate is assumed. Then standard potentials
+`μ₀` for which the rates are admissible at all positive amounts exist exactly when every cycle `w` of
+the reactions has `∑ j, w j * log (H j) = 0`. A cycle with a nonzero sum is the certificate. The
+statement judges a declared model: it does not say that any rate law holds, and it speaks about the
+listed reactions. Known result: the Haldane relations and the Wegscheider conditions for kinetic models
+(Ederer and Gilles 2007; Liebermeister and Klipp 2006). -/
+def KineticModelConsistentIffCycles : Prop :=
+  ∀ {m n : ℕ} (S : Matrix (Fin m) (Fin n) ℝ) (H : Fin n → ℝ) (v : (Fin m → ℝ) → Fin n → ℝ) (RT : ℝ),
+    0 < RT → (∀ j, 0 < H j) →
+    (∀ c : Fin m → ℝ, (∀ i, 0 < c i) → ∀ j,
+      (0 < v c j ↔ (Sᵀ *ᵥ fun i => Real.log (c i)) j < Real.log (H j)) ∧
+      (v c j < 0 ↔ Real.log (H j) < (Sᵀ *ᵥ fun i => Real.log (c i)) j)) →
+    ((∃ μ₀ : Fin m → ℝ, ∀ c : Fin m → ℝ, (∀ i, 0 < c i) →
+        Admissible S (potentialOfActivity μ₀ RT c) (v c)) ↔
+      ∀ w : Fin n → ℝ, S *ᵥ w = 0 → ∑ j, w j * Real.log (H j) = 0)
 
 end BioCore.Plan

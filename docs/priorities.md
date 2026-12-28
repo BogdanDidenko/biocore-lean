@@ -44,12 +44,19 @@ Tests: V verdict, U unknowns, F form, N not found formalized; y yes, p partly, n
 | a closed system comes to rest | C + S + state function | p | y | y | p | planned: `ClosedSystemComesToRest` |
 | coincidences of composition between peptides (material) | C | y | p | p | y | planned: `PeptideCompositionLattice`, to be restated |
 | whole-molecule reachability against whole extents | C | p | n | p | y | planned: `ReachIffExtentsUpToPool`, form open |
+| a ceiling on a yield from the balance of available electrons | C | y | y | y | p | planned: `YieldCeilingByElectronBalance` |
+| a kinetic model against law S: Haldane ratios and cycles | S + E + ideal dilute model | y | p | y | p | planned: `KineticModelConsistentIffCycles` |
 
 Considered and not stated: consistency of an equilibrium constant at two temperatures with a reaction
 enthalpy (needs temperature in the library and a constant enthalpy over the range); a heat balance with
 unknown enthalpies and unknown rates (bilinear, no linear certificate); theorems of mass-action kinetics
 (need a rate law); the largest yield over a fixed list of reactions (needs the list to be complete); a
 unique composition from an exact mass (a computation per case).
+
+A rate function enters only as declared data of a model under judgement. `KineticModelConsistentIffCycles`
+asks whether a declared kinetic model can obey law S; it assumes no rate law, uses only the sign of each
+declared rate, and makes no statement about how amounts change in time. Theorems about the dynamics under
+a rate law stay outside the library.
 
 Prior art found for the proved candidates, none read in full: black-box thermodynamics of growth
 ([von Stockar 2010](https://doi.org/10.1515/jnetdy.2010.024);
@@ -62,6 +69,17 @@ Prior art found for the proved candidates, none read in full: black-box thermody
 ([Li, Qian and Yi 2008](https://doi.org/10.1063/1.2995855)); the history of Belousov's reaction
 ([Winfree 1984](https://doi.org/10.1021/ed061p661)). The searches were nine web searches and a text search
 of Mathlib and atlas-lean at the pinned commits; "not found" means not found by these.
+
+Prior art found for the two statements planned on 2026-12-28, none read in full: the degree-of-reduction
+balance of fermentation ([Erickson, Minkevich and Eroshin 1978](https://doi.org/10.1002/bit.260201008);
+[Erickson, Selga and Viesturs 1978](https://doi.org/10.1002/bit.260201009);
+[Roels 1980](https://doi.org/10.1002/bit.260221202)); Haldane relations and Wegscheider conditions for
+kinetic models ([Ederer and Gilles 2007](https://doi.org/10.1529/biophysj.106.094094);
+[Liebermeister and Klipp 2006](https://doi.org/10.1186/1742-4682-3-41)). In atlas-lean at the pinned
+commit: a Haldane relation for the elementary mechanism E + S ⇌ C ⇌ E + P at its equilibrium
+(`Domains/Biology/Dynamics/ReversibleMichaelisMenten.lean`) and the theoretical yield of one reaction
+from its extent (`PhyslibExt/Chemistry/Stoichiometry/Extent.lean`); no statement on cycles of a kinetic
+model or on the degree of reduction was found by a text search there and in Mathlib, or by one web search.
 
 ## 3. Planned next, in order
 
@@ -80,6 +98,19 @@ of Mathlib and atlas-lean at the pinned commits; "not found" means not found by 
    composition matrix of the 21 residues to a triangular form, checked by kernel computation.
 3. **`ReachIffExtentsUpToPool`** (form open). It speaks about a listed set of reactions and may need
    further premises; lowest priority.
+4. **`YieldCeilingByElectronBalance`** (about 1 day). Route: the weighted total `(w ᵥ* A) ⬝ᵥ a` is
+   conserved along every chain (`vecMul_dotProduct_eq_of_reflTransGen`); a non-negative remainder adds a
+   non-negative amount of it (as in `coordinate_le_of_observed`); the yield form divides by the weight of
+   the product. To go with it in the material: the degree of reduction of the ChEBI species, and
+   glucose to ethanol, lactic acid and succinic acid as tests. The instance "at most 2 ethanol per
+   glucose" and the false variant with O₂ among the species were checked in Lean before the statement was
+   added.
+5. **`KineticModelConsistentIffCycles`** (2 to 3 days). Route: for a reaction with a nonzero column the
+   logarithm of the reaction quotient takes every real value at positive amounts, so law S and the sign
+   condition force `(Sᵀ *ᵥ μ₀) j = -RT * log (H j)`; a zero column forces `log (H j) = 0`; then `equilibriumConstants_consistent_iff` gives the cycles. With each `H j` known
+   within a range the same route ends in `fromSpeciesValuesWithin_iff`. A reaction declared irreversible
+   has no ratio and is outside the statement. A triangle of isomerisations with ratios `2, 1/2, 1`
+   (consistent) and `2, 2, 2` (refused, with its cycle) was checked in Lean before the statement was added.
 
 Small extensions worth doing with the above: the heat exchanged by a closed system over an interval equals
 the difference of an enthalpy that is a function of state (law E in the closed-system setting); a variant

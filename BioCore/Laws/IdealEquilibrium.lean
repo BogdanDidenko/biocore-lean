@@ -14,13 +14,16 @@ Model, stated as a hypothesis of the theorem: the chemical potential of species 
   and are both at equilibrium are equal.
 - `ideal_equilibrium_exists` : every positive composition is connected by a combination of the reactions
   to a positive equilibrium. No conservation law is assumed.
+- `ideal_equilibrium_existsUnique` : the two together, exactly one.
 
 Existence rests on the tangent inequality `idealGibbs_sub_le`. It bounds the amounts by the Gibbs
 energy, so that a minimum exists; it shows that no amount is zero at the minimum; and it gives zero
 Gibbs energy of every reaction there.
 
-Known result; the same uniqueness under mass action with detailed balance is part of the Lean
-development of arXiv 2610.30808.
+Known result: Horn and Jackson 1972, Lemma 4B; Feinberg 1995, Proposition B.1; Sontag 1999
+(arXiv math/9912237), Lemma 3.1, for any linear subspace in place of the span of the reactions. The
+mole-fraction form of Shapiro and Shapley 1965 is a different model and is not stated here. The same
+uniqueness under mass action with detailed balance is part of the Lean development of arXiv 2610.30808.
 -/
 
 @[expose] public section
@@ -65,7 +68,8 @@ theorem ideal_equilibrium_unique (S : Matrix (Fin m) (Fin n) ℝ) (μ₀ : Fin m
   · have := Real.log_injOn_pos (Set.mem_Ioi.mpr (hy i)) (Set.mem_Ioi.mpr (hx i)) (by linarith)
     exact this.symm
 
-/-- The Gibbs energy of the ideal dilute model, up to a constant. -/
+/-- A function of the amounts whose partial derivatives, at positive amounts, are the chemical potentials
+of the model, `μ₀ i + RT * log (y i)`. It is `∑ i, y i * μ i - RT * ∑ i, y i`. -/
 noncomputable def idealGibbs (μ₀ : Fin m → ℝ) (RT : ℝ) (y : Fin m → ℝ) : ℝ :=
   ∑ i, (μ₀ i * y i + RT * (y i * Real.log (y i) - y i))
 
@@ -117,8 +121,8 @@ theorem sum_le_idealGibbs (μ₀ : Fin m → ℝ) {RT : ℝ} (hRT : 0 < RT) :
 hypothesis). From every positive composition some combination of the reactions leads to a positive
 composition at which every reaction has zero Gibbs energy. No conserved weights are assumed: the class
 may be unbounded, and the Gibbs energy still has a minimum on it because `x log x` grows faster than
-any multiple of `x`. Known result (Shapiro and Shapley 1965 for the mole-fraction form; Horn and
-Jackson 1972). -/
+any multiple of `x`. Known result (Horn and Jackson 1972, Lemma 4B; Feinberg 1995, Proposition B.1;
+Sontag 1999, Lemma 3.1). -/
 theorem ideal_equilibrium_exists (S : Matrix (Fin m) (Fin n) ℝ) (μ₀ : Fin m → ℝ) {RT : ℝ}
     (hRT : 0 < RT) {x : Fin m → ℝ} (hx : ∀ i, 0 < x i) :
     ∃ y : Fin m → ℝ, (∀ i, 0 < y i) ∧ (∃ u : Fin n → ℝ, y - x = S *ᵥ u) ∧
@@ -243,5 +247,20 @@ theorem ideal_equilibrium_exists (S : Matrix (Fin m) (Fin n) ℝ) (μ₀ : Fin m
     rw [dotProduct_mulVec, vecMul_transpose]
     linarith
   exact dotProduct_self_eq_zero.mp (hzero _)
+
+/-- **Exactly one equilibrium per composition class** (S; the model "activity equals amount" as a
+hypothesis). From every positive composition the reactions lead to one and only one positive
+composition at which every reaction has zero Gibbs energy. No conservation law is assumed. Known result
+(Horn and Jackson 1972, Lemma 4B; Feinberg 1995, Proposition B.1; Sontag 1999, Lemma 3.1). -/
+theorem ideal_equilibrium_existsUnique (S : Matrix (Fin m) (Fin n) ℝ) (μ₀ : Fin m → ℝ) {RT : ℝ}
+    (hRT : 0 < RT) {x : Fin m → ℝ} (hx : ∀ i, 0 < x i) :
+    ∃! y : Fin m → ℝ, (∀ i, 0 < y i) ∧ (∃ u : Fin n → ℝ, y - x = S *ᵥ u) ∧
+      Sᵀ *ᵥ potentialOfActivity μ₀ RT y = 0 := by
+  obtain ⟨y, hy, ⟨u, hu⟩, hey⟩ := ideal_equilibrium_exists S μ₀ hRT hx
+  refine ⟨y, ⟨hy, ⟨u, hu⟩, hey⟩, ?_⟩
+  rintro z ⟨hz, ⟨v, hv⟩, hez⟩
+  refine ideal_equilibrium_unique S μ₀ hRT hz hy ⟨u - v, ?_⟩ hez hey
+  rw [mulVec_sub, ← hu, ← hv]
+  abel
 
 end BioCore.Laws.Direction

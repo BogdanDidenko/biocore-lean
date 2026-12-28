@@ -36,7 +36,7 @@ All of this is known physics or known mathematics. What the library adds is the 
 | C + S | verdicts of law S do not depend on the potentials assigned to the elements | `admissible_add_conserved_iff` |
 | S + state function | in a closed system the Gibbs energy never increases, and the system never returns to a state it has left (it can oscillate for a while; exact return is what is excluded) | `ClosedSystem.gibbs_antitoneOn`, `ClosedSystem.no_return` |
 | S + ideal dilute model | at most one equilibrium per composition class | `ideal_equilibrium_unique` |
-| S + ideal dilute model | an equilibrium in every composition class, with or without a conservation law | `ideal_equilibrium_exists` |
+| S + ideal dilute model | an equilibrium in every composition class, with or without a conservation law; with the row above, exactly one | `ideal_equilibrium_exists`, `ideal_equilibrium_existsUnique` |
 | E | declared reaction values come from species values exactly when every cycle sums them to zero; with bounds, exactly when no cycle certificate exists | `fromSpeciesValues_iff_cycles`, `fromSpeciesValuesWithin_iff`, `equilibriumConstants_consistent_iff` |
 
 ## Layout

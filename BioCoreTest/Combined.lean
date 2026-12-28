@@ -164,6 +164,29 @@ theorem isomerisation_equilibrium_exists :
     fin_cases i <;> simp [mulVec, dotProduct] at h ⊢ <;> linarith
   exact ⟨y, hy, ⟨w, hw⟩, hey, h11.symm⟩
 
+/-- `(1, 1)` is the only positive equilibrium that the reaction reaches from `(1/2, 3/2)`. -/
+theorem isomerisation_equilibrium_existsUnique (y : Fin 2 → ℝ) :
+    ((∀ i, 0 < y i) ∧ (∃ w : Fin 1 → ℝ, y - ![1 / 2, 3 / 2] = !![(-1 : ℝ); 1] *ᵥ w) ∧
+      !![(-1 : ℝ); 1]ᵀ *ᵥ potentialOfActivity 0 1 y = 0) ↔ y = ![1, 1] := by
+  obtain ⟨z, hz, hw, hez, rfl⟩ := isomerisation_equilibrium_exists
+  have h := ideal_equilibrium_existsUnique !![(-1 : ℝ); 1] 0 one_pos
+    (x := ![1 / 2, 3 / 2]) (by intro i; fin_cases i <;> norm_num)
+  exact ⟨fun hy => h.unique hy ⟨hz, hw, hez⟩, fun hy => hy ▸ ⟨hz, hw, hez⟩⟩
+
+/-- False variant refused: without the composition class there is more than one equilibrium. Both
+`(1, 1)` and `(2, 2)` are at equilibrium. -/
+example : ¬ ∃! y : Fin 2 → ℝ, (∀ i, 0 < y i) ∧
+    !![(-1 : ℝ); 1]ᵀ *ᵥ potentialOfActivity 0 1 y = 0 := by
+  intro h
+  have h12 : (![1, 1] : Fin 2 → ℝ) = ![2, 2] := by
+    refine h.unique ⟨?_, ?_⟩ ⟨?_, ?_⟩
+    · intro i; fin_cases i <;> simp
+    · ext j; simp [potentialOfActivity, mulVec, dotProduct]
+    · intro i; fin_cases i <;> simp
+    · ext j; simp [potentialOfActivity, mulVec, dotProduct]
+  have h0 := congrFun h12 0
+  norm_num at h0
+
 /-- No conserved weights are needed. `∅ → A` conserves no positive weights, and it has an equilibrium. -/
 example : (¬ ∃ w : Fin 1 → ℝ, (∀ i, 0 < w i) ∧ w ᵥ* !![(1 : ℝ)] = 0) ∧
     ∃ y : Fin 1 → ℝ, (∀ i, 0 < y i) ∧ !![(1 : ℝ)]ᵀ *ᵥ potentialOfActivity 0 1 y = 0 := by

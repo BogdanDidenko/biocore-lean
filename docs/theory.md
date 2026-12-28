@@ -99,8 +99,9 @@ An ideal dilute mixture (`Laws/IdealEquilibrium.lean`; the model `μ = μ₀ + R
 |---|---|
 | `ideal_equilibrium_unique` | two positive compositions that differ by a combination of the reactions and are both at equilibrium are equal |
 | `ideal_equilibrium_exists` | some combination of the reactions leads from every positive composition to a positive equilibrium; no conservation law is assumed |
+| `ideal_equilibrium_existsUnique` | the two together: exactly one positive equilibrium in the composition class of every positive composition |
 
-Known results: black-box thermodynamics of networks; the decrease of the Gibbs energy in a closed system; existence and uniqueness of the equilibrium of an ideal system (Shapiro and Shapley 1965; Horn and Jackson 1972; uniqueness is formalized under mass action with detailed balance in arXiv:2610.30808). A closed system can oscillate for a while; what is excluded is exact return.
+Known results: black-box thermodynamics of networks; the decrease of the Gibbs energy in a closed system; existence and uniqueness of the equilibrium of an ideal system in terms of amounts (Horn and Jackson 1972, Lemma 4B; Feinberg 1995, Proposition B.1; [Sontag 1999](https://arxiv.org/abs/math/9912237), Lemma 3.1; uniqueness is formalized under mass action with detailed balance in arXiv:2610.30808). A closed system can oscillate for a while; what is excluded is exact return.
 
 ## Law E and the Wegscheider conditions: values that are functions of state
 
@@ -179,7 +180,7 @@ The build checks the rest: `BioCoreTest/Axioms.lean` fails unless every theorem 
 - The amounts in the tests are illustrations, not measurements. No test states that a published result is wrong.
 - A certificate whose weighting is not a conserved total speaks only about the listed reactions. `not_exists_mulVec_eq_of_isBalanced` is the form that holds for every set of balanced reactions.
 - The closed-system theorems say nothing about how fast a system settles, and `no_return` excludes exact return only: damped oscillation is possible. That a closed system comes to rest is planned, under the hypothesis that no amount approaches zero.
-- `ideal_equilibrium_unique` and `ideal_equilibrium_exists` are for activity equal to amount; the mole-fraction form (Shapiro and Shapley) is not stated here.
+- `ideal_equilibrium_unique`, `ideal_equilibrium_exists` and `ideal_equilibrium_existsUnique` are for activity equal to amount. The mole-fraction form (Shapiro and Shapley 1965) is a different model and is not stated here.
 - `not_exists_within_iff_certificate` needs a finite interval for every rate; an unmeasured rate needs a wide one.
 - Not taken over from `atlas-lean`: valence, bond graphs and the nitrogen rule; isotope patterns as distributions; the proton condition; kinetics and mass action.
 - Law S without bounds on the potentials refuses only patterns that contain a loop. With declared bounds, `excludedWithin_iff_certificate` gives the exact characterisation (Motzkin's transposition theorem, proved from Farkas' lemma). The bounds are declared premises; the tests use illustrative bounds, and no measured standard Gibbs energies or concentration ranges are in the library yet.

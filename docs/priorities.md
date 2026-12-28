@@ -40,7 +40,7 @@ Tests: V verdict, U unknowns, F form, N not found formalized; y yes, p partly, n
 | law S does not see the potentials of the elements | C + S | n | y | y | y | proved: `admissible_add_conserved_iff` |
 | every running network dissipates | S | p | y | y | y | proved: `dotProduct_net_neg` |
 | at most one ideal equilibrium per class | S + ideal dilute model | y | p | y | p | proved: `ideal_equilibrium_unique` |
-| an ideal equilibrium in every class | S + ideal dilute model | y | p | y | p | proved: `ideal_equilibrium_exists` |
+| an ideal equilibrium in every class | S + ideal dilute model | y | p | y | p | proved: `ideal_equilibrium_exists`, `ideal_equilibrium_existsUnique` |
 | a closed system comes to rest | C + S + state function | p | y | y | p | planned: `ClosedSystemComesToRest` |
 | coincidences of composition between peptides (material) | C | y | p | p | y | planned: `PeptideCompositionLattice`, to be restated |
 | whole-molecule reachability against whole extents | C | p | n | p | y | planned: `ReachIffExtentsUpToPool`, form open |

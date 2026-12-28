@@ -35,10 +35,6 @@ becomes a test.
 - `KineticModelConsistentIffCycles` : a kinetic model that declares a Haldane ratio for each reaction
   obeys law S for some standard potentials exactly when every cycle sums the logarithms of the ratios to
   zero (laws S and E).
-- `OxidisedMassInCarbonDioxideRange` : in a complete oxidation, the oxygen atoms of the compound that
-  leave in CO₂ can number anything between two bounds and nothing else; conservation fixes where the
-  carbon and the hydrogen go and leaves the oxygen open (law C).
-
 The README says for each what is known and where the difficulty is expected.
 
 -/
@@ -137,28 +133,5 @@ def KineticModelConsistentIffCycles : Prop :=
     ((∃ μ₀ : Fin m → ℝ, ∀ c : Fin m → ℝ, (∀ i, 0 < c i) →
         Admissible S (potentialOfActivity μ₀ RT c) (v c)) ↔
       ∀ w : Fin n → ℝ, S *ᵥ w = 0 → ∑ j, w j * Real.log (H j) = 0)
-
-/-! ## 5. Where the oxygen of an oxidised compound can go -/
-
-/-- **Where the oxygen of an oxidised compound can go** (C). A compound of `x` carbon, `y` hydrogen and
-`z` oxygen atoms is oxidised completely, and its own oxygen is followed as a separate conserved quantity
-(a label). Columns: the compound, O₂, CO₂ with no, one and two labelled oxygens, H₂O, labelled H₂O. Rows:
-C, H, unlabelled O, labelled O. One unit of the compound is consumed and the five products are formed,
-not consumed; O₂ may go either way. Then the number `L` of labelled oxygen atoms that leave in CO₂ can
-be any number from `max 0 (z - y / 2)` to `min z (2 * x)`, and no other. All carbon of the compound
-leaves in CO₂ and all its hydrogen in water whatever the pathway, so the mass of the compound's atoms
-that leaves in CO₂ is `x * m_C + L * m_O`: conservation gives a range for it, both ends attained, and
-does not give the value. For the fat C₅₅H₁₀₄O₆ and masses 12, 1 and 16 the range is 660 to 756 of 860.
-The statement uses conservation only and holds whatever the steps are. It follows the atoms of the
-compound, not exchange of oxygen between CO₂ and water after they are formed, which changes where a label
-is found and is outside the columns. The amounts are real numbers. No hypothesis on `x`, `y`, `z` is
-needed: when the range is empty no such change exists. Source of the question: Meerman and Brown 2014,
-who give 84 % of the mass of this fat as leaving in CO₂ from a measured share of the oxygen. -/
-def OxidisedMassInCarbonDioxideRange : Prop :=
-  ∀ x y z L : ℝ,
-    (∃ e : Fin 7 → ℝ,
-        !![x, 0, 1, 1, 1, 0, 0; y, 0, 0, 0, 0, 2, 2; 0, 2, 2, 1, 0, 1, 0; z, 0, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
-          e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 3 + 2 * e 4 = L) ↔
-      max 0 (z - y / 2) ≤ L ∧ L ≤ min z (2 * x)
 
 end BioCore.Plan

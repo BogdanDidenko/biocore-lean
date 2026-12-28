@@ -1,0 +1,30 @@
+# Contributing
+
+BioCore takes proofs of the statements it has planned, and proposals of new ones. The working rules for the code are in `AGENTS.md`; how a statement is written is in `docs/statements.md`.
+
+## Tasks
+
+- Each planned statement is a definition of a proposition in `BioCore/Plan.lean` or `BioCoreMaterial/Plan.lean`, a row in the table "Planned theorems" of the README, and a GitHub issue with the label `open statement` or `not ready`.
+- The project board shows where each one stands: Not ready, Unclaimed, Claimed, In review, Completed.
+
+## Taking a task
+
+1. Comment the single word `claim` on its issue. A maintainer assigns you and moves the issue to Claimed.
+2. Take one task at a time. If you stop, comment `disclaim`, and the issue returns to Unclaimed.
+3. A task marked `not ready` has an open form. Propose the restated definition, or a counterexample, before a proof.
+
+## Submitting a proof
+
+- Open a pull request that names the issue ("Closes #N"). The issue moves to In review.
+- The pull request holds: the theorem in its layer, the definition removed from the plan file, the README row marked as proved in its last column, at least one use on real material and one false variant proved false in the tests.
+- `lake build` must succeed. It includes the axioms check (only `propext`, `Classical.choice`, `Quot.sound`) and the import-boundary check. No `sorry`, no `axiom`, no `native_decide`.
+- Say in the pull request how the proof was written, including any AI assistant used. Lean checks the proof either way.
+- A maintainer builds the branch merged onto `main`, reads the statement and the tests against their docstrings, and merges. The issue moves to Completed.
+
+## Proposing a new statement
+
+Open an issue with the plain sentence, the laws it uses, a source if the result is known, and if you can the definition in Lean. A statement enters the plan after it compiles, has one instance and one false variant checked, and has been read by someone who did not write it.
+
+## Licence
+
+Contributions are accepted under the licences of the repository: Apache 2.0 for code, CC BY 4.0 for text.

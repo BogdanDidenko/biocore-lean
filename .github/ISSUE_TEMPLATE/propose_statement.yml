@@ -1,0 +1,45 @@
+name: Propose a statement to prove
+description: A new statement for the plan. It appears on the project board under "Not ready".
+title: "Proposed statement: "
+labels: ["statement", "not ready"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A statement enters the plan after it compiles as a definition, has one instance and one false variant checked, and has been read by someone who did not write it. See `CONTRIBUTING.md` and `docs/statements.md`.
+  - type: textarea
+    id: sentence
+    attributes:
+      label: The statement in one plain sentence
+      description: What is claimed, for which objects, under which assumptions.
+    validations:
+      required: true
+  - type: input
+    id: laws
+    attributes:
+      label: Laws used
+      description: "C (conservation), S (direction), E (functions of state), and any model taken as a hypothesis."
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What a person can check with it
+      description: The data someone can realistically have, and the verdict the statement gives on it.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source, if the result is known
+      description: A paper or textbook, with a DOI where there is one. Say if you have not read it in full.
+  - type: textarea
+    id: lean
+    attributes:
+      label: The definition in Lean, if you have one
+      render: lean
+  - type: textarea
+    id: checks
+    attributes:
+      label: An instance and a false variant
+      description: One case where the statement holds, and one nearby statement that is false.

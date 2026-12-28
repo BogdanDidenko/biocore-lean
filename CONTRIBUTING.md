@@ -4,7 +4,7 @@ BioCore takes proofs of the statements it has planned, and proposals of new ones
 
 ## Tasks
 
-- Each planned statement is a definition of a proposition in `BioCore/Plan.lean` or `BioCoreMaterial/Plan.lean`, a row in the table "Planned theorems" of the README, and a GitHub issue with the label `open statement` or `not ready`.
+- Each planned statement is a definition of a proposition in `BioCore/Plan.lean` or `BioCoreMaterial/Plan.lean`, a row in the table "Planned theorems" of the README, and a GitHub issue. Every such issue has the label `statement`, which tells it apart from a report of a problem in the library (label `bug`), and one of `open statement` or `not ready`.
 - The project board shows where each one stands: Not ready, Unclaimed, Claimed, In review, Completed.
 
 ## Taking a task
@@ -23,7 +23,11 @@ BioCore takes proofs of the statements it has planned, and proposals of new ones
 
 ## Proposing a new statement
 
-Open an issue with the plain sentence, the laws it uses, a source if the result is known, and if you can the definition in Lean. A statement enters the plan after it compiles, has one instance and one false variant checked, and has been read by someone who did not write it.
+Open an issue with the form "Propose a statement to prove". It asks for the plain sentence, the laws it uses, a source if the result is known, and if you can the definition in Lean; it sets the labels `statement` and `not ready`, and the issue appears on the board under Not ready. A statement enters the plan after it compiles, has one instance and one false variant checked, and has been read by someone who did not write it.
+
+## Problems in the library
+
+A build failure, a wrong docstring or a misleading statement is reported with the form "Report a problem in the library". These issues are not tasks of the plan and are not on the board.
 
 ## Licence
 

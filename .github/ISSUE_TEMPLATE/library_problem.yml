@@ -1,0 +1,22 @@
+name: Report a problem in the library
+description: A build failure, a wrong docstring, a misleading statement, a missing check.
+title: "Problem: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: The file and the declaration, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How to see it
+      description: The command and its output, or the lines in question.
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The commit of `main` you looked at.

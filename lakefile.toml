@@ -1,4 +1,8 @@
 name = "biocore"
+description = "Lean 4 library for biochemistry: conservation of elements and charge, direction of reactions, Gibbs energy as a state function."
+keywords = ["biochemistry", "biology", "chemistry", "thermodynamics", "stoichiometry", "metabolic-networks", "systems-biology", "formal-verification"]
+homepage = "https://github.com/BogdanDidenko/biocore-lean"
+license = "Apache-2.0"
 defaultTargets = ["BioCore", "BioCoreMaterial", "BioCoreTest"]
 
 [leanOptions]

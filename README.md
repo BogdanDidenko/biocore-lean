@@ -1,8 +1,12 @@
-# BioCore
+# BioCore: a Lean 4 library for biochemistry
 
 **Statements open for a proof:** [project board](https://github.com/users/BogdanDidenko/projects/4) · [how to take one](CONTRIBUTING.md) · [the table below](#planned-theorems)
 
-BioCore is a formal framework for deductive reasoning in biochemistry, grounded in fundamental physical laws and designed to remain valid under incomplete biological knowledge. It is written in Lean 4 (release 4.36.0) on Mathlib and reuses proved results of atlas-lean.
+BioCore (`biocore-lean`) is an open library for the Lean 4 proof assistant (theorem prover), built on Mathlib, for the part of biology and biochemistry that follows from physical law: conservation of chemical elements and charge, the direction of reactions under the second law, and Gibbs energy and enthalpy as functions of state. It applies them to metabolic networks, published equilibrium constants and the reactions of the Rhea database. It does not cover genes, the genetic code, regulation, kinetics or protein function; [Lean for biology: which library covers what](docs/lean-for-biology.md) says where to look for those.
+
+**Try it on a network of your own:** [`tools/find_witness.py`](docs/witnesses.md) takes a reaction network and a question as JSON and prints the verdict, "possible" with a witness or "impossible" with a certificate, as Lean text that the kernel checks.
+
+BioCore is a formal framework for deductive reasoning in biochemistry, designed to remain valid under incomplete biological knowledge. It is written in Lean 4 (release 4.36.0) and reuses proved results of Mathlib and atlas-lean.
 
 The question behind it: how much of biochemistry can be derived deductively from fundamental physical laws alone? A statement here is either derived from stated assumptions and accepted by the Lean kernel, or it is not in the library. The library can say "this cannot be", for every chain of chemical steps and every network of reactions, known or unknown. Where it can, a result is an exact characterisation: an observation is excluded exactly when a certificate exists, and not excluded exactly when a witness exists.
 
@@ -73,7 +77,7 @@ The repository has three Lean libraries, and only the first is the core.
 |---|---|---|
 | `BioCoreTest/` | the theorems on real material, refused false variants, the axioms check, the boundary checks | built by `lake build` |
 | `tools/` | generators of the generated files; not trusted; `find_witness.py` finds a witness or a certificate for a network of your own and prints it as Lean text ([docs/witnesses.md](docs/witnesses.md)) | |
-| `docs/` | [theory.md](docs/theory.md) (the laws, the theorems, the limits), [reused.md](docs/reused.md) (what comes from atlas-lean), [rhea.md](docs/rhea.md) (the reaction library), [priorities.md](docs/priorities.md) (which theorems to prove next), [statements.md](docs/statements.md) (how a theorem is stated) | |
+| `docs/` | [theory.md](docs/theory.md) (the laws, the theorems, the limits), [reused.md](docs/reused.md) (what comes from atlas-lean), [rhea.md](docs/rhea.md) (the reaction library), [priorities.md](docs/priorities.md) (which theorems to prove next), [statements.md](docs/statements.md) (how a theorem is stated), [lean-for-biology.md](docs/lean-for-biology.md) (other Lean libraries for biology and chemistry) | |
 | `results/` | `rhea_results.parquet`: one row per Rhea reaction with its class, theorem and flags | |
 
 The separation is enforced by the build: `BioCoreTest/Boundary.lean` fails if a core module imports a module of `BioCoreMaterial` or `BioCoreTest`, or if a core constant uses a constant declared there.
@@ -146,7 +150,7 @@ Statements that the library does not prove yet, and the planned statements prove
 
 ## Prior work
 
-The general theorems have precedents. Element balance with a proved boolean check in Coq (`CharlesCNorton/rfna-verified`). Balance with a charge coordinate, reaction extents, thermochemistry, the loop law and the feasible-flux definition in Lean 4 on Mathlib (`facebookresearch/atlas-lean`, a dependency; what BioCore takes from it is listed in [docs/reused.md](docs/reused.md)). Farkas' lemma and linear-programming duality over linearly ordered fields in Lean 4 (`madvorak/duality`, Dvorak and Kolmogorov, Annals of Formalized Mathematics 2026, doi:10.46298/afm.14253). Reaction-network theory with mass-action kinetics in Lean 4 (`marpaia/crnt-lean`, `humanfia/chemlib`; global convergence for detailed-balanced systems, arXiv:2610.30808): these assume a rate law, which BioCore does not. Database-scale balance checks by ordinary programs (for example doi:10.1186/1471-2105-7-517). A search on 2026-11-21 and 22 did not find a curated reaction database checked by a proof-assistant kernel; that is a statement about that search and its limits (its record is in the git history, `docs/prior_work/` at commit `e8ee07d`).
+The general theorems have precedents. Element balance with a proved boolean check in Coq (`CharlesCNorton/rfna-verified`). Balance with a charge coordinate, reaction extents, thermochemistry, the loop law and the feasible-flux definition in Lean 4 on Mathlib (`facebookresearch/atlas-lean`, a dependency; what BioCore takes from it is listed in [docs/reused.md](docs/reused.md)). Farkas' lemma and linear-programming duality over linearly ordered fields in Lean 4 (`madvorak/duality`, Dvorak and Kolmogorov, Annals of Formalized Mathematics 2026, doi:10.46298/afm.14253). Reaction-network theory with mass-action kinetics in Lean 4 (`marpaia/crnt-lean`, `humanfia/hoa-qed`; global convergence for detailed-balanced systems, arXiv:2610.30808): these assume a rate law, which BioCore does not. Database-scale balance checks by ordinary programs (for example doi:10.1186/1471-2105-7-517). A search on 2026-11-21 and 22 did not find a curated reaction database checked by a proof-assistant kernel; that is a statement about that search and its limits (its record is in the git history, `docs/prior_work/` at commit `e8ee07d`).
 
 ## Licence
 

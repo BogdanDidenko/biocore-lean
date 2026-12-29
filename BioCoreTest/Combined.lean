@@ -232,7 +232,7 @@ example (L : ℝ) :
   · rintro rfl
     norm_num
 
-/-! ### Each premise of the nine-species statements is needed
+/-! ### Three premises of the nine-species statements are needed
 
 Three balanced changes outside the premises. Each has a value that the statements above exclude, so the
 premise it breaks is not decoration. -/

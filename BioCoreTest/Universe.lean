@@ -12,8 +12,8 @@ carbon dioxide CO₂ (CHEBI:16526) and carbon monoxide CO (CHEBI:17245) are writ
 the conserved quantities: 1 hydrogen, 6 carbon, 8 oxygen, 108018 oxygen-18. The amounts are illustrations,
 not measurements.
 
-Each statement that has a premise about the boundary comes with two examples: one pair of mixtures in which
-all its premises hold together, and one in which the premise fails and the conclusion fails with it.
+Each statement that has a premise about a list of species comes with two examples: one pair of mixtures in
+which all its premises hold together, and one in which that premise fails and the conclusion fails with it.
 -/
 
 @[expose] public section
@@ -189,5 +189,47 @@ theorem photosynthesis_two_waters {a b : Mixture (Fin 4)} (hC : total a = total 
   refine ⟨e 2, ?_⟩
   funext i
   fin_cases i <;> simp <;> linarith
+
+/-- The premises hold together: one CO₂ and two labelled waters before; one CH₂O, one doubly labelled O₂ and
+one unlabelled water after. -/
+example :
+    let a : Mixture (Fin 4) := Finsupp.single (photo 0) 1 + Finsupp.single (photo 1) 2
+    let b : Mixture (Fin 4) := Finsupp.single (photo 2) 1 + Finsupp.single (photo 3) 1 +
+      Finsupp.single (photo 4) 1
+    total a = total b ∧ uptakeOutside (Set.range photo) a b = 0 := by
+  intro a b
+  constructor
+  · funext k
+    simp only [a, b, map_add, Pi.add_apply, total_single]
+    fin_cases k <;> norm_num [photo]
+  · simp only [uptakeOutside, a, b, outside_sub, outside_add]
+    rw [outside_single_of_mem (c := photo 2) (Set.mem_range_self 2),
+      outside_single_of_mem (c := photo 3) (Set.mem_range_self 3),
+      outside_single_of_mem (c := photo 4) (Set.mem_range_self 4),
+      outside_single_of_mem (c := photo 0) (Set.mem_range_self 0),
+      outside_single_of_mem (c := photo 1) (Set.mem_range_self 1)]
+    simp
+
+/-- The premise about the list is needed. One CO₂ and one labelled water before; one CH₂O and one O₂ with a
+single labelled oxygen after. The four quantities are conserved, one labelled water is used per O₂, and
+the species outside the five (here the singly labelled O₂) have taken up one labelled oxygen atom. -/
+example :
+    let a : Mixture (Fin 4) := Finsupp.single (photo 0) 1 + Finsupp.single (photo 1) 1
+    let b : Mixture (Fin 4) := Finsupp.single (photo 2) 1 + Finsupp.single ![0, 0, 1, 1] 1
+    total a = total b ∧ uptakeOutside (Set.range photo) a b 3 = 1 := by
+  intro a b
+  have hout : (![0, 0, 1, 1] : Fin 4 → ℤ) ∉ Set.range photo := by
+    rintro ⟨i, hi⟩
+    revert hi
+    fin_cases i <;> decide
+  constructor
+  · funext k
+    simp only [a, b, map_add, Pi.add_apply, total_single]
+    fin_cases k <;> norm_num [photo]
+  · simp only [uptakeOutside, a, b, outside_sub, outside_add]
+    rw [outside_single_of_mem (c := photo 2) (Set.mem_range_self 2),
+      outside_single_of_mem (c := photo 0) (Set.mem_range_self 0),
+      outside_single_of_mem (c := photo 1) (Set.mem_range_self 1), outside_single_of_notMem hout]
+    simp [total_single]
 
 end BioCoreTest.Universe

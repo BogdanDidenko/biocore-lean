@@ -155,11 +155,12 @@ element and labelled atoms of it; `CO₂` and `H₂O` are compositions with the 
 2. Floor, with one premise about the end. If the label and hydrogen are conserved, the amounts of `b` are
    non-negative, no composition present in `b` holds a negative number of hydrogen atoms, and at the end
    no label is held outside CO₂ and water (the compound is used up, no labelled O₂ or other labelled
-   species remains), then the label found in CO₂ is at least the label of the start minus half the
-   hydrogen of the start.
+   species remains; in Lean, the net label of the compositions outside the two pools is zero), then the
+   label found in CO₂ is at least the label of the start minus half the hydrogen of the start. When that
+   number is negative the bound says nothing: the label found is never negative.
 3. Every value between is attained, on the four rows alone. For a compound of `x` carbon, `y` hydrogen and
-   `z` oxygen atoms, all of its oxygen labelled, one unit of it and some unlabelled O₂ at the start: for
-   every `lam` with `max 0 (z - y / 2) ≤ lam ≤ min z (2 * x)` there is an end mixture with non-negative
+   `z` oxygen atoms, all of its oxygen labelled, one unit of it and `max (x + y / 4 - z / 2) 0`
+   unlabelled O₂ at the start: for every `lam` with `max 0 (z - y / 2) ≤ lam ≤ min z (2 * x)` there is an end mixture with non-negative
    amounts of compositions with non-negative entries, the same totals, no label outside CO₂ and water,
    and `lam` labelled atoms in CO₂.
 
@@ -176,14 +177,15 @@ def LabelInCarbonDioxideRange : Prop :=
       (∀ c ∈ b.support, 0 ≤ c L) → (∀ c ∈ b.support, 0 ≤ c C) →
       total (inside (pool O L CO₂) b) L ≤ min (total a L) (2 * total a C)) ∧
   (∀ {κ : Type} [DecidableEq κ] {C H O L : κ}, O ≠ L → H ≠ O → H ≠ L → C ≠ O → C ≠ L →
-    ∀ {CO₂ H₂O : κ → ℤ}, CO₂ C = 1 ∧ CO₂ L = 0 → H₂O C = 0 ∧ H₂O H = 2 ∧ H₂O O = 1 ∧ H₂O L = 0 →
+    ∀ {CO₂ H₂O : κ → ℤ}, CO₂ C = 1 → H₂O C = 0 ∧ H₂O H = 2 ∧ H₂O O = 1 ∧ H₂O L = 0 →
     ∀ {a b : Mixture κ}, total a L = total b L → total a H = total b H → (∀ c, 0 ≤ b c) →
       (∀ c ∈ b.support, 0 ≤ c H) →
       total (outside (pool O L CO₂ ∪ pool O L H₂O) b) L = 0 →
       total a L - total a H / 2 ≤ total (inside (pool O L CO₂) b) L) ∧
   (∀ (x y z : ℕ) {lam : ℝ}, max 0 ((z : ℝ) - y / 2) ≤ lam → lam ≤ min (z : ℝ) (2 * x) →
-    ∃ (s : ℝ) (b : Mixture (Fin 4)), 0 ≤ s ∧ (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
-      total (Finsupp.single ![(x : ℤ), y, 0, z] 1 + Finsupp.single ![0, 0, 2, 0] s) = total b ∧
+    ∃ b : Mixture (Fin 4), (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
+      total (Finsupp.single ![(x : ℤ), y, 0, z] 1 +
+        Finsupp.single ![0, 0, 2, 0] (max ((x : ℝ) + y / 4 - z / 2) 0)) = total b ∧
       total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 0 ∧
       total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 = lam)
 

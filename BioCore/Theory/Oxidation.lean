@@ -18,8 +18,8 @@ consumed, and no species other than the compound and unlabelled O₂ is consumed
 
 - `oxidation_balanced_iff` : the balanced changes of the four amounts are exactly the multiples of one
   reaction.
-- `oxidation_of_closed` : the same in the universe of compositions, for any two mixtures, with the list
-  as a premise: no carbon, hydrogen or oxygen is taken up in net by species other than the four.
+- `oxidation_of_closed` : the forward direction in the universe of compositions, for any two mixtures,
+  with the list as a premise: no carbon, hydrogen or oxygen is taken up in net by species other than the four.
 - `oxidation_labelled_oxygen_iff` : within nine listed species (the compound with all of its oxygen
   labelled, and every labelled form of O₂, CO₂ and water), a balanced change with `L` of the compound's
   oxygen atoms in CO₂ exists exactly when `0 ≤ y` and `0 ≤ L ≤ min z (2 * x)`.

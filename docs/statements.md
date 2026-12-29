@@ -40,16 +40,18 @@ not proofs; the two papers were read as an automatic account of their pages, not
   is left out. Do not describe a result within a list as holding "by conservation alone". The remedy in
   the core: state the result in the universe of compositions (`BioCore/Theory/Universe.lean`), where the
   list is a premise about the boundary, and a labelled molecule as a `pool` (`BioCore/Theory/Pool.lean`);
-  `BioCoreTest/ClosedLists.lean` refuses a written-out matrix in a core theorem that has no such twin.
+  `BioCoreTest/ClosedLists.lean` refuses a core theorem on a written-out matrix or vector that its
+  registry does not list (with a twin, as pending, or as having none with the reason).
 - **Vacuous hypotheses.** Hypotheses that cannot hold together make any conclusion true. For each
   statement, exhibit one instance that satisfies the hypotheses (a test).
-- **A premise that does nothing.** For each premise about the boundary or about a state, exhibit one case
+- **A premise that does nothing.** For each premise that names a list of species, a pool or what the end
+  state holds outside them, exhibit one case
   in which it fails and the conclusion fails with it (a test). A premise without such a case is either
   not needed or not understood.
 - **Existence in the bare universe.** Every composition has an opposite there, so "it can be formed" is
   empty. A statement of existence names the compositions allowed (non-negative entries, a pool).
-- **The box of a pool is for amounts present.** `0 ≤ lam ≤ n * k` holds for a non-negative mixture on a
-  pool, not for a net change of it. State label results on start and end mixtures.
+- **The box of a pool is for amounts present.** `0 ≤ lam ≤ n * m`, with `m` the number of atoms of the
+  followed element in the molecule, holds for a non-negative mixture on a pool, not for a net change of it. State label results on start and end mixtures.
 - **Time domain.** A physical trajectory starts at a time; hypotheses for all real `t` exclude it. State
   them for `0 ≤ t`.
 - **Boundary of the composition space.** Chemical potentials of an ideal solution are undefined at zero

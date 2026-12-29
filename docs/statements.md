@@ -33,6 +33,11 @@ not proofs; the two papers were read as an automatic account of their pages, not
   `deriv f x = 0` where `f` is not differentiable. A statement must not become true through one of them:
   state positivity where a logarithm is used, prove nonemptiness next to a distance to a set, use
   `HasDerivAt` rather than `deriv`.
+- **A list that looks complete.** A matrix with named columns fixes the species that may appear. "Complete
+  oxidation" with columns for the compound, O₂, CO₂ and H₂O says nothing about a product that has no
+  column, and a label followed through the reaction needs a column for every labelled form (labelled O₂
+  as well as labelled CO₂ and water). A missing column is an assumption: put the column in, or name what
+  is left out. Do not describe a result within a list as holding "by conservation alone".
 - **Vacuous hypotheses.** Hypotheses that cannot hold together make any conclusion true. For each
   statement, exhibit one instance that satisfies the hypotheses (a test).
 - **Time domain.** A physical trajectory starts at a time; hypotheses for all real `t` exclude it. State

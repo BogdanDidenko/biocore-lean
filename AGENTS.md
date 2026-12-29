@@ -18,6 +18,13 @@ A statement may enter the library only if it follows from
 
 Do not add: anything at the level of genes (transcription, complement, the genetic code, decoding, reading frames); metabolic pathways or any statement that depends on a list of reactions being complete; gene expression, regulation, rate laws (where rates appear, only their signs are constrained, by law S), protein function; valence or bonding rules; checks of notation or text. If a statement needs a further axiom, it does not belong here.
 
+A list of species is a premise as much as a list of reactions. A statement whose matrix has named columns speaks about those species and no others, so:
+
+- the docstring names the list as a premise and says what it leaves out; it does not say "by conservation alone", "for every pathway" or "whatever the steps are" for a result that holds only within the list;
+- when a quantity is followed as a label (an isotope, the atoms of one compound), every labelled form of each listed species is a column, or the docstring names the forms left out and the reason;
+- a species that may only be formed, or only be consumed, has that sign as a hypothesis in the Lean statement, and the docstring says why;
+- every sentence of a docstring claims no more than the Lean statement beside it. A number in a docstring or a test is given by a line of Lean or by a source that was read in full and is cited; a number worked out from a reported percentage is not the source's number.
+
 A law enters as the definition of an admissible step or pattern (`ChemStep`, `Laws.Direction.Admissible`), never as a Lean `axiom`.
 
 ## Reuse before proving

@@ -232,6 +232,48 @@ example (L : ℝ) :
   · rintro rfl
     norm_num
 
+/-! ### Each premise of the nine-species statements is needed
+
+Three balanced changes outside the premises. Each has a value that the statements above exclude, so the
+premise it breaks is not decoration. -/
+
+/-- The compound must be present only in its fully labelled form, one unit of it. With a column for the
+unlabelled fat (columns: labelled fat, unlabelled fat, O₂, CO₂, CO₂ with one and with two labelled oxygens,
+H₂O), two labelled fats can give one unlabelled fat: 55 carbon atoms of fat are consumed in net, and 12 of
+the followed oxygen atoms are in CO₂, not at most 6. -/
+example :
+    !![(55 : ℝ), 55, 0, 1, 1, 1, 0; 104, 104, 0, 0, 0, 0, 2; 0, 6, 2, 2, 1, 0, 1;
+      6, 0, 0, 0, 1, 2, 0] *ᵥ ![-2, 1, -78, 49, 0, 6, 52] = 0 ∧
+    (![-2, 1, -78, 49, 0, 6, 52] 4 + 2 * ![-2, 1, -78, 49, 0, 6, 52] 5 : ℝ) = 12 := by
+  constructor
+  · funext i
+    fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
+  · norm_num
+
+/-- No water may be consumed. Oxalic acid with the amounts of labelled O₂ unchanged: if three unlabelled
+waters present before are consumed, none of the followed oxygen atoms is in CO₂, not at least 3. The change
+is balanced for the nine species and breaks only `0 ≤ e 7`. -/
+example :
+    !![(2 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+      4, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ ![-1, -1 / 2, 0, 0, 2, 0, 0, -3, 4] = 0 ∧
+    (![-1, -1 / 2, 0, 0, 2, 0, 0, -3, 4] 5 + 2 * ![-1, -1 / 2, 0, 0, 2, 0, 0, -3, 4] 6 : ℝ) = 0 := by
+  constructor
+  · funext i
+    fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
+  · norm_num
+
+/-- No CO₂ may be consumed. Carbonic acid: if one unlabelled CO₂ present before is consumed, all three of
+the followed oxygen atoms are in CO₂, not at most 2. The change is balanced for the nine species and breaks
+only `0 ≤ e 4`. -/
+example :
+    !![(1 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+      3, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ ![-1, 0, 0, 0, -1, 1, 1, 1, 0] = 0 ∧
+    (![-1, 0, 0, 0, -1, 1, 1, 1, 0] 5 + 2 * ![-1, 0, 0, 0, -1, 1, 1, 1, 0] 6 : ℝ) = 3 := by
+  constructor
+  · funext i
+    fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
+  · norm_num
+
 /-! ### What holds with no list of species
 
 Any finite type of species, any real balance matrix, any world whose steps obey it. `c` is the row of

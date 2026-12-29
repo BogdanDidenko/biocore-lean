@@ -11,7 +11,8 @@ public import Mathlib.Tactic.Ring
 
 For a compound of carbon, hydrogen and oxygen only, conservation of the three elements fixes the balanced
 net changes of the amounts of the compound, O₂, CO₂ and H₂O up to one factor. The species are a premise
-of every statement in this file.
+of every statement in this file; the labelled-oxygen statements have two more: one unit of the compound is
+consumed, and no species other than the compound and unlabelled O₂ is consumed.
 
 - `oxidation_balanced_iff` : the balanced changes of the four amounts are exactly the multiples of one
   reaction.
@@ -20,8 +21,8 @@ of every statement in this file.
   oxygen atoms in CO₂ exists exactly when `0 ≤ y` and `0 ≤ L ≤ min z (2 * x)`.
 - `oxidation_labelled_oxygen_iff_of_unlabelled_dioxygen` : under the further premise that the amounts of
   labelled O₂ do not change, exactly when `max 0 (z - y / 2) ≤ L ≤ min z (2 * x)`.
-- `oxidation_labelled_mass_mem_Icc` : within the nine species, the mass of the compound's carbon and
-  oxygen found in CO₂ lies between `x * mC` and `x * mC + min z (2 * x) * mO`.
+- `oxidation_labelled_mass_mem_Icc` : within the nine species and for `0 ≤ mO`, the mass of the compound's
+  carbon and oxygen found in CO₂ lies between `x * mC` and `x * mC + min z (2 * x) * mO`.
 
 The statements speak about the species that are columns of their matrices and no others. "Complete
 oxidation" is this premise: the only species that hold carbon are the compound and CO₂, and the only ones
@@ -68,8 +69,10 @@ of the compound's oxygen before it is oxidised is not covered. Hypotheses: one u
 consumed (`e 0 = -1`), and no species other than the compound and unlabelled O₂ is consumed (`0 ≤ e i`
 for `2 ≤ i`), so a change that consumes CO₂ or water present before is not covered either; the sign of
 unlabelled O₂ is not assumed. Then a balanced change with `L` labelled oxygen atoms in
-CO₂ exists exactly when `0 ≤ y` and `0 ≤ L ≤ min z (2 * x)`. The amounts are real numbers. Ceilings for
-any set of species are `budget_bound` and `budget_bound_of_ratio`. -/
+CO₂ exists exactly when `0 ≤ y` and `0 ≤ L ≤ min z (2 * x)`. Labelled O₂ may be formed; when
+`y / 2 < z`, values of `L` below `z - y / 2` need it (see the next theorem). `x`, `y`, `z` and `L` are
+any real numbers, and `L` is a net change. Ceilings for any set of species are `budget_bound` and
+`budget_bound_of_ratio`. -/
 theorem oxidation_labelled_oxygen_iff (x y z L : ℝ) :
     (∃ e : Fin 9 → ℝ,
         !![x, 0, 0, 0, 1, 1, 1, 0, 0; y, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;

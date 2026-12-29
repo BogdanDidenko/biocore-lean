@@ -22,8 +22,9 @@ The ring is ordered, so the statements hold over `ℚ` and `ℝ`.
   non-negative balance coordinate.
 - `not_observed_of_budget_lt` : products that exceed the budget of one coordinate are impossible, whatever
   else is formed.
-- `budget_bound_of_ratio` : when each observed species holds at most `m` units of one coordinate per unit of
-  another, the observed products hold at most `m` times the starting total of that other coordinate.
+- `budget_bound_of_ratio` : in every admissible world, non-negative observed products whose species each
+  hold at most `m` units (`0 ≤ m`) of one coordinate per unit of another coordinate with non-negative
+  entries hold at most `m` times the starting total of that other.
 - `exists_observed_iff` : when each coordinate has a unit species, products are observable at the end of
   some chain exactly when they fit the budget of every coordinate.
 

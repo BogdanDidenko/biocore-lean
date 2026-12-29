@@ -10,9 +10,9 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 # Tests: oxidation stoichiometry, interval reconciliation, a closed system, a network seen from outside
 
 Formulas written here: glucose C₆H₁₂O₆ (CHEBI:17925) and a triglyceride C₅₅H₁₀₄O₆ (an illustrative
-formula; reported as an average human fat by Meerman and Brown, BMJ 2014, not read in full). Oxalic acid C₂H₂O₄ and carbonic acid H₂CO₃ appear as formulas only. The
-numbers of the reconciliation and the closed system are
-illustrations, not measurements.
+formula; reported as an average human fat by Meerman and Brown, BMJ 2014, not read in full). Oxalic acid
+C₂H₂O₄ and carbonic acid H₂CO₃ appear as formulas only. The numbers of the reconciliation and the closed
+system are illustrations, not measurements.
 -/
 
 @[expose] public section
@@ -45,8 +45,8 @@ example : !![(55 : ℝ), 0, 1, 0; 104, 0, 0, 2; 6, 2, 2, 1] *ᵥ ![-1, -78, 54, 
   simp [mulVec, dotProduct, Fin.sum_univ_four] at this
   norm_num at this
 
-/-- The four species are a premise: with a fifth column for CO there is a balanced change that is not of
-that form, `fat + 77.5 O₂ → 54 CO₂ + CO + 52 H₂O`. -/
+/-- The four species are a premise: with a fifth column for CO the change
+`fat + 77.5 O₂ → 54 CO₂ + CO + 52 H₂O` is balanced (54 CO₂ per fat, not 55). -/
 example : !![(55 : ℝ), 0, 1, 0, 1; 104, 0, 0, 2, 0; 6, 2, 2, 1, 1] *ᵥ ![-1, -155 / 2, 54, 52, 1] = 0 := by
   funext i
   fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
@@ -234,12 +234,13 @@ example (L : ℝ) :
 
 /-! ### What holds with no list of species
 
-Any type of species, any balance matrix, any world whose steps obey it. `c` is the row of carbon and `l`
-the row of the followed oxygen; both have non-negative entries. Only ceilings are obtained this way. -/
+Any finite type of species, any real balance matrix, any world whose steps obey it. `c` is the row of
+carbon, with non-negative entries; `l` is the row of the followed oxygen, non-negative in the first theorem
+and of any sign in the last. The statements here are ceilings. -/
 
 /-- A start that holds 55 carbon atoms and 6 followed oxygen atoms (for instance one fat next to species
-that hold neither). Whatever products are observed, next to whatever else, hold at most 55 of the carbon and 6 of
-the followed oxygen; with masses 12 and 16 that is at most 756. -/
+that hold neither). Whatever products are observed, next to whatever else, hold at most 55 of the carbon
+and 6 of the followed oxygen; with masses 12 and 16 that is at most 756. -/
 theorem fat_own_atoms_ceiling_everywhere {κ ι : Type*} [Fintype ι] {A : Matrix κ ι ℝ}
     {r : (ι → ℝ) → (ι → ℝ) → Prop} (hr : IsAdmissible A r) {c l : κ}
     (hc : ∀ i, 0 ≤ A c i) (hl : ∀ i, 0 ≤ A l i) {a p b : ι → ℝ}
@@ -259,7 +260,7 @@ theorem fat_carbon_56_refused_everywhere {κ ι : Type*} [Fintype ι] {A : Matri
     ¬ ∃ b, ReflTransGen r a b ∧ Observed p b :=
   not_observed_of_budget_lt hr hc (by rw [hac, hpc]; norm_num)
 
-/-- The ceilings are attained in one world, so no smaller number holds for all: with the nine species of
+/-- The ceilings 55 and 6 are attained in one world: with the nine species of
 `fat_labelled_oxygen` and every balanced step allowed, one fat and 78 O₂ reach a state in which the CO₂
 observed (52 unlabelled, 3 doubly labelled) holds 55 carbon and 6 followed oxygen atoms. -/
 example : ∃ b,
@@ -281,9 +282,10 @@ example : ∃ b,
   · norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
   · norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
 
-/-- Carbonic acid, with no list: a start that holds one carbon atom. Observed non-negative products whose
-species each hold at most two followed oxygen atoms per carbon atom hold at most two of them, although the
-start holds three. -/
+/-- With no list: a start that holds one carbon atom and any amount of followed oxygen (three for carbonic
+acid; not a hypothesis). Observed non-negative products whose species each hold at most two followed oxygen
+atoms per carbon atom, so no observed species holds followed oxygen without carbon, hold at most two of
+them. -/
 theorem carbonic_label_ceiling_everywhere {κ ι : Type*} [Fintype ι] {A : Matrix κ ι ℝ}
     {r : (ι → ℝ) → (ι → ℝ) → Prop} (hr : IsAdmissible A r) {c l : κ}
     (hc : ∀ i, 0 ≤ A c i) {a p b : ι → ℝ} (hac : (A *ᵥ a) c = 1)

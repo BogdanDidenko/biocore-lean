@@ -1,11 +1,13 @@
 module
 
+public import BioCore.Theory.Universe
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.LinearCombination
 /-!
 # Complete oxidation has one stoichiometry (law C)
 
@@ -16,6 +18,8 @@ consumed, and no species other than the compound and unlabelled O₂ is consumed
 
 - `oxidation_balanced_iff` : the balanced changes of the four amounts are exactly the multiples of one
   reaction.
+- `oxidation_of_closed` : the same in the universe of compositions, for any two mixtures, with the list
+  as a premise: no carbon, hydrogen or oxygen is taken up in net by species other than the four.
 - `oxidation_labelled_oxygen_iff` : within nine listed species (the compound with all of its oxygen
   labelled, and every labelled form of O₂, CO₂ and water), a balanced change with `L` of the compound's
   oxygen atoms in CO₂ exists exactly when `0 ≤ y` and `0 ≤ L ≤ min z (2 * x)`.
@@ -58,6 +62,55 @@ theorem oxidation_balanced_iff (x y z : ℝ) (e : Fin 4 → ℝ) :
   · rintro ⟨a, rfl⟩
     ext i
     fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_four] <;> ring
+
+/-- **Complete oxidation, with the list as a premise** (C). No species is listed in a type here: `a` and
+`b` are any two mixtures of the universe of compositions, over any conserved quantities `κ` among which
+are `C`, `H` and `O`. `X` is any composition, and `O₂`, `CO₂`, `H₂O` are compositions with the stated
+numbers of the three atoms. Hypotheses: carbon, hydrogen and oxygen are conserved between `a` and `b`, and
+the species other than these four take up no carbon, no hydrogen and no oxygen in net. Then the amounts of
+the four change by a multiple of `X + (x + y/4 - z/2) O₂ → x CO₂ + (y/2) H₂O`, where `x`, `y`, `z` are the
+numbers of the three atoms in `X`. A species is its composition: the change of `X` is the change of all
+species with that composition together, and each of the four is one composition, not a molecule in all
+its labelled or charged forms. The closure premise is what the matrix form `oxidation_balanced_iff` leaves
+unsaid; a product such as CO breaks it. -/
+theorem oxidation_of_closed {κ : Type*} {C H O : κ} {X O₂ CO₂ H₂O : κ → ℤ}
+    (hO₂ : O₂ C = 0 ∧ O₂ H = 0 ∧ O₂ O = 2) (hCO₂ : CO₂ C = 1 ∧ CO₂ H = 0 ∧ CO₂ O = 2)
+    (hH₂O : H₂O C = 0 ∧ H₂O H = 2 ∧ H₂O O = 1) (hX : X ≠ O₂ ∧ X ≠ CO₂ ∧ X ≠ H₂O)
+    {a b : Universe.Mixture κ}
+    (hC : Universe.total a C = Universe.total b C) (hH : Universe.total a H = Universe.total b H)
+    (hOx : Universe.total a O = Universe.total b O)
+    (cC : Universe.uptakeOutside {X, O₂, CO₂, H₂O} a b C = 0)
+    (cH : Universe.uptakeOutside {X, O₂, CO₂, H₂O} a b H = 0)
+    (cO : Universe.uptakeOutside {X, O₂, CO₂, H₂O} a b O = 0) :
+    ∃ t : ℝ, (b - a) X = -t ∧ (b - a) O₂ = -t * (X C + X H / 4 - X O / 2) ∧
+      (b - a) CO₂ = t * X C ∧ (b - a) H₂O = t * (X H / 2) := by
+  classical
+  have h12 : O₂ ≠ CO₂ := fun h => by have := congrFun h C; omega
+  have h13 : O₂ ≠ H₂O := fun h => by have := congrFun h H; omega
+  have h23 : CO₂ ≠ H₂O := fun h => by have := congrFun h C; omega
+  have hS : (({X, O₂, CO₂, H₂O} : Finset (κ → ℤ)) : Set (κ → ℤ)) = {X, O₂, CO₂, H₂O} := by simp
+  have key : ∀ k : κ, Universe.total a k = Universe.total b k →
+      Universe.uptakeOutside {X, O₂, CO₂, H₂O} a b k = 0 →
+      (b - a) X * (X k : ℝ) + ((b - a) O₂ * (O₂ k : ℝ) + ((b - a) CO₂ * (CO₂ k : ℝ) +
+        (b - a) H₂O * (H₂O k : ℝ))) = 0 := by
+    intro k hk ck
+    have h := Universe.total_inside_apply_eq_neg_uptakeOutside {X, O₂, CO₂, H₂O} hk
+    rw [ck, neg_zero, ← hS, Universe.total_inside_finset] at h
+    rw [Finset.sum_insert (by simp [hX.1, hX.2.1, hX.2.2]), Finset.sum_insert (by simp [h12, h13]),
+      Finset.sum_insert (by simp [h23]), Finset.sum_singleton] at h
+    exact h
+  have eC := key C hC cC
+  have eH := key H hH cH
+  have eO := key O hOx cO
+  rw [hO₂.1, hCO₂.1, hH₂O.1] at eC
+  rw [hO₂.2.1, hCO₂.2.1, hH₂O.2.1] at eH
+  rw [hO₂.2.2, hCO₂.2.2, hH₂O.2.2] at eO
+  push_cast at eC eH eO
+  simp only [Finsupp.coe_sub, Pi.sub_apply] at eC eH eO ⊢
+  refine ⟨-(b X - a X), by ring, ?_, ?_, ?_⟩
+  · linear_combination (1 / 2 : ℝ) * eO - eC - (1 / 4 : ℝ) * eH
+  · linear_combination eC
+  · linear_combination (1 / 2 : ℝ) * eH
 
 /-- **Where the oxygen of an oxidised compound can go** (C, within nine listed species). A compound of
 `x` carbon, `y` hydrogen and `z` oxygen atoms, and its own oxygen followed as a separate conserved

@@ -18,6 +18,8 @@ public import BioCore.Theory.SharedUnknownComplete
 public import BioCore.Theory.IntegerExtents
 public import BioCore.Theory.OpenBalance
 public import BioCore.Theory.Oxidation
+public import BioCore.Theory.Universe
+public import BioCore.Theory.Pool
 public import BioCore.Theory.Reconciliation
 public import BioCore.Laws.Direction
 public import BioCore.Laws.NetConversion

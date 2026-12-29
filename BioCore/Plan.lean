@@ -99,8 +99,9 @@ a substrate `s` has weight zero or amount zero (a second reduced substrate is ex
 of a product `q` of positive weight is at most the amount of `s` times the ratio of the two weights: at
 most 2 ethanol or 24/14 succinic acid per glucose. This is an upper bound on an amount; that it is
 attained is not claimed, and the yield as a ratio needs a positive amount of `s`. The bound uses
-conservation only and holds whatever the steps of the world are. Known result: the degree-of-reduction
-balance of fermentation (Erickson, Minkevich and Eroshin 1978; Roels 1980). -/
+conservation and this condition on the weights, and holds whatever the steps of the world are. Known
+result: the degree-of-reduction balance of fermentation (Erickson, Minkevich and Eroshin 1978; Roels
+1980). -/
 def YieldCeilingByElectronBalance : Prop :=
   ∀ {k m : ℕ} (A : Matrix (Fin k) (Fin m) ℝ) (r : (Fin m → ℝ) → (Fin m → ℝ) → Prop) (w : Fin k → ℝ),
     IsAdmissible A r → (∀ i, 0 ≤ (w ᵥ* A) i) →

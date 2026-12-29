@@ -46,7 +46,7 @@ Tests: V verdict, U unknowns, F form, N not found formalized; y yes, p partly, n
 | whole-molecule reachability against whole extents | C | p | n | p | y | planned: `ReachIffExtentsUpToPool`, form open |
 | a ceiling on a yield from the balance of available electrons | C | y | y | y | p | planned: `YieldCeilingByElectronBalance` |
 | a kinetic model against law S: Haldane ratios and cycles | S + E + ideal dilute model | y | p | y | p | planned: `KineticModelConsistentIffCycles` |
-| where the oxygen of an oxidised compound can go | C | y | y | y | y | planned: `OxidisedMassInCarbonDioxideRange` |
+| where the oxygen of an oxidised compound can go | C | y | y | y | y | proved: `oxidation_labelled_oxygen_iff`, `oxidation_labelled_oxygen_iff_of_unlabelled_dioxygen`, `oxidation_labelled_mass_mem_Icc` |
 
 Considered and not stated: consistency of an equilibrium constant at two temperatures with a reaction
 enthalpy (needs temperature in the library and a constant enthalpy over the range); a heat balance with
@@ -112,17 +112,6 @@ model or on the degree of reduction was found by a text search there and in Math
    within a range the same route ends in `fromSpeciesValuesWithin_iff`. A reaction declared irreversible
    has no ratio and is outside the statement. A triangle of isomerisations with ratios `2, 1/2, 1`
    (consistent) and `2, 2, 2` (refused, with its cycle) was checked in Lean before the statement was added.
-6. **`OxidisedMassInCarbonDioxideRange`** (half a day). Route: the rows for carbon, hydrogen and the
-   labelled oxygen give `e 2 + e 3 + e 4 = x`, `e 5 + e 6 = y / 2` and `e 3 + 2 * e 4 + e 6 = z`, so with
-   non-negative products `L = z - e 6` lies between `z - y / 2` and `z`, and between `0` and `2 * x`; for
-   the converse take `e 4 = L / 2`, `e 3 = 0`, `e 6 = z - L` and solve the rest. It goes with
-   `oxidation_balanced_iff` and `netMass_eq_zero_of_isBalanced`, which already say that the stoichiometry
-   is one and that no mass is lost. The statement was proved in a scratch file before it was added. Its
-   use: a survey found that most of 150 doctors, dietitians and trainers thought that fat lost in weight
-   loss is converted to energy or heat (Meerman and Brown 2014, https://doi.org/10.1136/bmj.g7257;
-   abstract and reports of it read, not the full text). Conservation refuses that for every pathway, and
-   this statement says how much of the answer conservation gives: all carbon in CO₂, and the share of
-   the mass within a range, the measured 84 % being inside it and not derivable from balance.
 
 Both statements were read by a second reader who saw only the Lean text and the definitions it uses, not
 the docstrings. The reader found both true as stated and not vacuous, by pen-and-paper argument, and

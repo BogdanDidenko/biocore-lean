@@ -58,7 +58,7 @@ Where a new item goes:
 - a theorem that turns a `Data` fact into a `Theory` statement: `Bridge.lean`;
 - anything that needs a formula, a mass or a value copied from a database: `BioCoreMaterial/`, never the core. If a theorem is true for every table, state it in the core with the table as a variable and instantiate it in the material;
 - a statement about concrete molecules or numbers: a test in `BioCoreTest/`;
-- a statement that is planned and not proved: a `def … : Prop` in `BioCore/Plan.lean` (or in `BioCoreMaterial/Plan.lean` when it speaks about copied data), written as [docs/statements.md](docs/statements.md) says, with a row in the README section "Planned theorems" and its place in [docs/priorities.md](docs/priorities.md). It asserts nothing and nothing may depend on it. When it is proved, the theorem goes to its layer and the definition and the row are removed. When it turns out to be false, the corrected statement replaces it and the counterexample becomes a test.
+- a statement that is planned and not proved: a `def … : Prop` in `BioCore/Plan.lean` (or in `BioCoreMaterial/Plan.lean` when it speaks about copied data), written as [docs/statements.md](docs/statements.md) says, with a GitHub issue labelled `statement` (the project board shows where it stands) and its place in [docs/priorities.md](docs/priorities.md). It asserts nothing and nothing may depend on it. When it is proved, the theorem goes to its layer, the definition is removed and the pull request closes the issue. When it turns out to be false, the corrected statement replaces it and the counterexample becomes a test.
 
 Keep the tree flat: one level of directories under `BioCore/` and under `BioCoreMaterial/`, file names unique in the repository.
 

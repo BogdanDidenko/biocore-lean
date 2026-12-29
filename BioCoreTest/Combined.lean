@@ -9,8 +9,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Tests: oxidation stoichiometry, interval reconciliation, a closed system, a network seen from outside
 
-Formulas written here: glucose C₆H₁₂O₆ (CHEBI:17925) and a triglyceride C₅₅H₁₀₄O₆ (the average human fat
-of Meerman and Brown, BMJ 2014). Oxalic acid C₂H₂O₄ and carbonic acid H₂CO₃ appear as formulas only. The
+Formulas written here: glucose C₆H₁₂O₆ (CHEBI:17925) and a triglyceride C₅₅H₁₀₄O₆ (an illustrative
+formula; reported as an average human fat by Meerman and Brown, BMJ 2014, not read in full). Oxalic acid C₂H₂O₄ and carbonic acid H₂CO₃ appear as formulas only. The
 numbers of the reconciliation and the closed system are
 illustrations, not measurements.
 -/
@@ -23,14 +23,15 @@ open Matrix Relation BioCore.Chemistry.Stoichiometry BioCore.Laws.Direction
 
 /-! ## 1. Complete oxidation -/
 
-/-- Glucose: every balanced change is a multiple of `glucose + 6 O₂ → 6 CO₂ + 6 H₂O`. -/
+/-- Glucose: a change of the amounts of glucose, O₂, CO₂ and H₂O is balanced exactly when it is a multiple
+of `glucose + 6 O₂ → 6 CO₂ + 6 H₂O`. The four species are a premise. -/
 example (e : Fin 4 → ℝ) :
     !![(6 : ℝ), 0, 1, 0; 12, 0, 0, 2; 6, 2, 2, 1] *ᵥ e = 0 ↔ ∃ a : ℝ, e = a • ![-1, -6, 6, 6] := by
   rw [oxidation_balanced_iff]
   norm_num
 
-/-- The triglyceride: `fat + 78 O₂ → 55 CO₂ + 52 H₂O`, for every pathway. All 55 carbon atoms leave as
-CO₂. -/
+/-- The triglyceride: a change of the amounts of the fat, O₂, CO₂ and H₂O is balanced exactly when it is
+a multiple of `fat + 78 O₂ → 55 CO₂ + 52 H₂O`. The four species are a premise. -/
 theorem fat_oxidation (e : Fin 4 → ℝ) :
     !![(55 : ℝ), 0, 1, 0; 104, 0, 0, 2; 6, 2, 2, 1] *ᵥ e = 0 ↔
       ∃ a : ℝ, e = a • ![-1, -78, 55, 52] := by
@@ -43,6 +44,22 @@ example : !![(55 : ℝ), 0, 1, 0; 104, 0, 0, 2; 6, 2, 2, 1] *ᵥ ![-1, -78, 54, 
   have := congrFun h 0
   simp [mulVec, dotProduct, Fin.sum_univ_four] at this
   norm_num at this
+
+/-- The four species are a premise: with a fifth column for CO there is a balanced change that is not of
+that form, `fat + 77.5 O₂ → 54 CO₂ + CO + 52 H₂O`. -/
+example : !![(55 : ℝ), 0, 1, 0, 1; 104, 0, 0, 2, 0; 6, 2, 2, 1, 1] *ᵥ ![-1, -155 / 2, 54, 52, 1] = 0 := by
+  funext i
+  fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
+
+/-- A further species whose amount does not change in the end leaves the conclusion in place: if the net
+change of CO is zero, the other four change by a multiple of the reaction. -/
+example (e : Fin 5 → ℝ)
+    (h : !![(55 : ℝ), 0, 1, 0, 1; 104, 0, 0, 2, 0; 6, 2, 2, 1, 1] *ᵥ e = 0) (h4 : e 4 = 0) :
+    ∃ a : ℝ, ![e 0, e 1, e 2, e 3] = a • ![-1, -78, 55, 52] := by
+  refine (fat_oxidation _).1 ?_
+  funext i
+  have hi := congrFun h i
+  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_succ, h4] at hi ⊢ <;> linarith
 
 /-- With atom masses 12, 1 and 16 the fat, O₂, CO₂ and H₂O weigh 860, 32, 44 and 18, and every balanced
 change of the four keeps the total mass: here the balance of mass is the balance of atoms. -/

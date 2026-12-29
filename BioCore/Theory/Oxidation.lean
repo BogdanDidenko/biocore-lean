@@ -9,11 +9,12 @@ public import Mathlib.Tactic.Ring
 /-!
 # Complete oxidation has one stoichiometry (law C)
 
-For a compound of carbon, hydrogen and oxygen only, conservation of the three elements fixes how much
-O₂ is used and how much CO₂ and H₂O is formed, for every pathway. The respiratory quotient of a
-substrate and the CO₂ formed per unit of a fuel are instances.
+For a compound of carbon, hydrogen and oxygen only, conservation of the three elements fixes the balanced
+net changes of the amounts of the compound, O₂, CO₂ and H₂O up to one factor. The species are a premise
+of every statement in this file.
 
-- `oxidation_balanced_iff` : the balanced changes are exactly the multiples of one reaction.
+- `oxidation_balanced_iff` : the balanced changes of the four amounts are exactly the multiples of one
+  reaction.
 - `oxidation_labelled_oxygen_iff` : within nine listed species (the compound with all of its oxygen
   labelled, and every labelled form of O₂, CO₂ and water), a balanced change with `L` of the compound's
   oxygen atoms in CO₂ exists exactly when `0 ≤ y` and `0 ≤ L ≤ min z (2 * x)`.
@@ -25,7 +26,8 @@ substrate and the CO₂ formed per unit of a fuel are instances.
 The statements speak about the species that are columns of their matrices and no others. "Complete
 oxidation" is this premise: the only species that hold carbon are the compound and CO₂, and the only ones
 that hold hydrogen are the compound and water. A product such as CO or an organic acid has no column and
-is not covered. These are elementary consequences of linear balance.
+is not covered. What holds for any set of species is a ceiling: `budget_bound` and `budget_bound_of_ratio`
+in `Budget.lean`. These are elementary consequences of linear balance.
 -/
 
 @[expose] public section
@@ -34,11 +36,12 @@ namespace BioCore.Chemistry.Stoichiometry
 
 open Matrix
 
-/-- **Complete oxidation has one stoichiometry.** For a compound of carbon, hydrogen and oxygen only,
-with `x`, `y` and `z` atoms of each (any real numbers here), every change of the amounts of the compound,
-O₂, CO₂ and H₂O that conserves the three elements is a multiple of
-`compound + (x + y/4 - z/2) O₂ → x CO₂ + (y/2) H₂O`. Rows of the matrix: C, H, O. When
-`x + y/4 - z/2` is negative, O₂ is formed and not consumed. -/
+/-- **Complete oxidation has one stoichiometry** (C, within four listed species). For a compound of
+carbon, hydrogen and oxygen only, with `x`, `y` and `z` atoms of each (any real numbers here), a change
+`e` of the amounts of the compound, O₂, CO₂ and H₂O conserves the three elements exactly when it is a
+multiple of `compound + (x + y/4 - z/2) O₂ → x CO₂ + (y/2) H₂O`. Rows of the matrix: C, H, O. The four
+species are a premise: `e` is a net change of their amounts, and a product with no column, such as CO, is
+not covered. When `x + y/4 - z/2` is negative, a positive multiple forms O₂. -/
 theorem oxidation_balanced_iff (x y z : ℝ) (e : Fin 4 → ℝ) :
     !![x, 0, 1, 0; y, 0, 0, 2; z, 2, 2, 1] *ᵥ e = 0 ↔
       ∃ a : ℝ, e = a • ![-1, -(x + y / 4 - z / 2), x, y / 2] := by

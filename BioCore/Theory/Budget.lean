@@ -22,6 +22,8 @@ The ring is ordered, so the statements hold over `ℚ` and `ℝ`.
   non-negative balance coordinate.
 - `not_observed_of_budget_lt` : products that exceed the budget of one coordinate are impossible, whatever
   else is formed.
+- `budget_bound_of_ratio` : when each observed species holds at most `m` units of one coordinate per unit of
+  another, the observed products hold at most `m` times the starting total of that other coordinate.
 - `exists_observed_iff` : when each coordinate has a unit species, products are observable at the end of
   some chain exactly when they fit the budget of every coordinate.
 
@@ -60,6 +62,25 @@ theorem not_observed_of_budget_lt {A : Matrix κ ι R} {r : (ι → R) → (ι �
     (hlt : (A *ᵥ a) k < (A *ᵥ p) k) : ¬ ∃ b, ReflTransGen r a b ∧ Observed p b := by
   rintro ⟨b, h, ho⟩
   exact (lt_of_lt_of_le hlt (budget_bound hr hk h ho)).false
+
+/-- **A budget through a ratio.** In every admissible world, let the observed products `p` be non-negative
+and let each species present in them hold at most `m` units of the coordinate `l` per unit of the
+coordinate `c` (`A l i ≤ m * A c i` whenever `p i ≠ 0`), with `0 ≤ m` and the row `c` non-negative. Then
+the products hold at most `m` times the starting total of `c`, whatever the unobserved remainder is. The
+row `l` may have entries of either sign. -/
+theorem budget_bound_of_ratio {A : Matrix κ ι R} {r : (ι → R) → (ι → R) → Prop}
+    (hr : IsAdmissible A r) {c l : κ} (hc : ∀ i, 0 ≤ A c i) {m : R} (hm : 0 ≤ m)
+    {a p b : ι → R} (h : ReflTransGen r a b) (ho : Observed p b) (hp : 0 ≤ p)
+    (hratio : ∀ i, p i ≠ 0 → A l i ≤ m * A c i) :
+    (A *ᵥ p) l ≤ m * (A *ᵥ a) c := by
+  have h1 : (A *ᵥ p) l ≤ m * (A *ᵥ p) c := by
+    simp only [mulVec, dotProduct, Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    by_cases hi : p i = 0
+    · simp [hi]
+    · calc A l i * p i ≤ (m * A c i) * p i := mul_le_mul_of_nonneg_right (hratio i hi) (hp i)
+        _ = m * (A c i * p i) := mul_assoc _ _ _
+  exact h1.trans (mul_le_mul_of_nonneg_left (budget_bound hr hc h ho) hm)
 
 /-- **Budgets are all that law C says about a partial observation.** If every coordinate has a unit
 species (a free atom: one unit of that coordinate and nothing else), the products `p` are observable at the

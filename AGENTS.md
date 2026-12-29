@@ -18,7 +18,13 @@ A statement may enter the library only if it follows from
 
 Do not add: anything at the level of genes (transcription, complement, the genetic code, decoding, reading frames); metabolic pathways or any statement that depends on a list of reactions being complete; gene expression, regulation, rate laws (where rates appear, only their signs are constrained, by law S), protein function; valence or bonding rules; checks of notation or text. If a statement needs a further axiom, it does not belong here.
 
-A list of species is a premise as much as a list of reactions. A statement whose matrix has named columns speaks about those species and no others, so:
+A list of species is a premise as much as a list of reactions. The core carries this premise itself, and the build checks a part of it:
+
+- a new statement of law C is written in the universe of compositions ([`BioCore/Theory/Universe.lean`](BioCore/Theory/Universe.lean)): its mixtures range over all compositions, and a list enters only as a premise about the boundary (`uptakeOutside`) or about a state. A molecule followed by a label is a `pool` ([`BioCore/Theory/Pool.lean`](BioCore/Theory/Pool.lean)), all its labelled forms at once, never an enumeration. A matrix written out in a statement is a proof device; `of_matrix` carries its result to the universe;
+- `BioCoreTest/ClosedLists.lean` fails the build when a theorem of the core states a result on a written-out matrix and is not on its registry, which names the twin in the universe;
+- each premise about the boundary or about a state has two tests: mixtures in which all the premises hold together, and a case in which that premise fails and the conclusion fails with it.
+
+Nothing checks that a list holds every species that matters, that a set names a pool where a molecule is meant and not one single form, that a hypothesis on the support of a mixture is not a list in disguise, or that prose says what the statement says. So, for a statement whose matrix has named columns, which speaks about those species and no others:
 
 - the docstring names the list as a premise and says what it leaves out; it does not say "by conservation alone", "for every pathway" or "whatever the steps are" for a result that holds only within the list;
 - when a quantity is followed as a label (an isotope, the atoms of one compound), every labelled form of each listed species is a column, or the docstring names the forms left out and the reason;

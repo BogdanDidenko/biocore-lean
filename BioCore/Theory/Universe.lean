@@ -87,6 +87,53 @@ lemma inside_apply_of_notMem {S : Set (κ → ℤ)} (d : Mixture κ) {c : κ →
   classical
   exact Finsupp.filter_apply_neg _ d hc
 
+lemma inside_nonneg (S : Set (κ → ℤ)) {d : Mixture κ} (hd : ∀ c, 0 ≤ d c) (c : κ → ℤ) :
+    0 ≤ inside S d c := by
+  by_cases hc : c ∈ S
+  · rw [inside_apply_of_mem d hc]; exact hd c
+  · rw [inside_apply_of_notMem d hc]
+
+lemma mem_of_mem_support_inside {S : Set (κ → ℤ)} {d : Mixture κ} {c : κ → ℤ}
+    (hc : c ∈ (inside S d).support) : c ∈ S := by
+  by_contra hS
+  exact (Finsupp.mem_support_iff.1 hc) (inside_apply_of_notMem d hS)
+
+lemma mem_support_of_mem_support_inside {S : Set (κ → ℤ)} {d : Mixture κ} {c : κ → ℤ}
+    (hc : c ∈ (inside S d).support) : c ∈ d.support := by
+  have hS := mem_of_mem_support_inside hc
+  rw [Finsupp.mem_support_iff] at hc ⊢
+  rwa [inside_apply_of_mem d hS] at hc
+
+lemma inside_add (S : Set (κ → ℤ)) (d d' : Mixture κ) :
+    inside S (d + d') = inside S d + inside S d' := by
+  classical
+  exact Finsupp.filter_add
+
+lemma inside_single_of_mem {S : Set (κ → ℤ)} {c : κ → ℤ} (hc : c ∈ S) (x : ℝ) :
+    inside S (Finsupp.single c x) = Finsupp.single c x := by
+  classical
+  exact Finsupp.filter_single_of_pos _ hc
+
+lemma inside_single_of_notMem {S : Set (κ → ℤ)} {c : κ → ℤ} (hc : c ∉ S) (x : ℝ) :
+    inside S (Finsupp.single c x) = 0 := by
+  classical
+  exact Finsupp.filter_single_of_neg _ hc
+
+/-- The part on a union of two sets with no common member is the sum of the two parts. -/
+lemma inside_union_of_disjoint {S T : Set (κ → ℤ)} (h : ∀ c, c ∈ S → c ∉ T) (d : Mixture κ) :
+    inside (S ∪ T) d = inside S d + inside T d := by
+  ext c
+  rw [Finsupp.add_apply]
+  by_cases hS : c ∈ S
+  · rw [inside_apply_of_mem d (Or.inl hS), inside_apply_of_mem d hS,
+      inside_apply_of_notMem d (h c hS), add_zero]
+  · by_cases hT : c ∈ T
+    · rw [inside_apply_of_mem d (Or.inr hT), inside_apply_of_notMem d hS,
+        inside_apply_of_mem d hT, zero_add]
+    · have hU : c ∉ S ∪ T := fun h' => Or.elim h' hS hT
+      rw [inside_apply_of_notMem d hU, inside_apply_of_notMem d hS,
+        inside_apply_of_notMem d hT, add_zero]
+
 lemma outside_add (S : Set (κ → ℤ)) (d d' : Mixture κ) :
     outside S (d + d') = outside S d + outside S d' := by
   classical

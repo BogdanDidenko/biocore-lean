@@ -9,7 +9,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 # Tests: oxidation stoichiometry, interval reconciliation, a closed system, a network seen from outside
 
 Formulas written here: glucose C₆H₁₂O₆ (CHEBI:17925) and a triglyceride C₅₅H₁₀₄O₆ (the average human fat
-of Meerman and Brown, BMJ 2014). The numbers of the reconciliation and the closed system are
+of Meerman and Brown, BMJ 2014). Oxalic acid C₂H₂O₄ and carbonic acid H₂CO₃ appear as formulas only. The
+numbers of the reconciliation and the closed system are
 illustrations, not measurements.
 -/
 
@@ -42,40 +43,126 @@ example : !![(55 : ℝ), 0, 1, 0; 104, 0, 0, 2; 6, 2, 2, 1] *ᵥ ![-1, -78, 54, 
   simp [mulVec, dotProduct, Fin.sum_univ_four] at this
   norm_num at this
 
-/-- No mass is lost: with masses 12, 1 and 16 for C, H and O, every complete oxidation of the fat keeps
-the total mass of fat (860), O₂ (32), CO₂ (44) and H₂O (18). Nothing is left over to become energy. -/
+/-- With atom masses 12, 1 and 16 the fat, O₂, CO₂ and H₂O weigh 860, 32, 44 and 18, and every balanced
+change of the four keeps the total mass: here the balance of mass is the balance of atoms. -/
 example (e : Fin 4 → ℝ) (h : !![(55 : ℝ), 0, 1, 0; 104, 0, 0, 2; 6, 2, 2, 1] *ᵥ e = 0) :
     860 * e 0 + 32 * e 1 + 44 * e 2 + 18 * e 3 = 0 := by
   obtain ⟨a, rfl⟩ := (fat_oxidation e).1 h
   simp
   ring
 
-/-- Where the fat's own six oxygen atoms go is not fixed by conservation: any number of them from 0 to 6
-can leave in CO₂, and no other number. Columns: fat, O₂, CO₂ with no, one and two of the fat's oxygens,
-H₂O, H₂O with the fat's oxygen. -/
+/-! ### The fat's own oxygen, followed as a label
+
+Nine species: the fat; O₂ with no, one and two of the fat's oxygens; CO₂ with no, one and two; H₂O; H₂O
+with the fat's oxygen. The list is a premise (see `oxidation_labelled_oxygen_iff`). -/
+
+/-- Within the nine species, any number from 0 to 6 of the fat's six oxygen atoms can be found in CO₂,
+and no other number. -/
 theorem fat_labelled_oxygen (L : ℝ) :
-    (∃ e : Fin 7 → ℝ,
-        !![(55 : ℝ), 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 2, 2; 0, 2, 2, 1, 0, 1, 0; 6, 0, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
-          e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 3 + 2 * e 4 = L) ↔ 0 ≤ L ∧ L ≤ 6 := by
+    (∃ e : Fin 9 → ℝ,
+      !![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+        e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 5 + 2 * e 6 = L) ↔ 0 ≤ L ∧ L ≤ 6 := by
   rw [oxidation_labelled_oxygen_iff]
   norm_num
 
-/-- So of the 860 mass units of the fat (masses 12, 1 and 16), between 660 and 756 leave in CO₂, for
-every pathway: 76.7 % to 87.9 %. The 84 % of Meerman and Brown (722 of 860) lies inside and is not a
-consequence of the balance. -/
-theorem fat_mass_in_carbonDioxide (e : Fin 7 → ℝ)
-    (h : !![(55 : ℝ), 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 2, 2; 0, 2, 2, 1, 0, 1, 0; 6, 0, 0, 1, 2, 0, 1] *ᵥ e = 0)
+/-- False variant refused: seven of the fat's oxygen atoms cannot be found in CO₂; it has six. -/
+example : ¬ ∃ e : Fin 9 → ℝ,
+    !![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+      e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 5 + 2 * e 6 = 7 := by
+  rw [fat_labelled_oxygen]
+  norm_num
+
+/-- With masses 12 and 16 for C and O, the fat's own atoms found in CO₂ weigh between 660 and 756 of its
+860, within the nine species. -/
+theorem fat_mass_in_carbonDioxide (e : Fin 9 → ℝ)
+    (h : !![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0)
     (h0 : e 0 = -1) (hpos : ∀ i, 2 ≤ i → 0 ≤ e i) :
-    12 * (e 2 + e 3 + e 4) + 16 * (e 3 + 2 * e 4) ∈ Set.Icc (660 : ℝ) 756 := by
+    12 * (e 4 + e 5 + e 6) + 16 * (e 5 + 2 * e 6) ∈ Set.Icc (660 : ℝ) 756 := by
   have := oxidation_labelled_mass_mem_Icc 55 104 6 12 16 (by norm_num) e h h0 hpos
   norm_num at this ⊢
   exact this
 
-/-- False variant refused: seven of the fat's oxygen atoms cannot leave in CO₂; it has six. -/
-example : ¬ ∃ e : Fin 7 → ℝ,
-    !![(55 : ℝ), 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 2, 2; 0, 2, 2, 1, 0, 1, 0; 6, 0, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
-      e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 3 + 2 * e 4 = 7 := by
-  rw [fat_labelled_oxygen]
+/-- The lower end is attained: a change with 660. -/
+example : ∃ e : Fin 9 → ℝ,
+    !![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+      e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ 12 * (e 4 + e 5 + e 6) + 16 * (e 5 + 2 * e 6) = 660 := by
+  obtain ⟨e, h, h0, hpos, hL⟩ := (fat_labelled_oxygen 0).2 ⟨le_rfl, by norm_num⟩
+  refine ⟨e, h, h0, hpos, ?_⟩
+  have hC := congrFun h 0
+  simp [mulVec, dotProduct, Fin.sum_univ_succ] at hC
+  rw [h0] at hC
+  linarith
+
+/-- The upper end is attained: a change with 756. -/
+example : ∃ e : Fin 9 → ℝ,
+    !![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+      e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ 12 * (e 4 + e 5 + e 6) + 16 * (e 5 + 2 * e 6) = 756 := by
+  obtain ⟨e, h, h0, hpos, hL⟩ := (fat_labelled_oxygen 6).2 ⟨by norm_num, le_rfl⟩
+  refine ⟨e, h, h0, hpos, ?_⟩
+  have hC := congrFun h 0
+  simp [mulVec, dotProduct, Fin.sum_univ_succ] at hC
+  rw [h0] at hC
+  linarith
+
+/-- False variant refused: no such change has 757. -/
+example : ¬ ∃ e : Fin 9 → ℝ,
+    !![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+      e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ 12 * (e 4 + e 5 + e 6) + 16 * (e 5 + 2 * e 6) = 757 := by
+  rintro ⟨e, h, h0, hpos, hm⟩
+  have := fat_mass_in_carbonDioxide e h h0 hpos
+  rw [hm, Set.mem_Icc] at this
+  linarith [this.2]
+
+/-- Oxalic acid C₂H₂O₄ has more oxygen than the water formed can hold (`y / 2 < z`), so the premise
+"no labelled O₂ is formed" changes the answer: 0 to 4 labelled atoms in CO₂ without it. -/
+example (L : ℝ) :
+    (∃ e : Fin 9 → ℝ,
+      !![(2 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        4, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+        e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 5 + 2 * e 6 = L) ↔ 0 ≤ L ∧ L ≤ 4 := by
+  rw [oxidation_labelled_oxygen_iff]
+  norm_num
+
+/-- And 3 to 4 with the premise. -/
+theorem oxalic_labelled_oxygen_of_unlabelled_dioxygen (L : ℝ) :
+    (∃ e : Fin 9 → ℝ,
+      !![(2 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        4, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+        e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 2 = 0 ∧ e 3 = 0 ∧ e 5 + 2 * e 6 = L) ↔
+      3 ≤ L ∧ L ≤ 4 := by
+  rw [oxidation_labelled_oxygen_iff_of_unlabelled_dioxygen]
+  norm_num
+
+/-- False variant refused: with the premise, two labelled atoms in CO₂ are impossible for oxalic acid. -/
+example : ¬ ∃ e : Fin 9 → ℝ,
+    !![(2 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        4, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+      e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 2 = 0 ∧ e 3 = 0 ∧ e 5 + 2 * e 6 = 2 := by
+  rw [oxalic_labelled_oxygen_of_unlabelled_dioxygen]
+  norm_num
+
+/-- Carbonic acid H₂CO₃ has more oxygen than its CO₂ can hold (`2 * x < z`): at most 2 of its 3 oxygen
+atoms are found in CO₂. -/
+theorem carbonic_labelled_oxygen (L : ℝ) :
+    (∃ e : Fin 9 → ℝ,
+      !![(1 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        3, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+        e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 5 + 2 * e 6 = L) ↔ 0 ≤ L ∧ L ≤ 2 := by
+  rw [oxidation_labelled_oxygen_iff]
+  norm_num
+
+/-- False variant refused: three. -/
+example : ¬ ∃ e : Fin 9 → ℝ,
+    !![(1 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        3, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+      e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 5 + 2 * e 6 = 3 := by
+  rw [carbonic_labelled_oxygen]
   norm_num
 
 /-! ## 2. Measured intervals against the carbon balance

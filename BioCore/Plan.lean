@@ -35,6 +35,7 @@ becomes a test.
 - `KineticModelConsistentIffCycles` : a kinetic model that declares a Haldane ratio for each reaction
   obeys law S for some standard potentials exactly when every cycle sums the logarithms of the ratios to
   zero (laws S and E).
+
 The README says for each what is known and where the difficulty is expected.
 
 -/

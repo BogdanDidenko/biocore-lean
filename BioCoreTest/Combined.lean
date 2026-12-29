@@ -2,6 +2,7 @@ module
 
 public import BioCore.Laws.ClosedSystem
 public import BioCore.Laws.IdealEquilibrium
+public import BioCore.Theory.Budget
 public import BioCore.Theory.Oxidation
 public import BioCore.Theory.Reconciliation
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -18,7 +19,7 @@ illustrations, not measurements.
 
 namespace BioCoreTest.Combined
 
-open Matrix BioCore.Chemistry.Stoichiometry BioCore.Laws.Direction
+open Matrix Relation BioCore.Chemistry.Stoichiometry BioCore.Laws.Direction
 
 /-! ## 1. Complete oxidation -/
 
@@ -164,6 +165,67 @@ example : ¬ ∃ e : Fin 9 → ℝ,
       e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 5 + 2 * e 6 = 3 := by
   rw [carbonic_labelled_oxygen]
   norm_num
+
+/-! ### What holds with no list of species
+
+Any type of species, any balance matrix, any world whose steps obey it. `c` is the row of carbon and `l`
+the row of the followed oxygen; both have non-negative entries. Only ceilings are obtained this way. -/
+
+/-- A start that holds 55 carbon atoms and 6 followed oxygen atoms (for instance one fat next to species
+that hold neither). Whatever products are observed, next to whatever else, hold at most 55 of the carbon and 6 of
+the followed oxygen; with masses 12 and 16 that is at most 756. -/
+theorem fat_own_atoms_ceiling_everywhere {κ ι : Type*} [Fintype ι] {A : Matrix κ ι ℝ}
+    {r : (ι → ℝ) → (ι → ℝ) → Prop} (hr : IsAdmissible A r) {c l : κ}
+    (hc : ∀ i, 0 ≤ A c i) (hl : ∀ i, 0 ≤ A l i) {a p b : ι → ℝ}
+    (hac : (A *ᵥ a) c = 55) (hal : (A *ᵥ a) l = 6)
+    (h : ReflTransGen r a b) (ho : Observed p b) :
+    (A *ᵥ p) c ≤ 55 ∧ (A *ᵥ p) l ≤ 6 ∧ 12 * (A *ᵥ p) c + 16 * (A *ᵥ p) l ≤ 756 := by
+  have h1 := budget_bound hr hc h ho
+  have h2 := budget_bound hr hl h ho
+  rw [hac] at h1
+  rw [hal] at h2
+  exact ⟨h1, h2, by linarith⟩
+
+/-- False variant refused, in every such world: products that hold 56 carbon atoms. -/
+theorem fat_carbon_56_refused_everywhere {κ ι : Type*} [Fintype ι] {A : Matrix κ ι ℝ}
+    {r : (ι → ℝ) → (ι → ℝ) → Prop} (hr : IsAdmissible A r) {c : κ}
+    (hc : ∀ i, 0 ≤ A c i) {a p : ι → ℝ} (hac : (A *ᵥ a) c = 55) (hpc : (A *ᵥ p) c = 56) :
+    ¬ ∃ b, ReflTransGen r a b ∧ Observed p b :=
+  not_observed_of_budget_lt hr hc (by rw [hac, hpc]; norm_num)
+
+/-- The ceilings are attained in one world, so no smaller number holds for all: with the nine species of
+`fat_labelled_oxygen` and every balanced step allowed, one fat and 78 O₂ reach a state in which the CO₂
+observed (52 unlabelled, 3 doubly labelled) holds 55 carbon and 6 followed oxygen atoms. -/
+example : ∃ b,
+    ReflTransGen (ChemStep !![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2;
+      0, 2, 1, 0, 2, 1, 0, 1, 0; 6, 0, 1, 2, 0, 1, 2, 0, 1]) ![1, 78, 0, 0, 0, 0, 0, 0, 0] b ∧
+    Observed ![0, 0, 0, 0, 52, 0, 3, 0, 0] b ∧
+    (!![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+      6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ ![0, 0, 0, 0, 52, 0, 3, 0, 0]) 0 = 55 ∧
+    (!![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+      6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ ![0, 0, 0, 0, 52, 0, 3, 0, 0]) 3 = 6 := by
+  refine ⟨![0, 0, 0, 0, 52, 0, 3, 52, 0], ?_, ⟨![0, 0, 0, 0, 0, 0, 0, 52, 0], ?_, ?_⟩, ?_, ?_⟩
+  · rw [reflTransGen_chemStep_iff]
+    funext i
+    fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
+  · intro i
+    fin_cases i <;> simp
+  · funext i
+    fin_cases i <;> simp
+  · norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
+  · norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
+
+/-- Carbonic acid, with no list: a start that holds one carbon atom. Observed non-negative products whose
+species each hold at most two followed oxygen atoms per carbon atom hold at most two of them, although the
+start holds three. -/
+theorem carbonic_label_ceiling_everywhere {κ ι : Type*} [Fintype ι] {A : Matrix κ ι ℝ}
+    {r : (ι → ℝ) → (ι → ℝ) → Prop} (hr : IsAdmissible A r) {c l : κ}
+    (hc : ∀ i, 0 ≤ A c i) {a p b : ι → ℝ} (hac : (A *ᵥ a) c = 1)
+    (h : ReflTransGen r a b) (ho : Observed p b) (hp : 0 ≤ p)
+    (hratio : ∀ i, p i ≠ 0 → A l i ≤ 2 * A c i) : (A *ᵥ p) l ≤ 2 := by
+  have := budget_bound_of_ratio hr hc (by norm_num) h ho hp hratio
+  rw [hac] at this
+  linarith
 
 /-! ## 2. Measured intervals against the carbon balance
 

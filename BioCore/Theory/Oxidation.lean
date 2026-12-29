@@ -1,6 +1,6 @@
 module
 
-public import BioCore.Theory.Universe
+public import BioCore.Theory.Pool
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Data.Matrix.Mul
@@ -25,6 +25,10 @@ consumed, and no species other than the compound and unlabelled O₂ is consumed
   oxygen atoms in CO₂ exists exactly when `0 ≤ y` and `0 ≤ L ≤ min z (2 * x)`.
 - `oxidation_labelled_oxygen_iff_of_unlabelled_dioxygen` : under the further premise that the amounts of
   labelled O₂ do not change, exactly when `max 0 (z - y / 2) ≤ L ≤ min z (2 * x)`.
+- `label_in_carbonDioxide_le`, `label_in_carbonDioxide_ge`, `label_in_carbonDioxide_attained` : in the
+  universe of compositions, with CO₂ and water as pools: the label found in CO₂ is at most the label and
+  twice the carbon of the start; at least the label minus half the hydrogen of the start when the label
+  ends only in CO₂ and water; and every value between is attained.
 - `oxidation_labelled_mass_mem_Icc` : within the nine species and for `0 ≤ mO`, the mass of the compound's
   carbon and oxygen found in CO₂ lies between `x * mC` and `x * mC + min z (2 * x) * mO`.
 
@@ -250,5 +254,146 @@ theorem oxidation_labelled_mass_mem_Icc (x y z mC mO : ℝ) (hO : 0 ≤ mO) (e :
   constructor
   · nlinarith [mul_nonneg hlo hO]
   · nlinarith [mul_le_mul_of_nonneg_right hhi hO]
+
+/-! ## The label in the universe of compositions
+
+The three statements below replace the written-out list of nine species by mixtures over all compositions
+and by pools. -/
+
+open Universe in
+/-- **The label found in carbon dioxide: a ceiling with no list** (C). `a` and `b` are any two mixtures
+of the universe of compositions; nobody lists the species. `C`, `O`, `L` are the rows of carbon, of the
+unlabelled atoms of the followed element and of its labelled atoms, and `CO₂` is a composition with one
+carbon atom, two unlabelled atoms of the element and no labelled one; `pool O L CO₂` is CO₂ in all its
+labelled forms. If the label and carbon are conserved between `a` and `b`, the amounts of `b` are
+non-negative and no composition present in `b` holds a negative number of labelled atoms or of carbon
+atoms, then the label found in CO₂ in `b` is at most the label of `a` and at most twice the carbon of `a`.
+The start enters through these two totals only. -/
+theorem label_in_carbonDioxide_le {κ : Type*} [DecidableEq κ] {C O L : κ} (hOL : O ≠ L) (hCO : C ≠ O)
+    (hCL : C ≠ L) {CO₂ : κ → ℤ} (hc : CO₂ C = 1 ∧ CO₂ O = 2 ∧ CO₂ L = 0) {a b : Mixture κ}
+    (hL : total a L = total b L) (hC : total a C = total b C) (hb : ∀ c, 0 ≤ b c)
+    (hphysL : ∀ c ∈ b.support, 0 ≤ c L) (hphysC : ∀ c ∈ b.support, 0 ≤ c C) :
+    total (inside (pool O L CO₂) b) L ≤ min (total a L) (2 * total a C) := by
+  refine le_min (total_inside_le _ hL hb hphysL) ?_
+  obtain ⟨h1, -, -, h4⟩ := pool_box hOL hc.2.2 (inside_nonneg _ hb)
+    (fun c hc' => mem_of_mem_support_inside hc')
+  have hCp := h1 C hCO hCL
+  have hle := total_inside_le (pool O L CO₂) hC hb hphysC
+  rw [hc.1] at hCp
+  rw [hc.2.1] at h4
+  push_cast at hCp h4
+  linarith
+
+open Universe in
+/-- **The label found in carbon dioxide: a floor when the label ends in CO₂ and water** (C). As in
+`label_in_carbonDioxide_le`, with the row `H` of hydrogen and a composition `H₂O` with two hydrogen atoms
+and one unlabelled atom of the followed element. If the label and hydrogen are conserved between `a` and
+`b`, the amounts of `b` are non-negative, no composition present in `b` holds a negative number of
+hydrogen atoms, and in `b` no label is held outside CO₂ and water in all their labelled forms (`hend`),
+then the label found in CO₂ is at least the label of `a` minus half the hydrogen of `a`. The premise
+`hend` is about the end state: the labelled compound is used up, and no labelled O₂ or other labelled
+species is left. It is an assumption about the chemistry, not a consequence of conservation. Water
+present at the start is hydrogen of the start and lowers the bound by itself. -/
+theorem label_in_carbonDioxide_ge {κ : Type*} [DecidableEq κ] {C H O L : κ} (hOL : O ≠ L)
+    (hHO : H ≠ O) (hHL : H ≠ L) (hCO : C ≠ O) (hCL : C ≠ L) {CO₂ H₂O : κ → ℤ}
+    (hc : CO₂ C = 1 ∧ CO₂ L = 0) (hw : H₂O C = 0 ∧ H₂O H = 2 ∧ H₂O O = 1 ∧ H₂O L = 0)
+    {a b : Mixture κ} (hL : total a L = total b L) (hH : total a H = total b H) (hb : ∀ c, 0 ≤ b c)
+    (hphysH : ∀ c ∈ b.support, 0 ≤ c H)
+    (hend : total (outside (pool O L CO₂ ∪ pool O L H₂O) b) L = 0) :
+    total a L - total a H / 2 ≤ total (inside (pool O L CO₂) b) L := by
+  have hdisj : ∀ c, c ∈ pool O L CO₂ → c ∉ pool O L H₂O := by
+    intro c h1 h2
+    have e1 := h1.2.2.2 C hCO hCL
+    have e2 := h2.2.2.2 C hCO hCL
+    rw [hc.1] at e1
+    rw [hw.1] at e2
+    omega
+  have hsplit : total b L = total (inside (pool O L CO₂) b) L + total (inside (pool O L H₂O) b) L := by
+    have h := congrArg (fun d => total d L) (inside_add_outside (pool O L CO₂ ∪ pool O L H₂O) b)
+    simp only [map_add, Pi.add_apply] at h
+    rw [hend, add_zero, inside_union_of_disjoint hdisj, map_add, Pi.add_apply] at h
+    exact h.symm
+  obtain ⟨h1, -, -, h4⟩ := pool_box hOL hw.2.2.2 (inside_nonneg (pool O L H₂O) hb)
+    (fun c hc' => mem_of_mem_support_inside hc')
+  have hHp := h1 H hHO hHL
+  have hle := total_inside_le (pool O L H₂O) hH hb hphysH
+  rw [hw.2.1] at hHp
+  rw [hw.2.2.1] at h4
+  push_cast at hHp h4
+  linarith
+
+open Universe in
+/-- **Every value between the floor and the ceiling is attained** (C), on four rows: 0 carbon,
+1 hydrogen, 2 unlabelled oxygen, 3 labelled oxygen. The start is one unit of a compound of `x` carbon,
+`y` hydrogen and `z` oxygen atoms with all of its oxygen labelled, and an amount `s` of unlabelled O₂. For
+every `lam` with `max 0 (z - y / 2) ≤ lam ≤ min z (2 * x)` there is an end mixture `b` with non-negative
+amounts of compositions with non-negative entries, the same totals as the start, no label outside CO₂ and
+water in all their labelled forms, and `lam` labelled atoms in CO₂. For this start the bounds of
+`label_in_carbonDioxide_le` and `label_in_carbonDioxide_ge` are `min z (2 * x)` and `z - y / 2`, so they
+cannot be improved. The statement says that the value is not excluded by conservation; it does not say
+that a pathway produces it. -/
+theorem label_in_carbonDioxide_attained (x y z : ℕ) {lam : ℝ}
+    (h0 : max 0 ((z : ℝ) - y / 2) ≤ lam) (h1 : lam ≤ min (z : ℝ) (2 * x)) :
+    ∃ (s : ℝ) (b : Mixture (Fin 4)), 0 ≤ s ∧ (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
+      total (Finsupp.single ![(x : ℤ), y, 0, z] 1 + Finsupp.single ![0, 0, 2, 0] s) = total b ∧
+      total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 0 ∧
+      total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 = lam := by
+  classical
+  rw [max_le_iff] at h0
+  rw [le_min_iff] at h1
+  set q : ℝ := x + y / 4 - z / 2 with hq
+  have m1 : (![1, 0, 2, 0] : Fin 4 → ℤ) ∈ pool 2 3 ![1, 0, 2, 0] := by
+    refine ⟨by decide, by decide, by decide, fun k _ _ => rfl⟩
+  have m2 : (![1, 0, 0, 2] : Fin 4 → ℤ) ∈ pool 2 3 ![1, 0, 2, 0] := by
+    refine ⟨by decide, by decide, by decide, fun k hk2 hk3 => ?_⟩
+    fin_cases k <;> first | rfl | exact absurd rfl hk2 | exact absurd rfl hk3
+  have n3 : (![0, 2, 1, 0] : Fin 4 → ℤ) ∉ pool 2 3 ![1, 0, 2, 0] := fun h => by
+    have := h.2.2.2 0 (by decide) (by decide); revert this; decide
+  have n4 : (![0, 2, 0, 1] : Fin 4 → ℤ) ∉ pool 2 3 ![1, 0, 2, 0] := fun h => by
+    have := h.2.2.2 0 (by decide) (by decide); revert this; decide
+  have n5 : (![0, 0, 2, 0] : Fin 4 → ℤ) ∉ pool 2 3 ![1, 0, 2, 0] := fun h => by
+    have := h.2.2.2 0 (by decide) (by decide); revert this; decide
+  have w3 : (![0, 2, 1, 0] : Fin 4 → ℤ) ∈ pool 2 3 ![0, 2, 1, 0] := by
+    refine ⟨by decide, by decide, by decide, fun k _ _ => rfl⟩
+  have w4 : (![0, 2, 0, 1] : Fin 4 → ℤ) ∈ pool 2 3 ![0, 2, 1, 0] := by
+    refine ⟨by decide, by decide, by decide, fun k hk2 hk3 => ?_⟩
+    fin_cases k <;> first | rfl | exact absurd rfl hk2 | exact absurd rfl hk3
+  have o5 : (![0, 0, 2, 0] : Fin 4 → ℤ) ∉ pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0] := by
+    rintro (h | h)
+    · exact n5 h
+    · have := h.2.2.2 1 (by decide) (by decide); revert this; decide
+  refine ⟨max q 0, Finsupp.single ![1, 0, 2, 0] (x - lam / 2) + Finsupp.single ![1, 0, 0, 2] (lam / 2) +
+      Finsupp.single ![0, 2, 1, 0] (y / 2 - z + lam) + Finsupp.single ![0, 2, 0, 1] (z - lam) +
+      Finsupp.single ![0, 0, 2, 0] (max (-q) 0), le_max_right _ _, ?_, ?_, ?_, ?_, ?_⟩
+  · intro c
+    simp only [Finsupp.add_apply, Finsupp.single_apply]
+    have := le_max_right (-q) 0
+    split_ifs <;> linarith
+  · intro c hc k
+    have hc' : c = ![1, 0, 2, 0] ∨ c = ![1, 0, 0, 2] ∨ c = ![0, 2, 1, 0] ∨ c = ![0, 2, 0, 1] ∨
+        c = ![0, 0, 2, 0] := by
+      by_contra hcon
+      simp only [not_or] at hcon
+      obtain ⟨c1, c2, c3, c4, c5⟩ := hcon
+      apply Finsupp.mem_support_iff.1 hc
+      simp [Ne.symm c1, Ne.symm c2, Ne.symm c3, Ne.symm c4, Ne.symm c5]
+    rcases hc' with rfl | rfl | rfl | rfl | rfl <;> fin_cases k <;> decide
+  · have hmax : max q 0 - max (-q) 0 = q := by
+      rcases le_total 0 q with hq0 | hq0
+      · rw [max_eq_left hq0, max_eq_right (by linarith)]; ring
+      · rw [max_eq_right hq0, max_eq_left (by linarith)]; ring
+    funext k
+    simp only [map_add, Pi.add_apply, total_single]
+    fin_cases k <;> simp <;> linarith
+  · simp only [outside_add]
+    rw [outside_single_of_mem (c := ![1, 0, 2, 0]) (Or.inl m1),
+      outside_single_of_mem (c := ![1, 0, 0, 2]) (Or.inl m2),
+      outside_single_of_mem (c := ![0, 2, 1, 0]) (Or.inr w3),
+      outside_single_of_mem (c := ![0, 2, 0, 1]) (Or.inr w4), outside_single_of_notMem o5]
+    simp [total_single]
+  · simp only [inside_add]
+    rw [inside_single_of_mem m1, inside_single_of_mem m2, inside_single_of_notMem n3,
+      inside_single_of_notMem n4, inside_single_of_notMem n5]
+    simp [total_single]
 
 end BioCore.Chemistry.Stoichiometry

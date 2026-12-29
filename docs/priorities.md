@@ -46,7 +46,7 @@ Tests: V verdict, U unknowns, F form, N not found formalized; y yes, p partly, n
 | whole-molecule reachability against whole extents | C | p | n | p | y | planned: `ReachIffExtentsUpToPool`, form open |
 | a ceiling on a yield from the balance of available electrons | C | y | y | y | p | planned: `YieldCeilingByElectronBalance` |
 | a kinetic model against law S: Haldane ratios and cycles | S + E + ideal dilute model | y | p | y | p | planned: `KineticModelConsistentIffCycles` |
-| a followed label found in carbon dioxide, in the universe of compositions | C | y | y | y | y | planned: `LabelInCarbonDioxideRange` |
+| a followed label found in carbon dioxide, in the universe of compositions | C | y | y | y | y | proved: `label_in_carbonDioxide_le`, `label_in_carbonDioxide_ge`, `label_in_carbonDioxide_attained` |
 | where the oxygen of an oxidised compound can go | C | y | y | y | y | proved: `oxidation_labelled_oxygen_iff`, `oxidation_labelled_oxygen_iff_of_unlabelled_dioxygen`, `oxidation_labelled_mass_mem_Icc` |
 
 Considered and not stated: consistency of an equilibrium constant at two temperatures with a reaction
@@ -113,13 +113,6 @@ model or on the degree of reduction was found by a text search there and in Math
    within a range the same route ends in `fromSpeciesValuesWithin_iff`. A reaction declared irreversible
    has no ratio and is outside the statement. A triangle of isomerisations with ratios `2, 1/2, 1`
    (consistent) and `2, 2, 2` (refused, with its cycle) was checked in Lean before the statement was added.
-6. **`LabelInCarbonDioxideRange`** (under a day). Route: the ceiling from `total_inside_le` for the label
-   and for carbon, and `pool_box` for CO₂ (at most two labelled atoms per carbon atom); the floor from
-   the split of the final label between the pools of CO₂ and water, `pool_box` for water and
-   `total_inside_le` for hydrogen; attainment by an explicit mixture of the unlabelled and the doubly
-   labelled CO₂ and the two forms of water. The three parts were proved in Lean before the statement was
-   added.
-
 Both statements were read by a second reader who saw only the Lean text and the definitions it uses, not
 the docstrings. The reader found both true as stated and not vacuous, by pen-and-paper argument, and
 asked for the limits now named in the docstrings: for the first, an upper bound that is not claimed to be

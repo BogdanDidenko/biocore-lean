@@ -190,4 +190,126 @@ theorem photosynthesis_two_waters {a b : Mixture (Fin 4)} (hC : total a = total 
   funext i
   fin_cases i <;> simp <;> linarith
 
+/-! ## 5. A followed label found in carbon dioxide
+
+Rows: 0 carbon, 1 hydrogen, 2 unlabelled oxygen, 3 labelled oxygen. CO₂ is `![1, 0, 2, 0]` and water
+`![0, 2, 1, 0]`, each in all its labelled forms. The start enters only through its totals. -/
+
+/-- The fat C₅₅H₁₀₄O₆ with all six oxygens labelled: a start with 6 labelled oxygen atoms and 55 carbon
+atoms. In every end mixture with the same label and carbon, at most 6 labelled atoms are in CO₂. No list
+of species is used. -/
+theorem fat_label_in_carbonDioxide_le {a b : Mixture (Fin 4)} (hL : total a 3 = total b 3)
+    (hC : total a 0 = total b 0) (hb : ∀ c, 0 ≤ b c) (hpL : ∀ c ∈ b.support, 0 ≤ c 3)
+    (hpC : ∀ c ∈ b.support, 0 ≤ c 0) (haL : total a 3 = 6) (haC : total a 0 = 55) :
+    total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 ≤ 6 := by
+  have h := label_in_carbonDioxide_le (C := 0) (O := 2) (L := 3) (by decide) (by decide) (by decide)
+    (CO₂ := ![1, 0, 2, 0]) (by decide) hL hC hb hpL hpC
+  rw [haL, haC] at h
+  exact h.trans (min_le_left _ _)
+
+/-- False variant refused: 7 labelled atoms in CO₂. -/
+example {a b : Mixture (Fin 4)} (hL : total a 3 = total b 3) (hC : total a 0 = total b 0)
+    (hb : ∀ c, 0 ≤ b c) (hpL : ∀ c ∈ b.support, 0 ≤ c 3) (hpC : ∀ c ∈ b.support, 0 ≤ c 0)
+    (haL : total a 3 = 6) (haC : total a 0 = 55) :
+    total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 ≠ 7 := by
+  have := fat_label_in_carbonDioxide_le hL hC hb hpL hpC haL haC
+  intro h
+  linarith
+
+/-- Two units of the labelled fat at the start are 12 labelled atoms at the start, and the bound is 12.
+What was a silent premise of the nine-species statement (one unit) is here the total of the start. -/
+example {a b : Mixture (Fin 4)} (hL : total a 3 = total b 3) (hC : total a 0 = total b 0)
+    (hb : ∀ c, 0 ≤ b c) (hpL : ∀ c ∈ b.support, 0 ≤ c 3) (hpC : ∀ c ∈ b.support, 0 ≤ c 0)
+    (haL : total a 3 = 12) (haC : total a 0 = 110) :
+    total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 ≤ 12 := by
+  have h := label_in_carbonDioxide_le (C := 0) (O := 2) (L := 3) (by decide) (by decide) (by decide)
+    (CO₂ := ![1, 0, 2, 0]) (by decide) hL hC hb hpL hpC
+  rw [haL, haC] at h
+  exact h.trans (min_le_left _ _)
+
+/-- Both ends for the fat are attained: 0 and 6. -/
+example : ∃ (s : ℝ) (b : Mixture (Fin 4)), 0 ≤ s ∧ (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
+    total (Finsupp.single ![((55 : ℕ) : ℤ), (104 : ℕ), 0, (6 : ℕ)] 1 + Finsupp.single ![0, 0, 2, 0] s)
+      = total b ∧
+    total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 0 ∧
+    total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 = 0 :=
+  label_in_carbonDioxide_attained 55 104 6 (by norm_num) (by norm_num)
+
+example : ∃ (s : ℝ) (b : Mixture (Fin 4)), 0 ≤ s ∧ (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
+    total (Finsupp.single ![((55 : ℕ) : ℤ), (104 : ℕ), 0, (6 : ℕ)] 1 + Finsupp.single ![0, 0, 2, 0] s)
+      = total b ∧
+    total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 0 ∧
+    total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 = 6 :=
+  label_in_carbonDioxide_attained 55 104 6 (by norm_num) (by norm_num)
+
+/-- Oxalic acid C₂H₂O₄, all four oxygens labelled: a start with 4 labelled oxygen atoms and 2 hydrogen
+atoms. If at the end the label is held only by CO₂ and water, at least 3 labelled atoms are in CO₂. -/
+theorem oxalic_label_in_carbonDioxide_ge {a b : Mixture (Fin 4)} (hL : total a 3 = total b 3)
+    (hH : total a 1 = total b 1) (hb : ∀ c, 0 ≤ b c) (hpH : ∀ c ∈ b.support, 0 ≤ c 1)
+    (hend : total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 0)
+    (haL : total a 3 = 4) (haH : total a 1 = 2) :
+    3 ≤ total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 := by
+  have h := label_in_carbonDioxide_ge (C := 0) (H := 1) (O := 2) (L := 3) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (CO₂ := ![1, 0, 2, 0]) (H₂O := ![0, 2, 1, 0]) (by decide)
+    (by decide) hL hH hb hpH hend
+  rw [haL, haH] at h
+  linarith
+
+/-- The premise about the end is needed. One labelled oxalic acid and 5/2 O₂ before; two unlabelled CO₂,
+one unlabelled water and two doubly labelled O₂ after. All totals are the same, the amounts and the
+entries are non-negative, no labelled atom is in CO₂, and the label held outside CO₂ and water is 4. -/
+example :
+    let a : Mixture (Fin 4) := Finsupp.single ![2, 2, 0, 4] 1 + Finsupp.single ![0, 0, 2, 0] (5 / 2)
+    let b : Mixture (Fin 4) := Finsupp.single ![1, 0, 2, 0] 2 + Finsupp.single ![0, 2, 1, 0] 1 +
+      Finsupp.single ![0, 0, 0, 2] 2
+    total a = total b ∧ (∀ c, 0 ≤ b c) ∧
+      total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 = 0 ∧
+      total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 4 := by
+  intro a b
+  have m1 : (![1, 0, 2, 0] : Fin 4 → ℤ) ∈ pool 2 3 ![1, 0, 2, 0] :=
+    ⟨by decide, by decide, by decide, fun k _ _ => rfl⟩
+  have w1 : (![0, 2, 1, 0] : Fin 4 → ℤ) ∈ pool 2 3 ![0, 2, 1, 0] :=
+    ⟨by decide, by decide, by decide, fun k _ _ => rfl⟩
+  have nw : (![0, 2, 1, 0] : Fin 4 → ℤ) ∉ pool 2 3 ![1, 0, 2, 0] := fun h => by
+    have := h.2.2.2 0 (by decide) (by decide); revert this; decide
+  have no1 : (![0, 0, 0, 2] : Fin 4 → ℤ) ∉ pool 2 3 ![1, 0, 2, 0] := fun h => by
+    have := h.2.2.2 0 (by decide) (by decide); revert this; decide
+  have no2 : (![0, 0, 0, 2] : Fin 4 → ℤ) ∉ pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0] := by
+    rintro (h | h)
+    · exact no1 h
+    · have := h.2.2.2 1 (by decide) (by decide); revert this; decide
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · funext k
+    simp only [a, b, map_add, Pi.add_apply, total_single]
+    fin_cases k <;> norm_num
+  · intro c
+    simp only [b, Finsupp.add_apply, Finsupp.single_apply]
+    split_ifs <;> norm_num
+  · simp only [b, inside_add]
+    rw [inside_single_of_mem m1, inside_single_of_notMem nw, inside_single_of_notMem no1]
+    simp [total_single]
+  · simp only [b, outside_add]
+    rw [outside_single_of_mem (c := ![1, 0, 2, 0]) (Or.inl m1),
+      outside_single_of_mem (c := ![0, 2, 1, 0]) (Or.inr w1), outside_single_of_notMem no2]
+    simp only [zero_add, total_single]
+    norm_num
+
+/-- Carbonic acid H₂CO₃, all three oxygens labelled: a start with 3 labelled oxygen atoms, 1 carbon atom
+and 2 hydrogen atoms. If at the end the label is held only by CO₂ and water, exactly 2 labelled atoms are
+in CO₂. -/
+example {a b : Mixture (Fin 4)} (hL : total a 3 = total b 3) (hC : total a 0 = total b 0)
+    (hH : total a 1 = total b 1) (hb : ∀ c, 0 ≤ b c) (hp : ∀ c ∈ b.support, ∀ k, 0 ≤ c k)
+    (hend : total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 0)
+    (haL : total a 3 = 3) (haC : total a 0 = 1) (haH : total a 1 = 2) :
+    total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 = 2 := by
+  have h1 := label_in_carbonDioxide_le (C := 0) (O := 2) (L := 3) (by decide) (by decide) (by decide)
+    (CO₂ := ![1, 0, 2, 0]) (by decide) hL hC hb (fun c hc => hp c hc 3) (fun c hc => hp c hc 0)
+  have h2 := label_in_carbonDioxide_ge (C := 0) (H := 1) (O := 2) (L := 3) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (CO₂ := ![1, 0, 2, 0]) (H₂O := ![0, 2, 1, 0]) (by decide)
+    (by decide) hL hH hb (fun c hc => hp c hc 1) hend
+  rw [haL, haC] at h1
+  rw [haL, haH] at h2
+  have := h1.trans (min_le_right _ _)
+  linarith
+
 end BioCoreTest.Universe

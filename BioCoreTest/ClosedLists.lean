@@ -15,8 +15,9 @@ What the check sees: a constant of the core that is a theorem and whose statemen
 (the notation `![…]` and `!![…]`) together with one of `Matrix.mulVec`, `IsBalanced`, `ChemStep` or
 `Finsupp.mapDomain`. What it does not see: a list hidden behind a definition, a hypothesis that restricts
 the support of a mixture, a premise that cannot hold, a list that is chemically incomplete, and prose.
-A twin is accepted when it is a theorem whose statement uses `uptakeOutside`. Tests are not scanned: a
-test is a statement about named molecules.
+A twin is accepted when it is a theorem stated on mixtures of the universe (its statement uses `total`)
+and is not itself a closed-list theorem. Tests are not scanned: a test is a statement about named
+molecules.
 -/
 
 open Lean Elab Command
@@ -33,11 +34,11 @@ def closedLists : List (Name × Twin) :=
   [(`BioCore.Chemistry.Stoichiometry.oxidation_balanced_iff,
       .twin `BioCore.Chemistry.Stoichiometry.oxidation_of_closed),
    (`BioCore.Chemistry.Stoichiometry.oxidation_labelled_oxygen_iff,
-      .pending "restated with pools: planned statement in BioCore/Plan.lean"),
+      .twin `BioCore.Chemistry.Stoichiometry.label_in_carbonDioxide_le),
    (`BioCore.Chemistry.Stoichiometry.oxidation_labelled_oxygen_iff_of_unlabelled_dioxygen,
-      .pending "restated with pools: planned statement in BioCore/Plan.lean"),
+      .twin `BioCore.Chemistry.Stoichiometry.label_in_carbonDioxide_ge),
    (`BioCore.Chemistry.Stoichiometry.oxidation_labelled_mass_mem_Icc,
-      .pending "restated with pools: planned statement in BioCore/Plan.lean")]
+      .pending "the mass form is not restated; it follows from the two bounds on the label")]
 
 elab "#assert_closed_lists_registered" : command => do
   let env ← getEnv
@@ -69,8 +70,10 @@ elab "#assert_closed_lists_registered" : command => do
     | .twin n =>
       match env.find? n with
       | some (.thmInfo info) =>
-        unless info.type.getUsedConstants.contains `BioCore.Chemistry.Universe.uptakeOutside do
-          errs := errs.push s!"the twin {n} of {c} has no premise about the boundary"
+        unless info.type.getUsedConstants.contains `BioCore.Chemistry.Universe.total do
+          errs := errs.push s!"the twin {n} of {c} is not stated in the universe of compositions"
+        if flagged.contains n then
+          errs := errs.push s!"the twin {n} of {c} is itself a closed-list theorem"
       | _ => errs := errs.push s!"the twin {n} of {c} is not a theorem"
     | .pending _ => pending := pending + 1
   unless errs.isEmpty do

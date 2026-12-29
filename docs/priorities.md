@@ -113,6 +113,7 @@ model or on the degree of reduction was found by a text search there and in Math
    within a range the same route ends in `fromSpeciesValuesWithin_iff`. A reaction declared irreversible
    has no ratio and is outside the statement. A triangle of isomerisations with ratios `2, 1/2, 1`
    (consistent) and `2, 2, 2` (refused, with its cycle) was checked in Lean before the statement was added.
+
 Both statements were read by a second reader who saw only the Lean text and the definitions it uses, not
 the docstrings. The reader found both true as stated and not vacuous, by pen-and-paper argument, and
 asked for the limits now named in the docstrings: for the first, an upper bound that is not claimed to be

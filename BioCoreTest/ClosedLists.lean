@@ -15,8 +15,8 @@ What the check sees: a constant of the core that is a theorem and whose statemen
 (the notation `![…]` and `!![…]`) together with one of `Matrix.mulVec`, `Matrix.vecMul`, `IsBalanced`,
 `ChemStep` or `Finsupp.mapDomain`. What it does not see: a matrix hidden behind a definition, a list
 written as separate equations with no matrix, a hypothesis that restricts the support of a mixture, a
-premise that cannot hold, a list that is chemically incomplete, whether a twin is the counterpart of its
-theorem and covers all of it (a person reads that), and prose.
+premise that cannot hold, a list that is chemically incomplete, whether a twin is the counterpart of
+its theorem and covers all of it (a person reads that), and prose.
 A twin is accepted when it is a theorem whose statement uses `uptakeOutside`. Tests are not scanned: a
 test is a statement about named molecules.
 -/

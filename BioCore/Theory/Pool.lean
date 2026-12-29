@@ -87,7 +87,9 @@ def labelStep [DecidableEq κ] (e l : κ) : κ → ℤ := fun k => (if k = l the
 
 /-- **The pool of a molecule.** All compositions that agree with `base` outside the rows `e` and `l`,
 hold non-negative numbers of unlabelled and labelled atoms, and together as many of them as `base` holds
-unlabelled ones. For `base l = 0` these are the forms of `base` with `0` to `base e` labelled atoms. -/
+unlabelled ones. For `base l = 0` these are the forms of `base` with `0` to `base e` labelled atoms.
+Meant for `e ≠ l`. Forms that differ from `base` in any other row (a second label, the charge) are other
+species and are not in the pool. -/
 def pool (e l : κ) (base : κ → ℤ) : Set (κ → ℤ) :=
   {c | 0 ≤ c e ∧ 0 ≤ c l ∧ c e + c l = base e ∧ ∀ k, k ≠ e → k ≠ l → c k = base k}
 

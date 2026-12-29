@@ -21,8 +21,8 @@ Do not add: anything at the level of genes (transcription, complement, the genet
 A list of species is a premise as much as a list of reactions. The core carries this premise itself, and the build checks a part of it:
 
 - a new statement of law C is written in the universe of compositions ([`BioCore/Theory/Universe.lean`](BioCore/Theory/Universe.lean)): its mixtures range over all compositions, and a list enters only as a premise about the boundary (`uptakeOutside`) or about a state. A molecule followed by a label is a `pool` ([`BioCore/Theory/Pool.lean`](BioCore/Theory/Pool.lean)), all its labelled forms at once, never an enumeration. A matrix written out in a statement is a proof device; `of_matrix` carries its result to the universe;
-- `BioCoreTest/ClosedLists.lean` fails the build when a theorem of the core states a result on a written-out matrix and is not on its registry, which names the twin in the universe;
-- each premise about the boundary or about a state has two tests: mixtures in which all the premises hold together, and a case in which that premise fails and the conclusion fails with it.
+- `BioCoreTest/ClosedLists.lean` refuses a core theorem that states a result on a written-out matrix or vector together with `mulVec`, `vecMul`, `IsBalanced`, `ChemStep` or `mapDomain`, unless its registry lists the theorem with a twin in the universe, as pending with the place where the twin is tracked, or as having no twin with the reason;
+- each premise that names a list of species, a pool or what the end state holds outside them has two tests: mixtures in which all the premises hold together, and a case in which that premise fails and the conclusion fails with it.
 
 Nothing checks that a list holds every species that matters, that a set names a pool where a molecule is meant and not one single form, that a hypothesis on the support of a mixture is not a list in disguise, or that prose says what the statement says. So, for a statement whose matrix has named columns, which speaks about those species and no others:
 

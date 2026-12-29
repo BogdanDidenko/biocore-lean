@@ -13,13 +13,15 @@ public import Mathlib.Tactic.LinearCombination
 
 For a compound of carbon, hydrogen and oxygen only, conservation of the three elements fixes the balanced
 net changes of the amounts of the compound, O₂, CO₂ and H₂O up to one factor. The species are a premise
-of every statement in this file; the labelled-oxygen statements have two more: one unit of the compound is
+of every statement on a written-out matrix in this file (`oxidation_balanced_iff` and the three
+nine-species statements); the statements in the universe of compositions name their premises in their
+docstrings. The nine-species statements have two more premises: one unit of the compound is
 consumed, and no species other than the compound and unlabelled O₂ is consumed.
 
 - `oxidation_balanced_iff` : the balanced changes of the four amounts are exactly the multiples of one
   reaction.
-- `oxidation_of_closed` : the same in the universe of compositions, for any two mixtures, with the list
-  as a premise: no carbon, hydrogen or oxygen is taken up in net by species other than the four.
+- `oxidation_of_closed` : the forward direction in the universe of compositions, for any two mixtures,
+  with the list as a premise: no carbon, hydrogen or oxygen is taken up in net by species other than the four.
 - `oxidation_labelled_oxygen_iff` : within nine listed species (the compound with all of its oxygen
   labelled, and every labelled form of O₂, CO₂ and water), a balanced change with `L` of the compound's
   oxygen atoms in CO₂ exists exactly when `0 ≤ y` and `0 ≤ L ≤ min z (2 * x)`.
@@ -28,11 +30,12 @@ consumed, and no species other than the compound and unlabelled O₂ is consumed
 - `label_in_carbonDioxide_le`, `label_in_carbonDioxide_ge`, `label_in_carbonDioxide_attained` : in the
   universe of compositions, with CO₂ and water as pools: the label found in CO₂ is at most the label and
   twice the carbon of the start; at least the label minus half the hydrogen of the start when the label
-  ends only in CO₂ and water; and every value between is attained.
+  ends only in CO₂ and water; and for one unit of a compound with all its oxygen labelled every value from
+  `max 0 (z - y / 2)` to `min z (2 * x)` is attained.
 - `oxidation_labelled_mass_mem_Icc` : within the nine species and for `0 ≤ mO`, the mass of the compound's
   carbon and oxygen found in CO₂ lies between `x * mC` and `x * mC + min z (2 * x) * mO`.
 
-The statements speak about the species that are columns of their matrices and no others. "Complete
+The matrix statements speak about the species that are columns of their matrices and no others. "Complete
 oxidation" is this premise: the only species that hold carbon are the compound and CO₂, and the only ones
 that hold hydrogen are the compound and water. A product such as CO or an organic acid has no column and
 is not covered. What holds for any set of species is a ceiling: `budget_bound` and `budget_bound_of_ratio`
@@ -286,17 +289,20 @@ theorem label_in_carbonDioxide_le {κ : Type*} [DecidableEq κ] {C O L : κ} (hO
 
 open Universe in
 /-- **The label found in carbon dioxide: a floor when the label ends in CO₂ and water** (C). As in
-`label_in_carbonDioxide_le`, with the row `H` of hydrogen and a composition `H₂O` with two hydrogen atoms
-and one unlabelled atom of the followed element. If the label and hydrogen are conserved between `a` and
+`label_in_carbonDioxide_le`, with the row `H` of hydrogen and a composition `H₂O` with no carbon, two
+hydrogen atoms, one unlabelled atom of the followed element and no labelled one; of `CO₂` only its one
+carbon atom is used. If the label and hydrogen are conserved between `a` and
 `b`, the amounts of `b` are non-negative, no composition present in `b` holds a negative number of
 hydrogen atoms, and in `b` no label is held outside CO₂ and water in all their labelled forms (`hend`),
 then the label found in CO₂ is at least the label of `a` minus half the hydrogen of `a`. The premise
 `hend` is about the end state: the labelled compound is used up, and no labelled O₂ or other labelled
-species is left. It is an assumption about the chemistry, not a consequence of conservation. Water
-present at the start is hydrogen of the start and lowers the bound by itself. -/
+species is left (in Lean a net total: the label of the compositions outside the two pools sums to zero).
+It is an assumption about the chemistry, not a consequence of conservation. Water present at the start is
+hydrogen of the start and lowers the bound by itself. When the bound is negative it says nothing: the
+label found is never negative for non-negative amounts (`pool_box`). -/
 theorem label_in_carbonDioxide_ge {κ : Type*} [DecidableEq κ] {C H O L : κ} (hOL : O ≠ L)
     (hHO : H ≠ O) (hHL : H ≠ L) (hCO : C ≠ O) (hCL : C ≠ L) {CO₂ H₂O : κ → ℤ}
-    (hc : CO₂ C = 1 ∧ CO₂ L = 0) (hw : H₂O C = 0 ∧ H₂O H = 2 ∧ H₂O O = 1 ∧ H₂O L = 0)
+    (hc : CO₂ C = 1) (hw : H₂O C = 0 ∧ H₂O H = 2 ∧ H₂O O = 1 ∧ H₂O L = 0)
     {a b : Mixture κ} (hL : total a L = total b L) (hH : total a H = total b H) (hb : ∀ c, 0 ≤ b c)
     (hphysH : ∀ c ∈ b.support, 0 ≤ c H)
     (hend : total (outside (pool O L CO₂ ∪ pool O L H₂O) b) L = 0) :
@@ -305,7 +311,7 @@ theorem label_in_carbonDioxide_ge {κ : Type*} [DecidableEq κ] {C H O L : κ} (
     intro c h1 h2
     have e1 := h1.2.2.2 C hCO hCL
     have e2 := h2.2.2.2 C hCO hCL
-    rw [hc.1] at e1
+    rw [hc] at e1
     rw [hw.1] at e2
     omega
   have hsplit : total b L = total (inside (pool O L CO₂) b) L + total (inside (pool O L H₂O) b) L := by
@@ -325,17 +331,19 @@ theorem label_in_carbonDioxide_ge {κ : Type*} [DecidableEq κ] {C H O L : κ} (
 open Universe in
 /-- **Every value between the floor and the ceiling is attained** (C), on four rows: 0 carbon,
 1 hydrogen, 2 unlabelled oxygen, 3 labelled oxygen. The start is one unit of a compound of `x` carbon,
-`y` hydrogen and `z` oxygen atoms with all of its oxygen labelled, and an amount `s` of unlabelled O₂. For
-every `lam` with `max 0 (z - y / 2) ≤ lam ≤ min z (2 * x)` there is an end mixture `b` with non-negative
-amounts of compositions with non-negative entries, the same totals as the start, no label outside CO₂ and
-water in all their labelled forms, and `lam` labelled atoms in CO₂. For this start the bounds of
-`label_in_carbonDioxide_le` and `label_in_carbonDioxide_ge` are `min z (2 * x)` and `z - y / 2`, so they
-cannot be improved. The statement says that the value is not excluded by conservation; it does not say
+`y` hydrogen and `z` oxygen atoms with all of its oxygen labelled, and `max (x + y / 4 - z / 2) 0` of
+unlabelled O₂. For every `lam` with `max 0 (z - y / 2) ≤ lam ≤ min z (2 * x)` there is an end mixture `b`
+with non-negative amounts of compositions with non-negative entries, the same totals as the start, no
+label outside CO₂ and water in all their labelled forms, and `lam` labelled atoms in CO₂. For this start
+the bounds of `label_in_carbonDioxide_le` and `label_in_carbonDioxide_ge` are `min z (2 * x)` and
+`z - y / 2`. So the ceiling is attained; the floor is attained when `y / 2 ≤ z`, and otherwise the least
+value is 0. The statement says that the value is not excluded by conservation; it does not say
 that a pathway produces it. -/
 theorem label_in_carbonDioxide_attained (x y z : ℕ) {lam : ℝ}
     (h0 : max 0 ((z : ℝ) - y / 2) ≤ lam) (h1 : lam ≤ min (z : ℝ) (2 * x)) :
-    ∃ (s : ℝ) (b : Mixture (Fin 4)), 0 ≤ s ∧ (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
-      total (Finsupp.single ![(x : ℤ), y, 0, z] 1 + Finsupp.single ![0, 0, 2, 0] s) = total b ∧
+    ∃ b : Mixture (Fin 4), (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
+      total (Finsupp.single ![(x : ℤ), y, 0, z] 1 +
+        Finsupp.single ![0, 0, 2, 0] (max ((x : ℝ) + y / 4 - z / 2) 0)) = total b ∧
       total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 0 ∧
       total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 = lam := by
   classical
@@ -362,9 +370,9 @@ theorem label_in_carbonDioxide_attained (x y z : ℕ) {lam : ℝ}
     rintro (h | h)
     · exact n5 h
     · have := h.2.2.2 1 (by decide) (by decide); revert this; decide
-  refine ⟨max q 0, Finsupp.single ![1, 0, 2, 0] (x - lam / 2) + Finsupp.single ![1, 0, 0, 2] (lam / 2) +
+  refine ⟨Finsupp.single ![1, 0, 2, 0] (x - lam / 2) + Finsupp.single ![1, 0, 0, 2] (lam / 2) +
       Finsupp.single ![0, 2, 1, 0] (y / 2 - z + lam) + Finsupp.single ![0, 2, 0, 1] (z - lam) +
-      Finsupp.single ![0, 0, 2, 0] (max (-q) 0), le_max_right _ _, ?_, ?_, ?_, ?_, ?_⟩
+      Finsupp.single ![0, 0, 2, 0] (max (-q) 0), ?_, ?_, ?_, ?_, ?_⟩
   · intro c
     simp only [Finsupp.add_apply, Finsupp.single_apply]
     have := le_max_right (-q) 0

@@ -12,8 +12,8 @@ carbon dioxide CO₂ (CHEBI:16526) and carbon monoxide CO (CHEBI:17245) are writ
 the conserved quantities: 1 hydrogen, 6 carbon, 8 oxygen, 108018 oxygen-18. The amounts are illustrations,
 not measurements.
 
-Each statement that has a premise about the boundary comes with two examples: one pair of mixtures in which
-all its premises hold together, and one in which the premise fails and the conclusion fails with it.
+Each statement that has a premise about a list of species comes with two examples: one pair of mixtures in
+which all its premises hold together, and one in which that premise fails and the conclusion fails with it.
 -/
 
 @[expose] public section
@@ -190,6 +190,48 @@ theorem photosynthesis_two_waters {a b : Mixture (Fin 4)} (hC : total a = total 
   funext i
   fin_cases i <;> simp <;> linarith
 
+/-- The premises hold together: one CO₂ and two labelled waters before; one CH₂O, one doubly labelled O₂ and
+one unlabelled water after. -/
+example :
+    let a : Mixture (Fin 4) := Finsupp.single (photo 0) 1 + Finsupp.single (photo 1) 2
+    let b : Mixture (Fin 4) := Finsupp.single (photo 2) 1 + Finsupp.single (photo 3) 1 +
+      Finsupp.single (photo 4) 1
+    total a = total b ∧ uptakeOutside (Set.range photo) a b = 0 := by
+  intro a b
+  constructor
+  · funext k
+    simp only [a, b, map_add, Pi.add_apply, total_single]
+    fin_cases k <;> norm_num [photo]
+  · simp only [uptakeOutside, a, b, outside_sub, outside_add]
+    rw [outside_single_of_mem (c := photo 2) (Set.mem_range_self 2),
+      outside_single_of_mem (c := photo 3) (Set.mem_range_self 3),
+      outside_single_of_mem (c := photo 4) (Set.mem_range_self 4),
+      outside_single_of_mem (c := photo 0) (Set.mem_range_self 0),
+      outside_single_of_mem (c := photo 1) (Set.mem_range_self 1)]
+    simp
+
+/-- The premise about the list is needed. One CO₂ and one labelled water before; one CH₂O and one O₂ with a
+single labelled oxygen after. The four quantities are conserved, one labelled water is used per O₂, and
+the species outside the five (here the singly labelled O₂) have taken up one labelled oxygen atom. -/
+example :
+    let a : Mixture (Fin 4) := Finsupp.single (photo 0) 1 + Finsupp.single (photo 1) 1
+    let b : Mixture (Fin 4) := Finsupp.single (photo 2) 1 + Finsupp.single ![0, 0, 1, 1] 1
+    total a = total b ∧ uptakeOutside (Set.range photo) a b 3 = 1 := by
+  intro a b
+  have hout : (![0, 0, 1, 1] : Fin 4 → ℤ) ∉ Set.range photo := by
+    rintro ⟨i, hi⟩
+    revert hi
+    fin_cases i <;> decide
+  constructor
+  · funext k
+    simp only [a, b, map_add, Pi.add_apply, total_single]
+    fin_cases k <;> norm_num [photo]
+  · simp only [uptakeOutside, a, b, outside_sub, outside_add]
+    rw [outside_single_of_mem (c := photo 2) (Set.mem_range_self 2),
+      outside_single_of_mem (c := photo 0) (Set.mem_range_self 0),
+      outside_single_of_mem (c := photo 1) (Set.mem_range_self 1), outside_single_of_notMem hout]
+    simp [total_single]
+
 /-! ## 5. A followed label found in carbon dioxide
 
 Rows: 0 carbon, 1 hydrogen, 2 unlabelled oxygen, 3 labelled oxygen. CO₂ is `![1, 0, 2, 0]` and water
@@ -228,16 +270,16 @@ example {a b : Mixture (Fin 4)} (hL : total a 3 = total b 3) (hC : total a 0 = t
   exact h.trans (min_le_left _ _)
 
 /-- Both ends for the fat are attained: 0 and 6. -/
-example : ∃ (s : ℝ) (b : Mixture (Fin 4)), 0 ≤ s ∧ (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
-    total (Finsupp.single ![((55 : ℕ) : ℤ), (104 : ℕ), 0, (6 : ℕ)] 1 + Finsupp.single ![0, 0, 2, 0] s)
-      = total b ∧
+example : ∃ b : Mixture (Fin 4), (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
+    total (Finsupp.single ![((55 : ℕ) : ℤ), (104 : ℕ), 0, (6 : ℕ)] 1 +
+      Finsupp.single ![0, 0, 2, 0] (max (((55 : ℕ) : ℝ) + (104 : ℕ) / 4 - (6 : ℕ) / 2) 0)) = total b ∧
     total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 0 ∧
     total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 = 0 :=
   label_in_carbonDioxide_attained 55 104 6 (by norm_num) (by norm_num)
 
-example : ∃ (s : ℝ) (b : Mixture (Fin 4)), 0 ≤ s ∧ (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
-    total (Finsupp.single ![((55 : ℕ) : ℤ), (104 : ℕ), 0, (6 : ℕ)] 1 + Finsupp.single ![0, 0, 2, 0] s)
-      = total b ∧
+example : ∃ b : Mixture (Fin 4), (∀ c, 0 ≤ b c) ∧ (∀ c ∈ b.support, ∀ k, 0 ≤ c k) ∧
+    total (Finsupp.single ![((55 : ℕ) : ℤ), (104 : ℕ), 0, (6 : ℕ)] 1 +
+      Finsupp.single ![0, 0, 2, 0] (max (((55 : ℕ) : ℝ) + (104 : ℕ) / 4 - (6 : ℕ) / 2) 0)) = total b ∧
     total (outside (pool 2 3 ![1, 0, 2, 0] ∪ pool 2 3 ![0, 2, 1, 0]) b) 3 = 0 ∧
     total (inside (pool 2 3 ![1, 0, 2, 0]) b) 3 = 6 :=
   label_in_carbonDioxide_attained 55 104 6 (by norm_num) (by norm_num)
@@ -256,8 +298,8 @@ theorem oxalic_label_in_carbonDioxide_ge {a b : Mixture (Fin 4)} (hL : total a 3
   linarith
 
 /-- The premise about the end is needed. One labelled oxalic acid and 5/2 O₂ before; two unlabelled CO₂,
-one unlabelled water and two doubly labelled O₂ after. All totals are the same, the amounts and the
-entries are non-negative, no labelled atom is in CO₂, and the label held outside CO₂ and water is 4. -/
+one unlabelled water and two doubly labelled O₂ after. All totals are the same, the amounts are
+non-negative, no labelled atom is in CO₂, and the label held outside CO₂ and water is 4. -/
 example :
     let a : Mixture (Fin 4) := Finsupp.single ![2, 2, 0, 4] 1 + Finsupp.single ![0, 0, 2, 0] (5 / 2)
     let b : Mixture (Fin 4) := Finsupp.single ![1, 0, 2, 0] 2 + Finsupp.single ![0, 2, 1, 0] 1 +

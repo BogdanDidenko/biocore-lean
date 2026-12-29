@@ -120,8 +120,42 @@ example : ¬ ∃ e : Fin 9 → ℝ,
   rw [hm, Set.mem_Icc] at this
   linarith [this.2]
 
+/-- The fat under the further premise that the amounts of labelled O₂ do not change: the same 0 to 6
+(`z - y / 2 = 6 - 52` is negative). -/
+theorem fat_labelled_oxygen_of_unlabelled_dioxygen (L : ℝ) :
+    (∃ e : Fin 9 → ℝ,
+      !![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+        e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 2 = 0 ∧ e 3 = 0 ∧ e 5 + 2 * e 6 = L) ↔
+      0 ≤ L ∧ L ≤ 6 := by
+  rw [oxidation_labelled_oxygen_iff_of_unlabelled_dioxygen]
+  norm_num
+
+/-- So the lower end 660 is attained under that premise too. -/
+example : ∃ e : Fin 9 → ℝ,
+    !![(55 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 104, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        6, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+      e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 2 = 0 ∧ e 3 = 0 ∧
+      12 * (e 4 + e 5 + e 6) + 16 * (e 5 + 2 * e 6) = 660 := by
+  obtain ⟨e, h, h0, hpos, h2, h3, hL⟩ :=
+    (fat_labelled_oxygen_of_unlabelled_dioxygen 0).2 ⟨le_rfl, by norm_num⟩
+  refine ⟨e, h, h0, hpos, h2, h3, ?_⟩
+  have hC := congrFun h 0
+  simp [mulVec, dotProduct, Fin.sum_univ_succ] at hC
+  rw [h0] at hC
+  linarith
+
+/-- False variant refused: a formula with a negative number of hydrogen atoms (`x = 1`, `y = -2`,
+`z = 1`) has no such change: the condition `0 ≤ y` fails. -/
+example : ¬ ∃ e : Fin 9 → ℝ,
+    !![(1 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; -2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        1, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+      e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 5 + 2 * e 6 = 0 := by
+  rw [oxidation_labelled_oxygen_iff]
+  norm_num
+
 /-- Oxalic acid C₂H₂O₄ has more oxygen than the water formed can hold (`y / 2 < z`), so the premise
-"no labelled O₂ is formed" changes the answer: 0 to 4 labelled atoms in CO₂ without it. -/
+"the amounts of labelled O₂ do not change" changes the answer: 0 to 4 labelled atoms in CO₂ without it. -/
 example (L : ℝ) :
     (∃ e : Fin 9 → ℝ,
       !![(2 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
@@ -165,6 +199,21 @@ example : ¬ ∃ e : Fin 9 → ℝ,
       e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 5 + 2 * e 6 = 3 := by
   rw [carbonic_labelled_oxygen]
   norm_num
+
+/-- Carbonic acid under the further premise that the amounts of labelled O₂ do not change: exactly two
+(`z - y / 2 = 3 - 1` and `2 * x = 2`). -/
+example (L : ℝ) :
+    (∃ e : Fin 9 → ℝ,
+      !![(1 : ℝ), 0, 0, 0, 1, 1, 1, 0, 0; 2, 0, 0, 0, 0, 0, 0, 2, 2; 0, 2, 1, 0, 2, 1, 0, 1, 0;
+        3, 0, 1, 2, 0, 1, 2, 0, 1] *ᵥ e = 0 ∧
+        e 0 = -1 ∧ (∀ i, 2 ≤ i → 0 ≤ e i) ∧ e 2 = 0 ∧ e 3 = 0 ∧ e 5 + 2 * e 6 = L) ↔ L = 2 := by
+  rw [oxidation_labelled_oxygen_iff_of_unlabelled_dioxygen]
+  norm_num
+  constructor
+  · rintro ⟨h1, h2⟩
+    linarith
+  · rintro rfl
+    norm_num
 
 /-! ### What holds with no list of species
 

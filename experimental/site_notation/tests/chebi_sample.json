@@ -1,0 +1,335 @@
+{
+ "source": "ChEBI (https://www.ebi.ac.uk/chebi/), CC BY 4.0; fetched 2026-12-30",
+ "how": "random ids in [15000, 60000) with random.seed(30122026); kept if three-star, with a structure that RDKit parses, no generic atom, at most 60 atoms counting hydrogens; first 40 kept",
+ "tries": 112,
+ "rejected": {
+  "generic structure": 11,
+  "no record": 12,
+  "no structure": 20,
+  "over 60 atoms": 16,
+  "not three-star": 10,
+  "structure not parsed": 3
+ },
+ "compounds": [
+  {
+   "chebi": "CHEBI:27585",
+   "name": "selenomethionine",
+   "smiles": "C[Se]CCC(N)C(=O)O",
+   "formula": "C5H11NO2Se",
+   "charge": 0,
+   "atoms_with_h": 20
+  },
+  {
+   "chebi": "CHEBI:18174",
+   "name": "7-hydroxyisoflavone 7-<em>O</em>-β-<small>D</small>-glucoside",
+   "smiles": "O=c1c(-c2ccccc2)coc2cc(O[C@@H]3O[C@H](CO)[C@@H](O)[C@H](O)[C@H]3O)ccc12",
+   "formula": "C21H20O8",
+   "charge": 0,
+   "atoms_with_h": 49
+  },
+  {
+   "chebi": "CHEBI:16064",
+   "name": "<em>keto</em>-3-deoxy-<small>D</small>-<i>manno</i>-octulosonate",
+   "smiles": "O=C([O-])C(=O)C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)CO",
+   "formula": "C8H13O8",
+   "charge": -1,
+   "atoms_with_h": 29
+  },
+  {
+   "chebi": "CHEBI:28869",
+   "name": "menadione",
+   "smiles": "CC1=CC(=O)c2ccccc2C1=O",
+   "formula": "C11H8O2",
+   "charge": 0,
+   "atoms_with_h": 21
+  },
+  {
+   "chebi": "CHEBI:50722",
+   "name": "nitrosoethane",
+   "smiles": "CCN=O",
+   "formula": "C2H5NO",
+   "charge": 0,
+   "atoms_with_h": 9
+  },
+  {
+   "chebi": "CHEBI:32552",
+   "name": "<small>L</small>-lysinium(2+)",
+   "smiles": "[NH3+]CCCC[C@H]([NH3+])C(=O)O",
+   "formula": "C6H16N2O2",
+   "charge": 2,
+   "atoms_with_h": 26
+  },
+  {
+   "chebi": "CHEBI:48643",
+   "name": "(2<i>Z</i>)-2-hydroxypenta-2,4-dienoic acid",
+   "smiles": "C=C/C=C(\\O)C(=O)O",
+   "formula": "C5H6O3",
+   "charge": 0,
+   "atoms_with_h": 14
+  },
+  {
+   "chebi": "CHEBI:58118",
+   "name": "<small>L</small>-rhamnonate",
+   "smiles": "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)C(=O)[O-]",
+   "formula": "C6H11O6",
+   "charge": -1,
+   "atoms_with_h": 23
+  },
+  {
+   "chebi": "CHEBI:49022",
+   "name": "β-neuraminic acid",
+   "smiles": "[H][C@@]1([C@H](O)[C@H](O)CO)O[C@](O)(C(=O)O)C[C@H](O)[C@H]1N",
+   "formula": "C9H17NO8",
+   "charge": 0,
+   "atoms_with_h": 35
+  },
+  {
+   "chebi": "CHEBI:34317",
+   "name": "3,3',4,4',5-pentachlorobiphenyl",
+   "smiles": "Clc1ccc(-c2cc(Cl)c(Cl)c(Cl)c2)cc1Cl",
+   "formula": "C12H5Cl5",
+   "charge": 0,
+   "atoms_with_h": 22
+  },
+  {
+   "chebi": "CHEBI:55332",
+   "name": "β-<small>D</small>-galactosyl-(1→4)-<small>L</small>-rhamnose",
+   "smiles": "C[C@@H]1OC(O)[C@H](O)[C@H](O)[C@H]1O[C@@H]1O[C@H](CO)[C@H](O)[C@H](O)[C@H]1O",
+   "formula": "C12H22O10",
+   "charge": 0,
+   "atoms_with_h": 44
+  },
+  {
+   "chebi": "CHEBI:19390",
+   "name": "2,6-dibromohydroquinone",
+   "smiles": "Oc1cc(Br)c(O)c(Br)c1",
+   "formula": "C6H4Br2O2",
+   "charge": 0,
+   "atoms_with_h": 14
+  },
+  {
+   "chebi": "CHEBI:43960",
+   "name": "2,2'-[(2-amino-2-oxoethyl)imino]diacetic acid",
+   "smiles": "NC(=O)CN(CC(=O)O)CC(=O)O",
+   "formula": "C6H10N2O5",
+   "charge": 0,
+   "atoms_with_h": 23
+  },
+  {
+   "chebi": "CHEBI:15386",
+   "name": "(3<i>S</i>,4<i>R</i>)-3,4-dihydrophenanthrene-3,4-diol",
+   "smiles": "O[C@@H]1c2c(ccc3ccccc23)C=C[C@@H]1O",
+   "formula": "C14H12O2",
+   "charge": 0,
+   "atoms_with_h": 28
+  },
+  {
+   "chebi": "CHEBI:57798",
+   "name": "1<small>D</small>-<i>myo</i>-inositol 1,2,4,5,6-pentakisphosphate(10−)",
+   "smiles": "O=P([O-])([O-])O[C@@H]1[C@@H](OP(=O)([O-])[O-])[C@H](OP(=O)([O-])[O-])[C@@H](O)[C@@H](OP(=O)([O-])[O-])[C@H]1OP(=O)([O-])[O-]",
+   "formula": "C6H7O21P5",
+   "charge": -10,
+   "atoms_with_h": 39
+  },
+  {
+   "chebi": "CHEBI:33082",
+   "name": "phenalene",
+   "smiles": "C1=Cc2cccc3cccc(c23)C1",
+   "formula": "C13H10",
+   "charge": 0,
+   "atoms_with_h": 23
+  },
+  {
+   "chebi": "CHEBI:38008",
+   "name": "2-(4-dimethylaminostyryl)-1-ethylpyridinium",
+   "smiles": "[H]C(=C([H])c1cccc[n+]1CC)c1ccc(N(C)C)cc1",
+   "formula": "C17H21N2",
+   "charge": 1,
+   "atoms_with_h": 40
+  },
+  {
+   "chebi": "CHEBI:55360",
+   "name": "β-alaninamide",
+   "smiles": "NCCC(N)=O",
+   "formula": "C3H8N2O",
+   "charge": 0,
+   "atoms_with_h": 14
+  },
+  {
+   "chebi": "CHEBI:28091",
+   "name": "1-hydroxy-2-naphthaldehyde",
+   "smiles": "O=Cc1ccc2ccccc2c1O",
+   "formula": "C11H8O2",
+   "charge": 0,
+   "atoms_with_h": 21
+  },
+  {
+   "chebi": "CHEBI:46811",
+   "name": "2,6-dihydroxy-7,9-dihydro-8<em>H</em>-purin-8-one",
+   "smiles": "O=c1nc2nc(O)nc(O)c2n1",
+   "formula": "C5H4N4O3",
+   "charge": 0,
+   "atoms_with_h": 14
+  },
+  {
+   "chebi": "CHEBI:37978",
+   "name": "silicon-32 atom",
+   "smiles": "[32Si]",
+   "formula": "[32Si]",
+   "charge": 0,
+   "atoms_with_h": 1
+  },
+  {
+   "chebi": "CHEBI:39453",
+   "name": "9-undecenoic acid",
+   "smiles": "[H]C(C)=CCCCCCCCC(=O)O",
+   "formula": "C11H20O2",
+   "charge": 0,
+   "atoms_with_h": 33
+  },
+  {
+   "chebi": "CHEBI:28408",
+   "name": "4-de(dimethylamino)-4-oxoanhydrotetracycline",
+   "smiles": "[H][C@@]12Cc3c(c(O)c4c(O)cccc4c3C)C(=O)[C@]1(O)C(=O)C(C(N)=O)=C(O)C2=O",
+   "formula": "C20H15NO8",
+   "charge": 0,
+   "atoms_with_h": 44
+  },
+  {
+   "chebi": "CHEBI:19450",
+   "name": "2-amino-5-oxohexanoic acid",
+   "smiles": "CC(=O)CCC(N)C(=O)O",
+   "formula": "C6H11NO3",
+   "charge": 0,
+   "atoms_with_h": 21
+  },
+  {
+   "chebi": "CHEBI:32234",
+   "name": "titanium dioxide",
+   "smiles": "[O]=[Ti]=[O]",
+   "formula": "O2Ti",
+   "charge": 0,
+   "atoms_with_h": 3
+  },
+  {
+   "chebi": "CHEBI:31448",
+   "name": "cyclothiazide",
+   "smiles": "NS(=O)(=O)c1cc2c(cc1Cl)NC(C1CC3C=CC1C3)NS2(=O)=O",
+   "formula": "C14H16ClN3O4S2",
+   "charge": 0,
+   "atoms_with_h": 40
+  },
+  {
+   "chebi": "CHEBI:53164",
+   "name": "2,6,10-trimethyldodeca-2,4,6,8,10-pentaenedial",
+   "smiles": "[H]C(=O)/C=C(C)/C=C/C=C(C)/C=C/C=C(\\C)C([H])=O",
+   "formula": "C15H18O2",
+   "charge": 0,
+   "atoms_with_h": 35
+  },
+  {
+   "chebi": "CHEBI:52605",
+   "name": "<em>N</em>'-acetyl-2-hydroxybenzohydrazide",
+   "smiles": "CC(=O)NNC(=O)c1ccccc1O",
+   "formula": "C9H10N2O3",
+   "charge": 0,
+   "atoms_with_h": 24
+  },
+  {
+   "chebi": "CHEBI:57422",
+   "name": "(2<i>R</i>,3<i>S</i>)-2,3-dimethylmalate(2−)",
+   "smiles": "C[C@H](C(=O)[O-])[C@@](C)(O)C(=O)[O-]",
+   "formula": "C6H8O5",
+   "charge": -2,
+   "atoms_with_h": 19
+  },
+  {
+   "chebi": "CHEBI:33409",
+   "name": "methylarsonate(1−)",
+   "smiles": "C[As](=O)([O-])O",
+   "formula": "CH4AsO3",
+   "charge": -1,
+   "atoms_with_h": 9
+  },
+  {
+   "chebi": "CHEBI:58672",
+   "name": "<small>L</small>-2-aminoadipate(1−)",
+   "smiles": "[NH3+][C@@H](CCCC(=O)[O-])C(=O)[O-]",
+   "formula": "C6H10NO4",
+   "charge": -1,
+   "atoms_with_h": 21
+  },
+  {
+   "chebi": "CHEBI:28922",
+   "name": "prostaglandin F<small><sub>2β</sub></small>",
+   "smiles": "CCCCC[C@H](O)/C=C/[C@@H]1[C@@H](C/C=C\\CCCC(=O)O)[C@H](O)C[C@H]1O",
+   "formula": "C20H34O5",
+   "charge": 0,
+   "atoms_with_h": 59
+  },
+  {
+   "chebi": "CHEBI:53729",
+   "name": "divinyl sulfone",
+   "smiles": "C=CS(=O)(=O)C=C",
+   "formula": "C4H6O2S",
+   "charge": 0,
+   "atoms_with_h": 13
+  },
+  {
+   "chebi": "CHEBI:44748",
+   "name": "heptaethylene glycol",
+   "smiles": "OCCOCCOCCOCCOCCOCCOCCO",
+   "formula": "C14H30O8",
+   "charge": 0,
+   "atoms_with_h": 52
+  },
+  {
+   "chebi": "CHEBI:49033",
+   "name": "methionine <em>S</em>-oxide",
+   "smiles": "CS(=O)CCC(N)C(=O)O",
+   "formula": "C5H11NO3S",
+   "charge": 0,
+   "atoms_with_h": 21
+  },
+  {
+   "chebi": "CHEBI:50719",
+   "name": "(<i>Z</i>)-acetaldehyde oxime",
+   "smiles": "[H]/C(C)=N/O",
+   "formula": "C2H5NO",
+   "charge": 0,
+   "atoms_with_h": 9
+  },
+  {
+   "chebi": "CHEBI:42170",
+   "name": "<small>D</small>-1,4-dithiothreitol",
+   "smiles": "O[C@H](CS)[C@H](O)CS",
+   "formula": "C4H10O2S2",
+   "charge": 0,
+   "atoms_with_h": 18
+  },
+  {
+   "chebi": "CHEBI:18345",
+   "name": "1<small>D</small>-<i>myo</i>-inositol 1,2,3,4,5-pentakisphosphate",
+   "smiles": "O=P(O)(O)O[C@@H]1[C@@H](OP(=O)(O)O)[C@H](OP(=O)(O)O)[C@@H](O)[C@H](OP(=O)(O)O)[C@@H]1OP(=O)(O)O",
+   "formula": "C6H17O21P5",
+   "charge": 0,
+   "atoms_with_h": 49
+  },
+  {
+   "chebi": "CHEBI:27613",
+   "name": "amygdalin",
+   "smiles": "N#CC(O[C@@H]1O[C@H](CO[C@@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@@H](O)[C@H](O)[C@H]1O)c1ccccc1",
+   "formula": "C20H27NO11",
+   "charge": 0,
+   "atoms_with_h": 59
+  },
+  {
+   "chebi": "CHEBI:18046",
+   "name": "4-carboxy-2-hydroxy-<i>cis</i>,<i>cis</i>-muconate 6-semialdehyde",
+   "smiles": "O=C/C=C(\\C=C(\\O)C(=O)O)C(=O)O",
+   "formula": "C7H6O6",
+   "charge": 0,
+   "atoms_with_h": 19
+  }
+ ]
+}

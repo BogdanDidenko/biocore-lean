@@ -2,6 +2,8 @@
 
 **Status: a temporary structure on a branch.** A Python prototype of a notation discussed by the author of the library on 29 and 30 December 2026. It is not part of the library, is not imported by any Lean file, proves nothing, and may be deleted or rewritten. Nothing in `BioCore/` or `BioCoreMaterial/` depends on it. Some of its tests fail on purpose of honesty: see "Tests".
 
+**`SPEC.md` is the specification**: what can be written in every combination, what each record means, what can be asked, and what cannot be said at all. Read it to learn the limits of the notation; this file is the overview.
+
 ## What it is for
 
 The library states laws over a matrix whose columns are whole species. Questions about where an atom goes (a labelled oxygen, a reaction centre, a binding site) need a description below the level of a species, and such a description is almost never fully known. This draft is one notation that holds what is known exactly and what is not known in the same form.

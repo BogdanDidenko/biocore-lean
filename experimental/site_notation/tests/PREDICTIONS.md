@@ -46,3 +46,21 @@ Expected to pass: all. Least sure of `test_what_holds_for_the_coarse_record_hold
 ## What a failure means
 
 A failure in `test_beyond.py`, in the mirror-image tests or in the charge test is a statement of what the notation does not hold. A failure where a pass was predicted is either a mistake in the implementation or a property of the notation that was not foreseen; `RESULTS.md` says which, test by test.
+
+## Second round, 31 December 2026: a site belongs to one molecule
+
+The author of the library fixed that a site is a part of **one** molecule, so a record cannot stand for several separate molecules. Three tests of the first round asserted the opposite and were rewritten before any change to the implementation; the first-round versions are in the history of this branch (commit `848cb9b`).
+
+- CH4O: was "methanol, or formaldehyde and H2" (2); now "only methanol" (1).
+- C2H6: was three (ethane; ethene and H2; ethyne and two H2); now "only ethane" (1).
+- H2O2: was "hydrogen peroxide, or O2 and H2" (2); now "only hydrogen peroxide" (1).
+
+Three tests added: two separate molecules are not one site; two islands bonded into R are one site; two islands with no R are not.
+
+Predictions for the second round, written before the implementation was changed:
+
+- the six tests above: pass once the implementation requires one molecule; with the implementation as it is now, all six but "two islands bonded into R" fail;
+- `test_beyond.py::test_two_waters_joined_by_a_hydrogen_bond_...` still fails (two waters are two sites; their contact belongs to the level of interactions, which does not exist);
+- everything else unchanged: no entry of the ChEBI sample consists of several pieces.
+
+Least sure of: whether "one molecule" can be required for records with parameters without making the bounds wrong. I expect to be able to enforce it exactly only when listing solutions and when a record has no parameters, and to leave the bounds as they are (still correct, possibly wider than necessary).

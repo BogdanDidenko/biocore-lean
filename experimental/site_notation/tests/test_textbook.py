@@ -123,36 +123,66 @@ def test_one_carbon_one_oxygen_two_hydrogens_can_only_be_formaldehyde():
     assert sols[0].same_as(formaldehyde())
 
 
-def test_one_carbon_one_oxygen_four_hydrogens_are_methanol_or_formaldehyde_and_hydrogen():
-    """The atoms of CH4O form methanol, or formaldehyde and H2; nothing else with ordinary valences."""
+def test_one_carbon_one_oxygen_four_hydrogens_can_only_be_methanol():
+    """A site belongs to one molecule. The only molecule with the atoms CH4O and ordinary valences is methanol.
+    (Formaldehyde together with a hydrogen molecule has the same atoms and is two molecules, so two sites.)"""
     sols = bonds_unknown(["C", "O", "H", "H", "H", "H"]).solutions(HYP)
-    assert len(sols) == 2
-    assert any(s.same_as(methanol()) for s in sols)
-    assert any(s.same_as(together(formaldehyde(), hydrogen_molecule())) for s in sols)
+    assert len(sols) == 1
+    assert sols[0].same_as(methanol())
 
 
-def test_two_carbons_and_six_hydrogens_are_ethane_ethene_or_ethyne_with_hydrogen():
-    """C2H6: ethane; ethene and H2; ethyne and two H2."""
+def test_two_carbons_and_six_hydrogens_can_only_be_ethane():
+    """One molecule with the atoms C2H6: ethane. (Ethene with H2, and ethyne with two H2, are several molecules.)"""
     sols = bonds_unknown(["C", "C", "H", "H", "H", "H", "H", "H"]).solutions(HYP)
     ethane = exact(["C", "C"] + ["H"] * 6,
                    {(0, 1): 1, (0, 2): 1, (0, 3): 1, (0, 4): 1, (1, 5): 1, (1, 6): 1, (1, 7): 1})
-    ethene_h2 = exact(["C", "C"] + ["H"] * 6,
-                      {(0, 1): 2, (0, 2): 1, (0, 3): 1, (1, 4): 1, (1, 5): 1, (6, 7): 1})
-    ethyne_2h2 = exact(["C", "C"] + ["H"] * 6,
-                       {(0, 1): 3, (0, 2): 1, (1, 3): 1, (4, 5): 1, (6, 7): 1})
-    assert len(sols) == 3
-    for expected in (ethane, ethene_h2, ethyne_2h2):
-        assert any(s.same_as(expected) for s in sols)
+    assert len(sols) == 1
+    assert sols[0].same_as(ethane)
 
 
-def test_two_oxygens_and_two_hydrogens_are_hydrogen_peroxide_or_oxygen_and_hydrogen():
-    """H2O2 atoms: HO-OH, or O=O and H-H. (Water plus a lone oxygen atom is not a set of molecules.)"""
+def test_two_oxygens_and_two_hydrogens_can_only_be_hydrogen_peroxide():
+    """One molecule with the atoms H2O2: HO-OH. (O2 with H2 is two molecules.)"""
     sols = bonds_unknown(["O", "O", "H", "H"]).solutions(HYP)
     peroxide = exact(["O", "O", "H", "H"], {(0, 1): 1, (0, 2): 1, (1, 3): 1})
-    o2_h2 = exact(["O", "O", "H", "H"], {(0, 1): 2, (2, 3): 1})
-    assert len(sols) == 2
-    assert any(s.same_as(peroxide) for s in sols)
-    assert any(s.same_as(o2_h2) for s in sols)
+    assert len(sols) == 1
+    assert sols[0].same_as(peroxide)
+
+
+def test_two_separate_molecules_are_not_one_site():
+    """Formaldehyde and a hydrogen molecule side by side are two molecules; one record cannot be both."""
+    two = together(formaldehyde(), hydrogen_molecule())
+    assert two.problems() != []
+    assert not two.is_possible(HYP)
+
+
+def _two_hydroxyls(with_r):
+    """Two O-H groups that are not bonded to each other, as in a diol; each oxygen has one more bond."""
+    cols = [atom("O"), atom("H"), atom("O"), atom("H")]
+    m = [[0, 1, 0, 0],
+         [1, 0, 0, 0],
+         [0, 0, 0, 1],
+         [0, 0, 1, 0]]
+    if not with_r:
+        return Site(columns=cols, bonds=m)
+    cols.append(Column(types=ALL, count=aff(0, u=1)))
+    m = [row + [0] for row in m] + [[0, 0, 0, 0, aff(0, p=1)]]
+    m[0][4] = m[4][0] = 1
+    m[2][4] = m[4][2] = 1
+    return Site(columns=cols, bonds=m, parameters={"u": Param(min=0, whole=True), "p": Param(min=0)})
+
+
+def test_two_islands_of_a_site_are_one_molecule_when_both_are_bonded_into_r():
+    """The two hydroxyl groups of a diol are not bonded to each other; the rest of the molecule joins them."""
+    s = _two_hydroxyls(with_r=True)
+    assert s.problems() == []
+    assert s.is_possible(HYP)
+
+
+def test_two_islands_with_nothing_between_them_are_not_one_site():
+    """The same two groups with no R are two separate pieces."""
+    s = _two_hydroxyls(with_r=False)
+    assert s.problems() != []
+    assert not s.is_possible(HYP)
 
 
 def test_one_carbon_and_three_hydrogens_form_no_closed_shell_molecule():

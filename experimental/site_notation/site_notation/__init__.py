@@ -1,0 +1,704 @@
+"""Site notation: a draft data type. See ../README.md.
+
+A site is a list of columns, a square matrix of bonds over them, and one shared list of
+parameters and linear constraints. Every count and every cell is a number or an affine
+expression in the parameters. Nothing chemical is built in; hypotheses are passed by name.
+"""
+from __future__ import annotations
+
+import itertools
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+from scipy.optimize import Bounds, LinearConstraint, milp
+
+__all__ = ["ALL", "Affine", "aff", "Type", "Column", "Param", "Constraint", "Site",
+           "STANDARD_VALENCES", "BOND_AT_MOST_3"]
+
+TOL = 1e-7
+INF = float("inf")
+
+
+# ---------------------------------------------------------------- affine values
+
+class Affine:
+    """A number plus coefficients on named parameters."""
+
+    __slots__ = ("const", "terms")
+
+    def __init__(self, const=0, terms=None):
+        self.const = const
+        self.terms = {k: v for k, v in (terms or {}).items() if v != 0}
+
+    def is_number(self):
+        return not self.terms
+
+    def value(self, vals):
+        return self.const + sum(c * vals[k] for k, c in self.terms.items())
+
+    def substitute(self, vals):
+        const, terms = self.const, {}
+        for k, c in self.terms.items():
+            if k in vals:
+                const = const + c * vals[k]
+            else:
+                terms[k] = c
+        return Affine(const, terms)
+
+    def __add__(self, other):
+        o = _A(other)
+        t = dict(self.terms)
+        for k, c in o.terms.items():
+            t[k] = t.get(k, 0) + c
+        return Affine(self.const + o.const, t)
+
+    __radd__ = __add__
+
+    def __neg__(self):
+        return Affine(-self.const, {k: -c for k, c in self.terms.items()})
+
+    def __sub__(self, other):
+        return self + (-_A(other))
+
+    def __rsub__(self, other):
+        return _A(other) - self
+
+    def __mul__(self, k):
+        if isinstance(k, Affine):
+            if not k.is_number():
+                raise ValueError("the product of two unknowns is not an affine value")
+            k = k.const
+        return Affine(self.const * k, {n: c * k for n, c in self.terms.items()})
+
+    __rmul__ = __mul__
+
+    def __eq__(self, other):
+        if not isinstance(other, (Affine, int, float)):
+            return NotImplemented
+        o = _A(other)
+        return self.const == o.const and self.terms == o.terms
+
+    def __hash__(self):
+        return hash((self.const, tuple(sorted(self.terms.items()))))
+
+    def __repr__(self):
+        if self.is_number():
+            return repr(self.const)
+        return "aff(%r, %s)" % (self.const, ", ".join(f"{k}={v!r}" for k, v in sorted(self.terms.items())))
+
+
+def aff(const=0, **terms):
+    """`aff(1, t=-1)` is the value 1 - t."""
+    return Affine(const, terms)
+
+
+def _A(x):
+    return x if isinstance(x, Affine) else Affine(x)
+
+
+def _plain(x):
+    """A number stays a number; an affine value without parameters becomes its number."""
+    if isinstance(x, Affine) and x.is_number():
+        return x.const
+    return x
+
+
+# ---------------------------------------------------------------- columns
+
+class _All:
+    def __repr__(self):
+        return "ALL"
+
+
+ALL = _All()
+
+
+def _rng(x):
+    return (x, x) if isinstance(x, int) else (int(x[0]), int(x[1]))
+
+
+@dataclass(frozen=True)
+class Type:
+    """A kind of atom: protons and neutrons, each a number or an interval (lo, hi)."""
+    protons: object
+    neutrons: object
+
+    def p_range(self):
+        return _rng(self.protons)
+
+    def n_range(self):
+        return _rng(self.neutrons)
+
+    def key(self):
+        return (self.p_range(), self.n_range())
+
+
+@dataclass
+class Column:
+    """`count` atoms, each of one of the listed types. An atom is a column with one type and count 1."""
+    types: object
+    count: object = 1
+
+    def type_key(self):
+        if self.types is ALL:
+            return "ALL"
+        return tuple(sorted(t.key() for t in self.types))
+
+    def protons(self):
+        """The set of proton numbers the column allows, or None when everything is allowed."""
+        if self.types is ALL:
+            return None
+        out = set()
+        for t in self.types:
+            lo, hi = t.p_range()
+            out.update(range(lo, hi + 1))
+        return out
+
+
+@dataclass
+class Param:
+    min: object = None
+    max: object = None
+    whole: bool = False
+
+
+@dataclass
+class Constraint:
+    """sum(terms[name] * name) rel value, with rel one of '==', '<=', '>='."""
+    terms: dict
+    rel: str
+    value: float
+    because: str = ""
+
+    def expr(self):
+        return Affine(-self.value, dict(self.terms))
+
+
+# ---------------------------------------------------------------- hypotheses
+
+class Hypothesis:
+    name = "hypothesis"
+
+    def conditions(self, site):
+        """A list of (affine expression, rel) read as: expression rel 0."""
+        raise NotImplementedError
+
+    def __repr__(self):
+        return self.name
+
+
+class _StandardValences(Hypothesis):
+    """The textbook number of bonds of an atom. Not a law; it has well-known exceptions."""
+    name = "STANDARD_VALENCES"
+    table = {1: (1,), 5: (3,), 6: (4,), 7: (3,), 8: (2,), 9: (1,), 14: (4,),
+             15: (3, 5), 16: (2, 4, 6), 17: (1,), 35: (1,), 53: (1,)}
+
+    def conditions(self, site):
+        out = []
+        for i, col in enumerate(site.columns):
+            ps = col.protons()
+            if ps is None or any(p not in self.table for p in ps):
+                continue
+            vals = sorted({v for p in ps for v in self.table[p]})
+            total = site.row_total(i)
+            n = _A(col.count)
+            if len(vals) == 1:
+                out.append((total - vals[0] * n, "=="))
+            else:
+                out.append((total - vals[0] * n, ">="))
+                out.append((total - vals[-1] * n, "<="))
+        return out
+
+
+class _BondAtMost3(Hypothesis):
+    """Between two atoms the bond is at most 3; so no bond goes into an empty column."""
+    name = "BOND_AT_MOST_3"
+
+    def conditions(self, site):
+        out = []
+        n = len(site.columns)
+        for i in range(n):
+            ci = _A(site.columns[i].count)
+            if ci.is_number():
+                c = ci.const
+                out.append((site.cell(i, i) - 3 * c * (c - 1) / 2, "<="))
+            for j in range(i + 1, n):
+                cj = _A(site.columns[j].count)
+                if ci.is_number():
+                    out.append((site.cell(i, j) - 3 * ci.const * cj, "<="))
+                elif cj.is_number():
+                    out.append((site.cell(i, j) - 3 * cj.const * ci, "<="))
+        return out
+
+
+STANDARD_VALENCES = _StandardValences()
+BOND_AT_MOST_3 = _BondAtMost3()
+
+
+# ---------------------------------------------------------------- the site
+
+class Site:
+    def __init__(self, columns, bonds, parameters=None, constraints=None):
+        self.columns = list(columns)
+        self.bonds = [[_plain(x) for x in row] for row in bonds]
+        self.parameters = dict(parameters or {})
+        self.constraints = list(constraints or [])
+
+    # ---- reading
+
+    def cell(self, i, j):
+        return _A(self.bonds[i][j])
+
+    def count(self, i):
+        return _A(self.columns[i].count)
+
+    def row_total(self, i):
+        """All bond ends at the atoms of column i: bonds to other columns, plus twice the bonds inside."""
+        t = 2 * self.cell(i, i)
+        for j in range(len(self.columns)):
+            if j != i:
+                t = t + self.cell(i, j)
+        return t
+
+    def total_bonds(self):
+        n = len(self.columns)
+        t = Affine(0)
+        for i in range(n):
+            t = t + self.cell(i, i)
+            for j in range(i + 1, n):
+                t = t + self.cell(i, j)
+        return t
+
+    def value(self, x, vals):
+        return _A(x).value(vals)
+
+    def is_exact(self):
+        return (all(self.count(i).is_number() for i in range(len(self.columns)))
+                and all(_A(x).is_number() for row in self.bonds for x in row))
+
+    # ---- well-formedness of what is written exactly
+
+    def problems(self):
+        out = []
+        n = len(self.columns)
+        if len(self.bonds) != n or any(len(r) != n for r in self.bonds):
+            return ["the matrix of bonds is not square over the columns"]
+        for i in range(n):
+            c = self.count(i)
+            if c.is_number():
+                if c.const < 0 or abs(c.const - round(c.const)) > TOL:
+                    out.append(f"column {i}: the count {c.const} is not a whole number from 0 up")
+            for j in range(n):
+                a, b = self.cell(i, j), self.cell(j, i)
+                if a != b:
+                    out.append(f"cells ({i},{j}) and ({j},{i}) differ")
+                if a.is_number() and a.const < 0:
+                    out.append(f"cell ({i},{j}) is negative")
+                if c.is_number() and c.const == 0 and a != Affine(0):
+                    out.append(f"column {i} is empty but cell ({i},{j}) is not zero")
+            if c.is_number() and c.const == 1 and self.cell(i, i) != Affine(0):
+                out.append(f"column {i} is one atom but has bonds inside it")
+        for name in self._used_parameters():
+            if name not in self.parameters:
+                out.append(f"parameter {name} is used but not declared")
+        return out
+
+    def _used_parameters(self):
+        used = set()
+        for i in range(len(self.columns)):
+            used.update(self.count(i).terms)
+            for j in range(len(self.columns)):
+                used.update(self.cell(i, j).terms)
+        for c in self.constraints:
+            used.update(c.terms)
+        return used
+
+    # ---- the set of admissible parameter values
+
+    def _conditions(self, hypotheses=()):
+        conds = [(c.expr(), c.rel) for c in self.constraints]
+        n = len(self.columns)
+        for i in range(n):
+            conds.append((self.count(i), ">="))
+            for j in range(i, n):
+                conds.append((self.cell(i, j), ">="))
+                if self.count(i) == Affine(0) or self.count(j) == Affine(0):
+                    conds.append((self.cell(i, j), "=="))
+        for h in hypotheses:
+            conds.extend(h.conditions(self))
+        return conds
+
+    def _solve(self, objective, hypotheses=(), extra=()):
+        """Minimum of an affine objective over the admissible set.
+        Returns None when the set is empty, -inf when unbounded below, else the minimum."""
+        names = sorted(self.parameters)
+        whole = [self.parameters[k].whole for k in names]
+        lo = [(-INF if self.parameters[k].min is None else self.parameters[k].min) for k in names]
+        hi = [(INF if self.parameters[k].max is None else self.parameters[k].max) for k in names]
+        conds = list(self._conditions(hypotheses)) + list(extra)
+        # a count that is an expression must itself be whole: one auxiliary whole variable per such count
+        aux = []
+        for i in range(len(self.columns)):
+            c = self.count(i)
+            if not c.is_number():
+                aux.append(c)
+        nv = len(names) + len(aux)
+        idx = {k: t for t, k in enumerate(names)}
+        rows, lbs, ubs = [], [], []
+
+        def add(expr, rel, auxcol=None):
+            row = np.zeros(nv)
+            for k, c in expr.terms.items():
+                row[idx[k]] += c
+            if auxcol is not None:
+                row[auxcol] -= 1
+            if not row.any():
+                v = expr.const
+                ok = (abs(v) <= TOL if rel == "==" else v <= TOL if rel == "<=" else v >= -TOL)
+                return ok
+            rows.append(row)
+            if rel == "==":
+                lbs.append(-expr.const); ubs.append(-expr.const)
+            elif rel == "<=":
+                lbs.append(-INF); ubs.append(-expr.const)
+            else:
+                lbs.append(-expr.const); ubs.append(INF)
+            return True
+
+        for expr, rel in conds:
+            if not add(_A(expr), rel):
+                return None
+        for t, c in enumerate(aux):
+            add(c, "==", auxcol=len(names) + t)
+        obj = _A(objective)
+        if nv == 0:
+            return obj.const
+        cvec = np.zeros(nv)
+        for k, c in obj.terms.items():
+            cvec[idx[k]] = c
+        integrality = np.array([1 if w else 0 for w in whole] + [1] * len(aux))
+        bounds = Bounds(np.array(lo + [0] * len(aux), dtype=float), np.array(hi + [INF] * len(aux), dtype=float))
+        cons = [LinearConstraint(np.array(rows), np.array(lbs), np.array(ubs))] if rows else []
+        feas = milp(np.zeros(nv), constraints=cons, integrality=integrality, bounds=bounds)
+        if feas.status != 0:
+            return None
+        if not cvec.any():
+            return obj.const
+        res = milp(cvec, constraints=cons, integrality=integrality, bounds=bounds)
+        if res.status == 0:
+            return res.fun + obj.const
+        return -INF
+
+    def is_possible(self, hypotheses=()):
+        """Is there at least one admissible assignment of the parameters?"""
+        if self.problems():
+            return False
+        return self._solve(Affine(0), hypotheses) is not None
+
+    def bounds(self, expr, hypotheses=(), extra=()):
+        lo = self._solve(_A(expr), hypotheses, extra)
+        if lo is None:
+            raise ValueError("the site admits nothing under these hypotheses")
+        hi = self._solve(-_A(expr), hypotheses, extra)
+        return (_clean(lo), _clean(-hi))
+
+    def count_bounds(self, i, hypotheses=()):
+        return self.bounds(self.count(i), hypotheses)
+
+    def cell_bounds(self, i, j, hypotheses=()):
+        return self.bounds(self.cell(i, j), hypotheses)
+
+    def total_bonds_bounds(self, hypotheses=()):
+        return self.bounds(self.total_bonds(), hypotheses)
+
+    def admits(self, **vals):
+        extra = [(Affine(-v, {k: 1}), "==") for k, v in vals.items()]
+        if any(k not in self.parameters for k in vals):
+            return False
+        for k, v in vals.items():
+            p = self.parameters[k]
+            if (p.min is not None and v < p.min - TOL) or (p.max is not None and v > p.max + TOL):
+                return False
+            if p.whole and abs(v - round(v)) > TOL:
+                return False
+        return self._solve(Affine(0), (), extra) is not None
+
+    def at(self, **vals):
+        """The site with these parameters given their values."""
+        if not self.admits(**vals):
+            raise ValueError("these values are not admitted by the site")
+        cols = [Column(c.types, _plain(_A(c.count).substitute(vals))) for c in self.columns]
+        bonds = [[_plain(_A(x).substitute(vals)) for x in row] for row in self.bonds]
+        params = {k: p for k, p in self.parameters.items() if k not in vals}
+        cons = []
+        for c in self.constraints:
+            e = Affine(0, c.terms).substitute(vals)
+            if e.terms:
+                cons.append(Constraint(dict(e.terms), c.rel, c.value - e.const, c.because))
+        return Site(cols, bonds, params, cons)
+
+    # ---- the two operations, and merge
+
+    def narrow(self, constraint):
+        return Site(self.columns, self.bonds, self.parameters, self.constraints + [constraint])
+
+    def narrow_types(self, i, types):
+        cols = list(self.columns)
+        cols[i] = Column(types, cols[i].count)
+        return Site(cols, self.bonds, self.parameters, self.constraints)
+
+    def merge(self, i, j):
+        """Forget the difference between columns i and j. The merged column stays at the place of i."""
+        if i == j:
+            raise ValueError("a column cannot be merged with itself")
+        n = len(self.columns)
+        keep = [k for k in range(n) if k != j]
+        a, b = self.columns[i], self.columns[j]
+        if a.types is ALL or b.types is ALL:
+            types = ALL
+        else:
+            types = list(a.types) + [t for t in b.types if t not in a.types]
+        new_cols = []
+        for k in keep:
+            if k == i:
+                new_cols.append(Column(types, _plain(self.count(i) + self.count(j))))
+            else:
+                new_cols.append(self.columns[k])
+        m = []
+        for r in keep:
+            row = []
+            for c in keep:
+                if r == i and c == i:
+                    v = self.cell(i, i) + self.cell(j, j) + self.cell(i, j)
+                elif r == i:
+                    v = self.cell(i, c) + self.cell(j, c)
+                elif c == i:
+                    v = self.cell(r, i) + self.cell(r, j)
+                else:
+                    v = self.cell(r, c)
+                row.append(_plain(v))
+            m.append(row)
+        return Site(new_cols, m, self.parameters, self.constraints)
+
+    def by_type(self):
+        """Merge the columns of one type: one column per type."""
+        s = self
+        while True:
+            keys = [c.type_key() for c in s.columns]
+            pair = next(((i, j) for i in range(len(keys)) for j in range(i + 1, len(keys))
+                         if keys[i] == keys[j]), None)
+            if pair is None:
+                return s
+            s = s.merge(*pair)
+
+    def split(self, i, part, with_others, inside_part=0, part_with_rest=0, rest_types=None,
+              new_parameters=None):
+        """Take the column `part` out of column i. `with_others[y]` is the total of bonds of the part
+        with column y; `inside_part` the bonds inside the part; `part_with_rest` the bonds between the
+        part and what remains of column i. The part is appended as the last column."""
+        n = len(self.columns)
+        cols = list(self.columns)
+        cols[i] = Column(cols[i].types if rest_types is None else rest_types,
+                         _plain(self.count(i) - _A(part.count)))
+        cols.append(part)
+        m = [[self.bonds[r][c] for c in range(n)] + [0] for r in range(n)] + [[0] * (n + 1)]
+        for y in range(n):
+            if y == i:
+                continue
+            w = _A(with_others.get(y, 0))
+            m[i][y] = m[y][i] = _plain(self.cell(i, y) - w)
+            m[n][y] = m[y][n] = _plain(w)
+        m[i][i] = _plain(self.cell(i, i) - _A(inside_part) - _A(part_with_rest))
+        m[n][n] = _plain(_A(inside_part))
+        m[i][n] = m[n][i] = _plain(_A(part_with_rest))
+        params = dict(self.parameters)
+        params.update(new_parameters or {})
+        return Site(cols, m, params, self.constraints)
+
+    # ---- what follows from an exact record
+
+    def elements(self):
+        """Atoms by number of protons. Needs exact counts and one element per column."""
+        out = {}
+        for i, col in enumerate(self.columns):
+            c = self.count(i)
+            if not c.is_number():
+                raise ValueError(f"column {i}: the count is not known exactly")
+            if c.const == 0:
+                continue
+            ps = col.protons()
+            if ps is None or len(ps) != 1:
+                raise ValueError(f"column {i}: the record does not say how many atoms of each element it holds")
+            p = next(iter(ps))
+            out[p] = out.get(p, 0) + int(round(c.const))
+        return out
+
+    def mass_number_bounds(self, hypotheses=()):
+        lo = hi = 0
+        for i, col in enumerate(self.columns):
+            c = self.count(i)
+            if not c.is_number():
+                raise NotImplementedError("mass number of a column whose count is not known exactly")
+            if c.const == 0:
+                continue
+            if col.types is ALL:
+                raise ValueError(f"column {i}: nothing is known about the type")
+            a = min(t.p_range()[0] + t.n_range()[0] for t in col.types)
+            b = max(t.p_range()[1] + t.n_range()[1] for t in col.types)
+            lo += int(round(c.const)) * a
+            hi += int(round(c.const)) * b
+        return (lo, hi)
+
+    def possible_elements(self, i, hypotheses=()):
+        """The proton numbers that column i can have, given everything else."""
+        col = self.columns[i]
+        ps = col.protons()
+        if ps is None:
+            ps = set(STANDARD_VALENCES.table)
+        out = []
+        for p in sorted(ps):
+            if col.types is ALL:
+                types = [Type(p, (0, 400))]
+            else:
+                types = [Type(p, t.neutrons) for t in col.types if t.p_range()[0] <= p <= t.p_range()[1]]
+            if self.narrow_types(i, types).is_possible(hypotheses):
+                out.append(p)
+        return out
+
+    def charge(self):
+        raise NotImplementedError("the draft type has no charge")
+
+    # ---- sameness up to renumbering (exact records only)
+
+    def _view(self):
+        if not self.is_exact():
+            raise ValueError("only an exact site can be compared up to renumbering")
+        keep = [i for i in range(len(self.columns)) if self.count(i).const != 0]
+        labels = [(self.columns[i].type_key(), self.count(i).const) for i in keep]
+        mat = [[self.cell(i, j).const for j in keep] for i in keep]
+        return labels, mat
+
+    def classes(self):
+        labels, mat = self._view()
+        return len(set(_refine(labels, mat)))
+
+    def renamings(self):
+        labels, mat = self._view()
+        return _count_maps(labels, mat, labels, mat, _refine(labels, mat), None, count_all=True)
+
+    def same_as(self, other):
+        la, ma = self._view()
+        lb, mb = other._view()
+        if len(la) != len(lb):
+            return False
+        n = len(la)
+        # refine both together so that the colours are comparable
+        labels = la + lb
+        mat = [ma[i] + [0] * n for i in range(n)] + [[0] * n + mb[i] for i in range(n)]
+        col = _refine(labels, mat)
+        ca, cb = col[:n], col[n:]
+        if sorted(ca) != sorted(cb):
+            return False
+        return _count_maps(la, ma, lb, mb, ca, cb, count_all=False) > 0
+
+    # ---- all whole-number points
+
+    def solutions(self, hypotheses=(), up_to_renaming=True, limit=100000):
+        """Every exact site the record admits, when all parameters are whole and bounded."""
+        names = sorted(self.parameters)
+        for k in names:
+            if not self.parameters[k].whole:
+                raise ValueError(f"parameter {k} is not whole: the admissible set is not a list")
+        found, reps = [], []
+
+        def go(t, fixed):
+            if len(found) >= limit:
+                return
+            extra = [(Affine(-v, {k: 1}), "==") for k, v in fixed.items()]
+            if t == len(names):
+                found.append(dict(fixed))
+                return
+            k = names[t]
+            lo = self._solve(Affine(0, {k: 1}), hypotheses, extra)
+            if lo is None:
+                return
+            hi = -self._solve(Affine(0, {k: -1}), hypotheses, extra)
+            if lo == -INF or hi == INF:
+                raise ValueError(f"parameter {k} is not bounded")
+            for v in range(int(round(lo)), int(round(hi)) + 1):
+                fixed[k] = v
+                if v in (int(round(lo)), int(round(hi))) or \
+                        self._solve(Affine(0), hypotheses, extra + [(Affine(-v, {k: 1}), "==")]) is not None:
+                    go(t + 1, fixed)
+                del fixed[k]
+
+        if self.problems():
+            return []
+        go(0, {})
+        sites = []
+        for vals in found:
+            s = self.at(**vals)
+            if up_to_renaming:
+                if any(s.same_as(r) for r in reps):
+                    continue
+                reps.append(s)
+            sites.append(s)
+        return sites
+
+
+# ---------------------------------------------------------------- helpers
+
+def _clean(x):
+    if x in (INF, -INF):
+        return x
+    r = round(x)
+    return int(r) if abs(x - r) < 1e-6 else round(x, 9)
+
+
+def _refine(labels, mat):
+    """Colour refinement: columns get the same colour while nothing written about them differs."""
+    n = len(labels)
+    ids = {}
+    col = [ids.setdefault(l, len(ids)) for l in labels]
+    while True:
+        sig = []
+        for i in range(n):
+            neigh = sorted((mat[i][j], col[j]) for j in range(n) if j != i and mat[i][j] != 0)
+            sig.append((col[i], mat[i][i], tuple(neigh)))
+        ids = {}
+        new = [ids.setdefault(s, len(ids)) for s in sig]
+        if len(set(new)) == len(set(col)):
+            return new
+        col = new
+
+
+def _count_maps(la, ma, lb, mb, ca, cb, count_all):
+    """Renumberings that carry record a onto record b (cb None: b is a itself)."""
+    n = len(la)
+    if cb is None:
+        cb = ca
+    order = sorted(range(n), key=lambda i: (sum(1 for x in ca if x == ca[i]), -sum(1 for v in ma[i] if v != 0)))
+    image, used = {}, set()
+    total = 0
+
+    def go(t):
+        nonlocal total
+        if t == n:
+            total += 1
+            return
+        i = order[t]
+        for j in range(n):
+            if j in used or cb[j] != ca[i] or la[i] != lb[j] or ma[i][i] != mb[j][j]:
+                continue
+            if all(ma[i][k] == mb[j][image[k]] for k in image):
+                image[i] = j
+                used.add(j)
+                go(t + 1)
+                del image[i]
+                used.discard(j)
+                if total and not count_all:
+                    return
+
+    go(0)
+    return total

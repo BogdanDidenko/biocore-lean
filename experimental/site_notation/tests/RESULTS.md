@@ -1,0 +1,57 @@
+# Results of the first run
+
+30 December 2026. Python 3.13, SciPy 1.18.1, RDKit 2026.09.3, pytest 9.1.1. The tests and `PREDICTIONS.md` were committed first (commit `85e35be`); the implementation was written after that and was run once. **No test and no line of the implementation was changed after the first run.**
+
+267 tests: **230 passed, 37 failed.**
+
+| File | Tests | Passed | Failed | Predicted to fail |
+|---|---|---|---|---|
+| `test_textbook.py` | 32 | 31 | 1 | 1 |
+| `test_beyond.py` | 10 | 1 | 9 | 9 |
+| `test_operations.py` | 9 | 9 | 0 | 0 |
+| `test_chebi.py`, element counts | 40 | 40 | 0 | 0 |
+| `test_chebi.py`, mass numbers | 40 | 40 | 0 | 0 |
+| `test_chebi.py`, symmetry classes, stereochemistry ignored | 40 | 40 | 0 | at most 3 |
+| `test_chebi.py`, symmetry classes, stereochemistry counted | 40 | 38 | 2 | 10 to 20 |
+| `test_chebi.py`, ordinary valences | 40 | 31 | 9 | 8 to 12 |
+| `test_chebi.py`, mirror image differs | 15 | 0 | 15 | 15 |
+| `test_chebi.py`, charge | 1 | 0 | 1 | 1 |
+
+## Where the predictions were wrong
+
+- **Symmetry classes with stereochemistry counted: 2 failures, not 10 to 20.** RDKit's ranking told more atoms apart than the site does only in two compounds, both inositol phosphates (CHEBI:57798: 34 classes against 22; CHEBI:18345: 39 against 25). In the other chiral compounds the atoms that stereochemistry would separate were already separated by their bonds. I overestimated how often the missing mirror forms show up in this particular quantity.
+- **Ordinary valences: the ninth failure was not foreseen.** Eight are the eight charged species (an oxygen with one bond and a negative charge, a nitrogen with four bonds and a positive charge). The ninth is CHEBI:37978, "silicon-32 atom": a single atom with no bonds at all.
+- `PREDICTIONS.md` says `test_operations.py` has 10 tests; it has 9. A miscount.
+
+## What the failures say about the notation
+
+Every failure but one goes back to something the draft does not hold:
+
+| Missing | Failures |
+|---|---|
+| charge | ammonium, formate (two tests), 8 charged ChEBI species, the charge test |
+| the shape in space (mirror and cis/trans forms) | L- and D-alanine, but-2-ene, 15 mirror images, 2 symmetry-class tests |
+| a bond that leaves the site, or an atom with unused valence | the hydroxyl group as a site, the lone silicon atom |
+| weak contacts | the water dimer |
+| energy | the energy test |
+| a way to state bonds beyond the textbook valence | carbon monoxide |
+| geometry | the remainder of an ester group: the type answers "at least 1 atom", chemistry says at least 2 |
+
+The last one is the only failure in `test_textbook.py`. It is a fact that no count of bonds can give: one atom bonded once to one carbon and three times to the other satisfies every valence and is excluded only because the ring it closes cannot exist.
+
+## What passed and was not obvious
+
+- **Diborane** satisfies the ordinary valences when its two bridges are written with half bonds. It was chosen as a counterexample and is not one in this notation.
+- **Benzene** written as a one-parameter set contains both Kekule drawings and the equal-bond form; the equal-bond form has 12 renamings, a Kekule drawing 6.
+- **From the atoms alone**, with ordinary valences: CH2O is only formaldehyde; CH4O is methanol, or formaldehyde and H2; C2H6 is ethane, ethene and H2, or ethyne and two H2; H2O2 is hydrogen peroxide, or O2 and H2; CH3 is nothing.
+- **An atom that is nitrogen or oxygen** is decided by its bonds: with a carbon and two hydrogens it is nitrogen, with a carbon and one hydrogen it is oxygen.
+- **The total of bonds is fixed by the atoms** under ordinary valences (5 for CH4O, 7 for C2H6), whatever the structure.
+- **All 40 ChEBI compounds**: element counts, mass numbers and symmetry classes (stereochemistry ignored) agree with RDKit.
+
+## Found while writing the tests, before any run
+
+- **Merging columns of different types forgets the composition.** A column has one count, so after merging an oxygen and a hydrogen the record says "two atoms, each oxygen or hydrogen" and no longer "one of each". The formula is therefore the record merged by type, not the record merged into one column. The README was corrected before the first commit.
+
+## Cost
+
+The whole suite runs in about 22 seconds; 19 of them are the enumeration for C2H6 (28 unknown bonds, one small integer programme per step). The enumeration does not scale; it is a way to check small cases, not a method.

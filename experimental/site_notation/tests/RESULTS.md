@@ -64,3 +64,22 @@ The author of the library asked how a site, which is a part of a reaction centre
 2. **A bond that leaves a site can be written**: as a cell between an atom and one more column, `ALL` with an unknown count, that stands for everything else. `SPEC.md` said it could not; that was wrong and section 3.3 now says how. `test_beyond.py::test_a_hydroxyl_group_can_be_written_as_a_site_of_its_own` still fails, unchanged, because it writes the group with nothing around it; `test_after_first_run.py` writes it with a remainder and passes (2 tests added, both pass: 269 tests, 232 passed, 37 failed).
 
 So "a bond that leaves the site" leaves the table of missing things above. The lone silicon atom stays: it is a whole with unused valence, not a part.
+
+## Second round, 31 December 2026: a site belongs to one molecule
+
+The author of the library fixed that a site is a part of one molecule; a record cannot stand for several separate molecules. The order was the same as in the first round: the tests and the predictions were changed first (commit `900d7db`, where five of the six affected tests fail against the old implementation), the implementation after.
+
+Changed in the implementation: a record whose columns fall into separate pieces is rejected (`problems`, rule 8 of SPEC.md); `is_possible` also rejects a record in which the cells that can be positive do not join the columns; `solutions` keeps only one-molecule records.
+
+272 tests: **235 passed, 37 failed**. The 37 failures are the same 37 as in the first round. The six rewritten or added tests pass, as predicted:
+
+| From the atoms alone, ordinary valences | First round (any set of molecules) | Now (one molecule) |
+|---|---|---|
+| CH2O | formaldehyde | formaldehyde |
+| CH4O | methanol; formaldehyde and H2 | methanol |
+| C2H6 | ethane; ethene and H2; ethyne and two H2 | ethane |
+| H2O2 | hydrogen peroxide; O2 and H2 | hydrogen peroxide |
+
+As predicted, "one molecule" is enforced exactly only for records without parameters and when solutions are listed; the bounds do not take it into account (SPEC.md, section 9).
+
+`test_beyond.py::test_two_waters_joined_by_a_hydrogen_bond_...` still fails, unchanged. Its premise is now outside the type twice over: two waters are two sites, and their contact belongs to the level of interactions.

@@ -7,7 +7,7 @@ Reading order for someone who wants the limits: section 3 (what a record means),
 ## 1. Words
 
 - **Atom**: one nucleus with its electrons. Its **type** is the pair (protons, neutrons).
-- **Picture**: a complete, exact description: a finite set of atoms, the type of each, and for every pair of atoms a number, the bond between them (0 when there is none; fractions such as 1.5 are allowed). A picture has no unknowns. Pictures are what records are about; they are not themselves written in the notation except as its finest records.
+- **Picture**: a complete, exact description: a finite set of atoms, the type of each, and for every pair of atoms a number, the bond between them (0 when there is none; fractions such as 1.5 are allowed). A picture is **one molecule**: every atom can be reached from every other along bonds. A picture has no unknowns. Pictures are what records are about; they are not themselves written in the notation except as its finest records.
 - **Site**: a part of one molecule by which the molecule can interact with others, and the record of the notation that describes it. A record stands for a set of pictures (section 3). A binding site and a functional group, in the senses of the IUPAC Gold Book, are sites; the per-reaction "reaction centre" of reaction databases is not (the README has the table of terms with references).
 - **Interaction**: a reaction or a binding: a meeting of two sites. It is the level above the notation and is not written in it.
 - **Column**: one entry of a site: some atoms described together.
@@ -42,6 +42,7 @@ In the prototype these are the Python objects `Site`, `Column`, `Type`, `ALL`, `
 5. If the count of a column is the number 0, every cell of its row is the number 0.
 6. If the count of a column is the number 1, its diagonal cell is the number 0 (one atom has no bonds inside itself).
 7. Every parameter that appears in a value or a constraint is declared.
+8. The columns not written as empty do not fall into separate pieces, two columns counting as joined when their cell is not the number 0. (A site belongs to one molecule. A group column is taken to hold together inside; whether it does is not known.)
 
 Rules 3 to 6 are checked only for values written as numbers. For values with parameters the same conditions are imposed on the parameters (section 3.2), not checked on the record.
 
@@ -105,7 +106,7 @@ Three cases:
 Remarks:
 
 - With R present, the hypothesis of valences applies to the atoms of the site, some of whose bonds go into R; R itself is not constrained when its types are unrestricted, and questions have bounds as answers, because R can be anything.
-- **The notation cannot say that the atoms of a record are one molecule.** Only bonds are written, and nothing forbids the atoms from falling into separate pieces. While R is present and unknown this does no harm, since R may connect everything. When R is empty it matters: a record of atoms with unknown bonds also admits pictures that are several molecules (the atoms of CH4O: methanol, but also formaldehyde and a hydrogen molecule). The tests "from the atoms alone" count such pictures; for a site of one molecule they are not wanted and cannot yet be excluded.
+- **A record stands for one molecule only.** Several separate molecules (formaldehyde beside a hydrogen molecule; the two ions of a salt; a compound and its water of crystallisation) are several sites, never one record. Two parts of a site that are not bonded to each other are one site when the molecule joins them outside the site, which is written as bonds from both into R; with no R they are two separate pieces and the record is rejected.
 - Whether R connects two atoms of the site, and whether it is one piece or several, is not said.
 - Nothing in a record marks which group column is R.
 
@@ -247,7 +248,8 @@ Each line names a test that shows it, in `tests/`.
 | a hydrogen bond, a contact, a binding | no value for attraction without shared electrons; a hydrogen bond also involves three atoms | `test_beyond`: water dimer |
 | energy | no value | `test_beyond`: energy |
 | anything about shape: rings that cannot close, atoms too far apart | no geometry | `test_textbook`: remainder of an ester group |
-| that two atoms are in one molecule though not bonded, or that the atoms of a site are one piece | only bonds are written; "connected through something not written" has no form | none |
+| several molecules in one record: a salt, a hydrate, a dimer, a mixture | a record is one molecule (3.3); several molecules are several records | `test_textbook`: two separate molecules |
+| how R joins two parts of a site, and that a group holds together inside | R and every group are sets of atoms with totals of bonds; their inner shape is not written | none |
 | to which atom outside the site a bond goes | a cell with R is a total: it can be said that a bond leaves the site (3.3), not where it lands | `test_after_first_run`: hydroxyl group |
 | a reaction or a binding | the type is a site of one molecule by itself; an interaction is a meeting of two sites, two records, and nothing in the notation relates them | none |
 | rates, time, mechanism | outside the library by decision | none |
@@ -285,8 +287,9 @@ And one direction where the hypotheses are too weak: structures that satisfy eve
 - `mass_number_bounds` and `elements` refuse sites with counts that are expressions.
 - `admits` and `at` do not take hypotheses.
 - Whole counts are enforced; bonds are not required to be whole or half-whole.
+- "One molecule" is enforced exactly for records without parameters whose columns are single atoms, and in `solutions`. For a record with parameters `is_possible` applies a necessary check only (the cells that can be positive must join all columns), and **the bounds do not take it into account**: they are correct, and may be wider than the bounds over one-molecule pictures alone. A group column is never examined inside.
 - Numbers are floating point; equalities are tested with a tolerance of 1e-7.
 
 ## 10. Open, as of this commit
 
-Where charge, weak contacts and energy are written; whether mirror forms are ever written; a notion of sameness for records with parameters; how a site unfolds into the matrix of the library beyond the formula; whether a cell with a group should be able to say more than a total.
+Where charge, weak contacts and energy are written; whether mirror forms are ever written; a notion of sameness for records with parameters; bounds that respect "one molecule"; how a site unfolds into the matrix of the library beyond the formula; whether a cell with a group should be able to say more than a total.

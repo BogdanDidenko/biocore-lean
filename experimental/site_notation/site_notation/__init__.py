@@ -302,7 +302,28 @@ class Site:
         for name in self._used_parameters():
             if name not in self.parameters:
                 out.append(f"parameter {name} is used but not declared")
+        if not out and self._pieces(lambda i, j: self.cell(i, j) != Affine(0)) > 1:
+            out.append("the atoms fall into separate pieces: a site belongs to one molecule")
         return out
+
+    def _pieces(self, joined):
+        """Number of pieces of the columns that are not written as empty, two columns being in one
+        piece when `joined(i, j)`. A group column is taken to hold together inside."""
+        cols = [i for i in range(len(self.columns)) if self.count(i) != Affine(0)]
+        seen, pieces = set(), 0
+        for start in cols:
+            if start in seen:
+                continue
+            pieces += 1
+            stack = [start]
+            seen.add(start)
+            while stack:
+                i = stack.pop()
+                for j in cols:
+                    if j not in seen and joined(i, j):
+                        seen.add(j)
+                        stack.append(j)
+        return pieces
 
     def _used_parameters(self):
         used = set()
@@ -391,10 +412,26 @@ class Site:
         return -INF
 
     def is_possible(self, hypotheses=()):
-        """Is there at least one admissible assignment of the parameters?"""
+        """Is there at least one admissible assignment of the parameters, and can the record be one molecule?
+        The second part is a necessary check only: the cells that can be positive must join all columns."""
         if self.problems():
             return False
-        return self._solve(Affine(0), hypotheses) is not None
+        if self._solve(Affine(0), hypotheses) is None:
+            return False
+        can = {}
+
+        def can_be_bonded(i, j):
+            key = (min(i, j), max(i, j))
+            if key not in can:
+                c = self.cell(i, j)
+                if c.is_number():
+                    can[key] = c.const > 0
+                else:
+                    top = self._solve(-c, hypotheses)
+                    can[key] = top is not None and -top > TOL
+            return can[key]
+
+        return self._pieces(can_be_bonded) <= 1
 
     def bounds(self, expr, hypotheses=(), extra=()):
         lo = self._solve(_A(expr), hypotheses, extra)
@@ -639,6 +676,8 @@ class Site:
         sites = []
         for vals in found:
             s = self.at(**vals)
+            if s.problems():
+                continue          # not one molecule
             if up_to_renaming:
                 if any(s.same_as(r) for r in reps):
                     continue

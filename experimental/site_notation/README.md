@@ -8,7 +8,9 @@
 
 **This is a format for describing a site: a part of one molecule by which the molecule can interact with others.** A record of the format has columns, each a group of atoms (a known atom is a group of one; R is the atoms of the molecule outside the site; other groups are atoms of the site not known one by one), a matrix of bonds between the columns, and one type of value throughout: a number where something is known exactly, an expression in parameters with constraints where it is not. The interaction of two sites, a reaction or a binding, is **not** in the format; it is the next level above it.
 
-Not in the format yet: charge, shape in space, weak contacts, energy, and a way to say that the atoms of a record are one molecule.
+A record stands for one molecule: several separate molecules are several records.
+
+Not in the format yet: charge, shape in space, weak contacts, energy.
 
 ## Terms, to avoid confusion
 

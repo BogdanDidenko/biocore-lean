@@ -10,7 +10,7 @@ The library states laws over a matrix whose columns are whole species. Questions
 
 ## The form
 
-A **site** is a region of matter that takes part in an interaction, taken by itself, before any interaction. A reaction is not part of the type.
+A **site** is a part of one molecule by which the molecule can interact (a functional group, a binding site), taken by itself, before any interaction. It is not the per-reaction "reaction centre" of reaction databases. An interaction is a meeting of two sites and is not part of the type.
 
 A site has two parts.
 
@@ -64,7 +64,7 @@ Decided as limits or not decided at all, as of this draft:
 - weak contacts (hydrogen bonds, binding);
 - energy.
 
-The atoms outside a centre are the group R; a bond that leaves the centre is a cell between an atom and R. When R is empty it is not written (SPEC.md, 3.3).
+The atoms of the molecule outside the site are the group R; a bond that leaves the site is a cell between an atom and R. When R is empty it is not written (SPEC.md, 3.3).
 
 ## Tests
 

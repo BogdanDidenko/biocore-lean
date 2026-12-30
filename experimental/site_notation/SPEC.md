@@ -8,7 +8,7 @@ Reading order for someone who wants the limits: section 3 (what a record means),
 
 - **Atom**: one nucleus with its electrons. Its **type** is the pair (protons, neutrons).
 - **Picture**: a complete, exact description: a finite set of atoms, the type of each, and for every pair of atoms a number, the bond between them (0 when there is none; fractions such as 1.5 are allowed). A picture has no unknowns. Pictures are what records are about; they are not themselves written in the notation except as its finest records.
-- **Site**: a record of the notation. It stands for a set of pictures (section 3).
+- **Site**: a part of one molecule by which the molecule can interact, and the record of the notation that describes it. A record stands for a set of pictures (section 3).
 - **Column**: one entry of a site: some atoms described together.
 - **Value**: a number, or an affine expression in parameters.
 
@@ -83,28 +83,30 @@ That is the whole meaning. Three things follow at once and are worth saying alou
 - **A cell that involves a column of more than one atom is a total.** It does not say which atom of the column carries the bond.
 - **Nothing ties the atoms of one column to each other or to the same molecule.** A column is a set of atoms, not a fragment.
 
-### 3.3 The centre, the group R, and other groups
+### 3.3 A site belongs to one molecule: single atoms, the group R, other groups
 
-A picture is a whole: every bond of every atom in it is in it. The columns of a site have three roles. They are written in the same way; the role is what the column is used for.
+**A site is a part of one molecule by which that molecule can interact**: a functional group, a binding site. It exists whether or not anything interacts with it, and the same site serves every interaction the molecule can enter with it. It is not the "reaction centre" of reaction databases, which is defined per reaction and spans all the molecules taking part. An interaction is a meeting of two sites, that is, of two records; it is not part of the type. (The part of a reaction centre that lies in one molecule is a site of that molecule.)
 
-- **Single atoms**: the atoms of the centre that are known.
-- **The group R**: the atoms outside the centre. A bond from an atom of the centre to an atom outside it is a cell between that atom and R. What is inside R, and how many atoms it holds, may be entirely unknown: its types are then unrestricted and its count and its diagonal cell are parameters. **When R is empty it is not written.**
-- **Other groups**: atoms that belong to the centre but are not known one by one. They are written with whatever is known of them: types, count and cells, exactly or as values with parameters.
+The columns of a site have three roles. They are written in the same way; the role is what the column is used for.
+
+- **Single atoms**: the atoms of the site that are known.
+- **The group R**: the atoms of the same molecule outside the site. A bond from an atom of the site to an atom outside it is a cell between that atom and R. What is inside R, and how many atoms it holds, may be entirely unknown: its types are then unrestricted and its count and its diagonal cell are parameters. **When R is empty it is not written.**
+- **Other groups**: atoms that belong to the site but are not known one by one. They are written with whatever is known of them: types, count and cells, exactly or as values with parameters.
 
 Three cases:
 
 | Case | Single atoms | R | Other groups |
 |---|---|---|---|
-| the whole of what is described is the centre | all atoms | empty, not written | none |
-| the centre is known completely, the molecule is larger | all atoms of the centre | present; the bonds that leave the centre go into it | none |
-| the centre is not known completely | the known atoms of the centre | as the case requires | present, with the detail available |
+| the whole molecule is the site | all its atoms | empty, not written | none |
+| the site is known completely, the molecule is larger | all atoms of the site | present; the bonds that leave the site go into it | none |
+| the site is not known completely | the known atoms of the site | as the case requires | present, with the detail available |
 
 Remarks:
 
-- In the first case the record claims that the listed atoms are everything. Its atoms need not be one molecule: a centre is defined by an interaction, and when the molecules that interact are small the centre is all of them (H2 and Cl2 giving two HCl: every atom takes part). A question such as "what can these atoms be" then has answers that are sets of whole molecules.
-- In the second and third cases the hypothesis of valences applies to the atoms of the centre, some of whose bonds go into R; R itself is not constrained when its types are unrestricted, and questions have bounds as answers, because R can be anything.
-- Whether R connects two atoms of the centre, and whether it is one piece or several, is not said.
-- Nothing in a record marks which group column is R. If that has to be readable from the record, it is not yet.
+- With R present, the hypothesis of valences applies to the atoms of the site, some of whose bonds go into R; R itself is not constrained when its types are unrestricted, and questions have bounds as answers, because R can be anything.
+- **The notation cannot say that the atoms of a record are one molecule.** Only bonds are written, and nothing forbids the atoms from falling into separate pieces. While R is present and unknown this does no harm, since R may connect everything. When R is empty it matters: a record of atoms with unknown bonds also admits pictures that are several molecules (the atoms of CH4O: methanol, but also formaldehyde and a hydrogen molecule). The tests "from the atoms alone" count such pictures; for a site of one molecule they are not wanted and cannot yet be excluded.
+- Whether R connects two atoms of the site, and whether it is one piece or several, is not said.
+- Nothing in a record marks which group column is R.
 
 ### 3.4 Sameness
 
@@ -163,7 +165,7 @@ A cell is a number (known) or an expression (unknown, tied to other values throu
 | atoms known, one bond undecided between two places | cells `t` and `1 - t` sharing one parameter |
 | a delocalised system | exact fractions, or one parameter spanning the alternative drawings |
 | part known atom by atom, the rest known by kind | columns of one atom, plus one column per kind with a count |
-| a centre inside a larger molecule | one column per atom of the centre, plus the group R with the bonds that leave the centre (3.3) |
+| a site inside a larger molecule | one column per atom of the site, plus the group R with the bonds that leave the site (3.3) |
 | composition known, nothing else (a formula) | one column per kind with exact counts; cells are totals between kinds, as parameters |
 | an atom that is one of two elements | one column, count 1, protons a range |
 | nothing | one column `ALL`, count a parameter, one cell a parameter |
@@ -245,8 +247,8 @@ Each line names a test that shows it, in `tests/`.
 | energy | no value | `test_beyond`: energy |
 | anything about shape: rings that cannot close, atoms too far apart | no geometry | `test_textbook`: remainder of an ester group |
 | that two atoms are in one molecule though not bonded, or that the atoms of a site are one piece | only bonds are written; "connected through something not written" has no form | none |
-| to which atom outside the centre a bond goes | a cell with R is a total: it can be said that a bond leaves the centre (3.3), not where it lands | `test_after_first_run`: hydroxyl group |
-| a reaction | the type is a site by itself; two states are two records, and nothing says which atom of one is which atom of the other | none |
+| to which atom outside the site a bond goes | a cell with R is a total: it can be said that a bond leaves the site (3.3), not where it lands | `test_after_first_run`: hydroxyl group |
+| a reaction or a binding | the type is a site of one molecule by itself; an interaction is a meeting of two sites, two records, and nothing in the notation relates them | none |
 | rates, time, mechanism | outside the library by decision | none |
 
 ### 8.2 Expressible only in part

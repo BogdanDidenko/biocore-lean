@@ -83,7 +83,20 @@ That is the whole meaning. Three things follow at once and are worth saying alou
 - **A cell that involves a column of more than one atom is a total.** It does not say which atom of the column carries the bond.
 - **Nothing ties the atoms of one column to each other or to the same molecule.** A column is a set of atoms, not a fragment.
 
-### 3.3 Sameness
+### 3.3 A record is closed; a part is written with a remainder
+
+A picture is a whole: every bond of every atom in it is in it. So a record that lists only the atoms of a reaction centre or of a binding site, and nothing else, claims that these atoms are everything. Its atoms need not be in one molecule: nothing in the notation says that they are connected, and the atoms of a centre usually come from two or more molecules.
+
+A site that is a **part** of something larger is written with one more column: `types = ALL`, count a parameter. This column stands for everything else. A bond that leaves the part is a cell between an atom and this column; the bonds inside the remainder are its diagonal cell, a parameter. The hydroxyl group of an alcohol is three columns: an oxygen, a hydrogen, and the remainder, with one bond from the oxygen into the remainder.
+
+Two consequences:
+
+- With a remainder column, the hypothesis of valences can be applied to a part: the atoms of the part have their full number of bonds, some of them into the remainder; the remainder itself is not constrained.
+- Without a remainder column, questions such as "what can these atoms be" have answers that are sets of whole molecules (methanol, or formaldehyde and a hydrogen molecule). With one, the answers are bounds, because the remainder can be anything.
+
+Whether the remainder connects two atoms of the part, and whether it is one piece or several, is not said.
+
+### 3.4 Sameness
 
 Two sites written without parameters are the same site when one becomes the other under a renumbering of columns (columns with count 0 ignored). For sites with parameters no notion of sameness is defined (section 8).
 
@@ -140,7 +153,7 @@ A cell is a number (known) or an expression (unknown, tied to other values throu
 | atoms known, one bond undecided between two places | cells `t` and `1 - t` sharing one parameter |
 | a delocalised system | exact fractions, or one parameter spanning the alternative drawings |
 | part known atom by atom, the rest known by kind | columns of one atom, plus one column per kind with a count |
-| part known, the rest unknown | columns of one atom, plus one column `ALL` with a count parameter |
+| a part of something larger (a reaction centre, a binding site) | columns of one atom, plus one column `ALL` with a count parameter: the remainder (3.3) |
 | composition known, nothing else (a formula) | one column per kind with exact counts; cells are totals between kinds, as parameters |
 | an atom that is one of two elements | one column, count 1, protons a range |
 | nothing | one column `ALL`, count a parameter, one cell a parameter |
@@ -204,7 +217,7 @@ Its use is that no bond goes into an empty column and no pair of atoms is bonded
 | `mass_number_bounds()` | least and greatest total of protons plus neutrons | exact counts; no `ALL` column |
 | `classes()` | number of kinds of column that nothing written tells apart | no parameters |
 | `renamings()` | number of renumberings that leave the record unchanged | no parameters |
-| `same_as(other)` | sameness of 3.3 | no parameters in either |
+| `same_as(other)` | sameness of 3.4 | no parameters in either |
 
 A bound is a statement about the record's parameters. It is a statement about pictures only through section 3.2.
 
@@ -218,11 +231,11 @@ Each line names a test that shows it, in `tests/`.
 |---|---|---|
 | which mirror form; cis or trans | these differ in arrangement in space, and every value of the notation is about one column or a pair | `test_beyond`: alanine, but-2-ene; `test_chebi`: 15 mirror images |
 | charge of an atom or of the whole | no value for electrons that are not in bonds | `test_beyond`: charge of formate; `test_chebi`: charge |
-| that a bond leaves the site | the matrix is over the columns of the site only; a site is closed | `test_beyond`: hydroxyl group |
 | a hydrogen bond, a contact, a binding | no value for attraction without shared electrons; a hydrogen bond also involves three atoms | `test_beyond`: water dimer |
 | energy | no value | `test_beyond`: energy |
 | anything about shape: rings that cannot close, atoms too far apart | no geometry | `test_textbook`: remainder of an ester group |
-| that two atoms are in one molecule though not bonded | only bonds are written; "connected through something not written" has no form | none |
+| that two atoms are in one molecule though not bonded, or that the atoms of a site are one piece | only bonds are written; "connected through something not written" has no form | none |
+| which bond of an atom leaves the part, when the remainder is one column | a cell with the remainder is a total (it can be said that a bond leaves, section 3.3, not where it goes) | `test_after_first_run`: hydroxyl group |
 | a reaction | the type is a site by itself; two states are two records, and nothing says which atom of one is which atom of the other | none |
 | rates, time, mechanism | outside the library by decision | none |
 
@@ -263,4 +276,4 @@ And one direction where the hypotheses are too weak: structures that satisfy eve
 
 ## 10. Open, as of this commit
 
-Where charge, bonds leaving the site, weak contacts and energy are written; whether mirror forms are ever written; a notion of sameness for records with parameters; how a site unfolds into the matrix of the library beyond the formula; whether a cell with a group should be able to say more than a total.
+Where charge, weak contacts and energy are written; whether mirror forms are ever written; a notion of sameness for records with parameters; how a site unfolds into the matrix of the library beyond the formula; whether a cell with a group should be able to say more than a total.

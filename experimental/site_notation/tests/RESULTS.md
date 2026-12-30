@@ -55,3 +55,12 @@ The last one is the only failure in `test_textbook.py`. It is a fact that no cou
 ## Cost
 
 The whole suite runs in about 22 seconds; 19 of them are the enumeration for C2H6 (28 unknown bonds, one small integer programme per step). The enumeration does not scale; it is a way to check small cases, not a method.
+
+## Addendum, same day, after the first run
+
+The author of the library asked how a site, which is a part of a reaction centre, can come out as several molecules. Two corrections followed.
+
+1. **The "from the atoms alone" tests are about closed sets of atoms**, not about parts. A record that lists atoms and nothing else claims that they are everything, so "methanol, or formaldehyde and H2" is a correct answer to the question asked there. For a part of a centre the question is a different one.
+2. **A bond that leaves a site can be written**: as a cell between an atom and one more column, `ALL` with an unknown count, that stands for everything else. `SPEC.md` said it could not; that was wrong and section 3.3 now says how. `test_beyond.py::test_a_hydroxyl_group_can_be_written_as_a_site_of_its_own` still fails, unchanged, because it writes the group with nothing around it; `test_after_first_run.py` writes it with a remainder and passes (2 tests added, both pass: 269 tests, 232 passed, 37 failed).
+
+So "a bond that leaves the site" leaves the table of missing things above. The lone silicon atom stays: it is a whole with unused valence, not a part.

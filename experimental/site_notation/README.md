@@ -62,8 +62,9 @@ Decided as limits or not decided at all, as of this draft:
 - mirror forms and cis/trans forms: two such molecules have the same matrix;
 - charge, and the electrons of an atom that are not in bonds;
 - weak contacts (hydrogen bonds, binding);
-- energy;
-- bonds that leave the site.
+- energy.
+
+A site that is a part of something larger is written with one more column, `ALL` with an unknown count, that stands for everything else; a bond leaving the part is a cell into that column (SPEC.md, 3.3).
 
 ## Tests
 

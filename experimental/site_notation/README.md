@@ -64,7 +64,7 @@ Decided as limits or not decided at all, as of this draft:
 - weak contacts (hydrogen bonds, binding);
 - energy.
 
-A site that is a part of something larger is written with one more column, `ALL` with an unknown count, that stands for everything else; a bond leaving the part is a cell into that column (SPEC.md, 3.3).
+The atoms outside a centre are the group R; a bond that leaves the centre is a cell between an atom and R. When R is empty it is not written (SPEC.md, 3.3).
 
 ## Tests
 

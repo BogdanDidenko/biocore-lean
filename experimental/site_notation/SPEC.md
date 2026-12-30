@@ -83,18 +83,28 @@ That is the whole meaning. Three things follow at once and are worth saying alou
 - **A cell that involves a column of more than one atom is a total.** It does not say which atom of the column carries the bond.
 - **Nothing ties the atoms of one column to each other or to the same molecule.** A column is a set of atoms, not a fragment.
 
-### 3.3 A record is closed; a part is written with a remainder
+### 3.3 The centre, the group R, and other groups
 
-A picture is a whole: every bond of every atom in it is in it. So a record that lists only the atoms of a reaction centre or of a binding site, and nothing else, claims that these atoms are everything. Its atoms need not be in one molecule: nothing in the notation says that they are connected, and the atoms of a centre usually come from two or more molecules.
+A picture is a whole: every bond of every atom in it is in it. The columns of a site have three roles. They are written in the same way; the role is what the column is used for.
 
-A site that is a **part** of something larger is written with one more column: `types = ALL`, count a parameter. This column stands for everything else. A bond that leaves the part is a cell between an atom and this column; the bonds inside the remainder are its diagonal cell, a parameter. The hydroxyl group of an alcohol is three columns: an oxygen, a hydrogen, and the remainder, with one bond from the oxygen into the remainder.
+- **Single atoms**: the atoms of the centre that are known.
+- **The group R**: the atoms outside the centre. A bond from an atom of the centre to an atom outside it is a cell between that atom and R. What is inside R, and how many atoms it holds, may be entirely unknown: its types are then unrestricted and its count and its diagonal cell are parameters. **When R is empty it is not written.**
+- **Other groups**: atoms that belong to the centre but are not known one by one. They are written with whatever is known of them: types, count and cells, exactly or as values with parameters.
 
-Two consequences:
+Three cases:
 
-- With a remainder column, the hypothesis of valences can be applied to a part: the atoms of the part have their full number of bonds, some of them into the remainder; the remainder itself is not constrained.
-- Without a remainder column, questions such as "what can these atoms be" have answers that are sets of whole molecules (methanol, or formaldehyde and a hydrogen molecule). With one, the answers are bounds, because the remainder can be anything.
+| Case | Single atoms | R | Other groups |
+|---|---|---|---|
+| the whole of what is described is the centre | all atoms | empty, not written | none |
+| the centre is known completely, the molecule is larger | all atoms of the centre | present; the bonds that leave the centre go into it | none |
+| the centre is not known completely | the known atoms of the centre | as the case requires | present, with the detail available |
 
-Whether the remainder connects two atoms of the part, and whether it is one piece or several, is not said.
+Remarks:
+
+- In the first case the record claims that the listed atoms are everything. Its atoms need not be one molecule: a centre is defined by an interaction, and when the molecules that interact are small the centre is all of them (H2 and Cl2 giving two HCl: every atom takes part). A question such as "what can these atoms be" then has answers that are sets of whole molecules.
+- In the second and third cases the hypothesis of valences applies to the atoms of the centre, some of whose bonds go into R; R itself is not constrained when its types are unrestricted, and questions have bounds as answers, because R can be anything.
+- Whether R connects two atoms of the centre, and whether it is one piece or several, is not said.
+- Nothing in a record marks which group column is R. If that has to be readable from the record, it is not yet.
 
 ### 3.4 Sameness
 
@@ -153,7 +163,7 @@ A cell is a number (known) or an expression (unknown, tied to other values throu
 | atoms known, one bond undecided between two places | cells `t` and `1 - t` sharing one parameter |
 | a delocalised system | exact fractions, or one parameter spanning the alternative drawings |
 | part known atom by atom, the rest known by kind | columns of one atom, plus one column per kind with a count |
-| a part of something larger (a reaction centre, a binding site) | columns of one atom, plus one column `ALL` with a count parameter: the remainder (3.3) |
+| a centre inside a larger molecule | one column per atom of the centre, plus the group R with the bonds that leave the centre (3.3) |
 | composition known, nothing else (a formula) | one column per kind with exact counts; cells are totals between kinds, as parameters |
 | an atom that is one of two elements | one column, count 1, protons a range |
 | nothing | one column `ALL`, count a parameter, one cell a parameter |
@@ -235,7 +245,7 @@ Each line names a test that shows it, in `tests/`.
 | energy | no value | `test_beyond`: energy |
 | anything about shape: rings that cannot close, atoms too far apart | no geometry | `test_textbook`: remainder of an ester group |
 | that two atoms are in one molecule though not bonded, or that the atoms of a site are one piece | only bonds are written; "connected through something not written" has no form | none |
-| which bond of an atom leaves the part, when the remainder is one column | a cell with the remainder is a total (it can be said that a bond leaves, section 3.3, not where it goes) | `test_after_first_run`: hydroxyl group |
+| to which atom outside the centre a bond goes | a cell with R is a total: it can be said that a bond leaves the centre (3.3), not where it lands | `test_after_first_run`: hydroxyl group |
 | a reaction | the type is a site by itself; two states are two records, and nothing says which atom of one is which atom of the other | none |
 | rates, time, mechanism | outside the library by decision | none |
 

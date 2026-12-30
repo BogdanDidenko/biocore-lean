@@ -4,9 +4,27 @@
 
 **`SPEC.md` is the specification**: what can be written in every combination, what each record means, what can be asked, and what cannot be said at all. Read it to learn the limits of the notation; this file is the overview.
 
+## In one paragraph
+
+**This is a format for describing a site: a part of one molecule by which the molecule can interact with others.** A record of the format has columns, each a group of atoms (a known atom is a group of one; R is the atoms of the molecule outside the site; other groups are atoms of the site not known one by one), a matrix of bonds between the columns, and one type of value throughout: a number where something is known exactly, an expression in parameters with constraints where it is not. The interaction of two sites, a reaction or a binding, is **not** in the format; it is the next level above it.
+
+Not in the format yet: charge, shape in space, weak contacts, energy, and a way to say that the atoms of a record are one molecule.
+
+## Terms, to avoid confusion
+
+| Term | Whose it is | In this draft |
+|---|---|---|
+| **site** | one molecule | the unit the format describes |
+| binding site (IUPAC Gold Book, [doi:10.1351/goldbook.B00649](https://doi.org/10.1351/goldbook.B00649)): a region of a molecular entity capable of a stabilising interaction with another; the typical interactions named there are hydrogen bonding, coordination and ion-pair formation | one molecule | a site that interacts by weak bonds |
+| functional group (IUPAC Gold Book, [doi:10.1351/goldbook.F02555](https://doi.org/10.1351/goldbook.F02555)): an atom or group of atoms with similar chemical properties in every compound where it occurs, on a relatively unreactive backbone | one molecule | a site that interacts covalently; the backbone is the group R |
+| active site of an enzyme | one molecule | a site that does both |
+| reaction centre, as in reaction databases and atom-mapping software (Chen, Chen and Taylor, WIREs Comput Mol Sci 2013: the part of a reaction that undergoes changes) | **one reaction**, across all the molecules taking part | not the unit of the format; its part lying in one molecule is a site of that molecule |
+
+The word "site" is used, and not "binding site", because in chemistry "binding site" is read as weak interactions only and "functional group" as covalent ones only; the format is meant for both under one name. Earlier notes of this work, and some names of tests, say "reaction centre" where "site" is meant.
+
 ## What it is for
 
-The library states laws over a matrix whose columns are whole species. Questions about where an atom goes (a labelled oxygen, a reaction centre, a binding site) need a description below the level of a species, and such a description is almost never fully known. This draft is one notation that holds what is known exactly and what is not known in the same form.
+The library states laws over a matrix whose columns are whole species. Questions about where an atom goes (a labelled oxygen, a functional group, a binding site) need a description below the level of a species, and such a description is almost never fully known. This draft is one notation that holds what is known exactly and what is not known in the same form.
 
 ## The form
 

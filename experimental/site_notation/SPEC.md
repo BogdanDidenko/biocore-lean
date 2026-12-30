@@ -8,7 +8,8 @@ Reading order for someone who wants the limits: section 3 (what a record means),
 
 - **Atom**: one nucleus with its electrons. Its **type** is the pair (protons, neutrons).
 - **Picture**: a complete, exact description: a finite set of atoms, the type of each, and for every pair of atoms a number, the bond between them (0 when there is none; fractions such as 1.5 are allowed). A picture has no unknowns. Pictures are what records are about; they are not themselves written in the notation except as its finest records.
-- **Site**: a part of one molecule by which the molecule can interact, and the record of the notation that describes it. A record stands for a set of pictures (section 3).
+- **Site**: a part of one molecule by which the molecule can interact with others, and the record of the notation that describes it. A record stands for a set of pictures (section 3). A binding site and a functional group, in the senses of the IUPAC Gold Book, are sites; the per-reaction "reaction centre" of reaction databases is not (the README has the table of terms with references).
+- **Interaction**: a reaction or a binding: a meeting of two sites. It is the level above the notation and is not written in it.
 - **Column**: one entry of a site: some atoms described together.
 - **Value**: a number, or an affine expression in parameters.
 

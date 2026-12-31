@@ -11,10 +11,10 @@ from collections import Counter
 import pytest
 from rdkit import Chem
 
-from site_notation import BOND_AT_MOST_3, STANDARD_VALENCES
+from site_notation import BOND_AT_MOST_3, OCTET
 from site_notation.convert import from_smiles
 
-HYP = (STANDARD_VALENCES, BOND_AT_MOST_3)
+HYP = (OCTET, BOND_AT_MOST_3)
 SAMPLE = json.load(open(os.path.join(os.path.dirname(__file__), "chebi_sample.json")))["compounds"]
 IDS = [c["chebi"] for c in SAMPLE]
 PT = Chem.GetPeriodicTable()
@@ -59,19 +59,17 @@ def test_symmetry_classes_agree_with_rdkit_when_stereochemistry_counts(c):
 
 
 @pytest.mark.parametrize("c", SAMPLE, ids=IDS)
-def test_a_compound_from_the_database_satisfies_the_textbook_valences(c):
-    """Every entry is a compound that exists; the hypothesis of ordinary valences should not reject it."""
+def test_a_compound_from_the_database_satisfies_the_octet_rule(c):
+    """Every entry is a compound that exists; the octet rule (with the wider ranges the hypothesis allows
+    for P, S and B) should not reject it."""
     assert from_smiles(c["smiles"]).is_possible(HYP)
+
+
+@pytest.mark.parametrize("c", SAMPLE, ids=IDS)
+def test_the_charge_that_follows_from_the_site_is_the_charge_in_the_database(c):
+    assert from_smiles(c["smiles"]).charge() == c["charge"]
 
 
 @pytest.mark.parametrize("c", CHIRAL, ids=[c["chebi"] for c in CHIRAL])
 def test_the_mirror_image_is_a_different_compound(c):
     assert not from_smiles(c["smiles"]).same_as(from_smiles(_mirror(c["smiles"])))
-
-
-def test_the_charge_of_every_compound_can_be_read_from_its_site():
-    wrong = []
-    for c in SAMPLE:
-        if from_smiles(c["smiles"]).charge() != c["charge"]:
-            wrong.append(c["chebi"])
-    assert wrong == []

@@ -64,3 +64,48 @@ Predictions for the second round, written before the implementation was changed:
 - everything else unchanged: no entry of the ChEBI sample consists of several pieces.
 
 Least sure of: whether "one molecule" can be required for records with parameters without making the bounds wrong. I expect to be able to enforce it exactly only when listing solutions and when a record has no parameters, and to leave the bounds as they are (still correct, possibly wider than necessary).
+
+## Third round, 31 December 2026: electron pairs, the diagonal, formal symbols, charge
+
+Decided by the author of the library, in this order:
+
+1. **A cell counts electron pairs.** Off the diagonal: the pairs two columns share (the bond, as before). On the diagonal: the pairs a column keeps to itself. For one atom these are its lone pairs; for a group, everything that stays inside it. Electrons are a matter of connections, so they are in the matrix and not in the record of a column.
+2. **Charge is not written.** It follows from the outer electrons the atoms bring and the pairs in the matrix.
+3. **Groups and parameters are for what is not known and could be found out.** Where nature does not tell atoms apart (the two oxygens of formate) the values are exact and equal. Where a pair is smeared unequally and the share is not a quantity of the notation, the value is an **expression in a formal symbol**, which is exact knowledge, not a set of possibilities. A symbol stands for a share between 0 and 1; a condition that contains one must hold for every value of it; two records that differ by writing `1 - t` for `t` are the same.
+
+Consequences for the tests, all made before the implementation was touched:
+
+- every record now states the pairs each atom keeps; the helper `exact` fills them in for neutral atoms and takes them explicitly for ions;
+- the hypothesis `STANDARD_VALENCES` (a number of bonds per element) is replaced by `OCTET` (four pairs around C, N, O, F; one around H; wider ranges for B, P, S) and `NEUTRAL_ATOMS` (no atom carries a charge). The two together say what the old one said;
+- "from the atoms alone" needs the total charge, which is now a constraint of the record;
+- the tests about ammonium, carbon monoxide, formate and charge moved from `test_beyond.py` to `test_textbook.py`;
+- the first-round test "benzene as a set contains both Kekule drawings" is **removed**: it used a parameter for something that is not ignorance (two drawings of one molecule are not two possible states of the world). In its place are five tests on formamide written with a formal symbol;
+- the first-round test "a hydroxyl group as a site of its own" is removed from `test_beyond.py`; what it asked is answered by the group R (`test_after_first_run.py`). A test on the hydroxyl radical takes its place.
+
+At this commit the implementation is that of the second round, so the suite does not even import (`OCTET` does not exist).
+
+### Predictions
+
+`test_textbook.py` (45): all pass except `test_the_remainder_of_an_ester_group_has_at_least_two_atoms` (geometry, as before).
+
+Least sure of:
+
+- `test_without_that_condition_the_same_atoms_have_three_octet_structures`: I derived the number three by hand (formaldehyde; H-C=O-H; C=OH2). If I missed a structure the test fails and the type is right.
+- the tests with a formal symbol: sameness under `t -> 1 - t`, and "a condition must hold for every value".
+- `test_two_carbons_and_six_hydrogens_can_only_be_ethane`: 36 whole parameters now; may be slow.
+
+`test_beyond.py` (6): fail: alanine, but-2-ene, water dimer, energy, **hydroxyl radical** (the octet rule has no place for an unpaired electron). Pass: diborane.
+
+`test_operations.py` (11): all pass.
+
+`test_after_first_run.py` (2): both pass.
+
+`test_chebi.py`:
+
+- element counts (40), mass numbers (40), symmetry classes with stereochemistry ignored (40): all pass;
+- symmetry classes with stereochemistry counted: the same 2 fail;
+- mirror images (15): all fail;
+- **octet rule (40): the 8 charged species now pass.** Fail: the lone silicon atom, and I expect one to three more among compounds of P, S, As, Se or Ti, or a nitro group drawn with five bonds on nitrogen;
+- **charge (40): all pass.**
+
+Expected total: about 22 to 26 failures out of 266, against 37 out of 272 in the second round.

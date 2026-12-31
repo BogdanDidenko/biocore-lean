@@ -70,11 +70,10 @@ An assignment of numbers to the parameters is **admissible** when:
 - every count is a whole number from 0 up;
 - every cell is not negative;
 - every cell in the row of a column whose count is written as the number 0 is 0;
-- every condition of every hypothesis in force holds (section 7);
 
 and a condition that contains formal symbols holds **for every value of the symbols between 0 and 1**: an equality only if the symbols cancel in it.
 
-The admissible assignments are the whole-number points (in the whole parameters and in the counts) of a convex polyhedron. If no assignment is admissible the site stands for nothing. A site with no parameters has exactly one assignment, the empty one.
+The admissible assignments are the whole-number points (in the whole parameters and in the counts) of a convex polyhedron. Nothing outside the record takes part: there is no rule that is switched on with a question. What limits an unknown value is a constraint of the record (section 7). If no assignment is admissible the site stands for nothing. A site with no parameters has exactly one assignment, the empty one.
 
 ### 3.3 The pictures a site stands for
 
@@ -219,42 +218,52 @@ The user states the part: its type, its count, its cells. The remainder is compu
 
 **Consequence.** Narrow and split only make records finer. Anything proved of all pictures of a coarse record holds for every refinement of it.
 
-## 7. Hypotheses
+## 7. What limits an unknown value: constraints of the record
 
-A hypothesis adds conditions to section 3.2. None is in force unless named in the question asked. For a column X write S(X) for the pairs it shares with all other columns and K(X) for its diagonal cell.
+A record of something known completely needs no rule: an ion, a radical and a neutral molecule are written in the same way and differ in the numbers on the diagonal.
 
-### 7.1 `OCTET`
+| Oxygen in | shares | keeps (diagonal) |
+|---|---|---|
+| water | 2 | 2 |
+| hydroxide | 1 | 3 |
+| hydronium | 3 | 1 |
+| the hydroxyl radical | 1 | 2.5 |
 
-Table (protons: least and greatest number of pairs around an atom): 1: 1; 5: 3 to 4; 6, 7, 8, 9: 4; 14: 4; 15: 4 to 5; 16: 4 to 6; 17, 35, 53: 4; 33: 4 to 5; 34: 4 to 6.
+Rules matter only where a value is a parameter. Then what limits it is written **into the record**, as linear constraints over the parameters, each with its reason; this is what parameters and constraints are for. Every question of section 8 is asked of the record alone.
 
-- If `types` is `ALL`, or allows any element not in the table: no condition on X.
-- If X is one atom: lo <= S(X) + K(X) <= hi.
-- Otherwise, with lo and hi the least and greatest over the allowed elements: S(X) + K(X) <= hi x count(X), and S(X) + 2 K(X) >= lo x count(X). (Inside a group a pair on the diagonal is a kept pair, counted once, or a bond, counted for two atoms; the record does not say which.)
+For a column X write S(X) for the pairs it shares with all other columns, K(X) for its diagonal cell, n(X) for its count. Two readings of one row:
 
-A textbook rule, not a law. It rejects radicals and single atoms, and for B, P, S, As, Se it admits everything within a range.
+- **places taken** around the atoms of X: S(X) + K(X) (the diagonal counted once);
+- **electrons assigned** to X: S(X) + 2 K(X) (the diagonal counted twice).
 
-### 7.2 `NEUTRAL_ATOMS`
+The prototype has four writers of constraints. `site.knowing(A, B, ...)` returns the record with their conditions added to its constraints. They are a convenience outside the type; the same constraints can be written by hand.
 
-No column carries a charge: 2 K(X) + S(X) equals the outer electrons the atoms of X bring (between the least and the greatest, when the element is uncertain). No condition on a column whose elements are unknown.
+| Writer | Says | Condition on each column | Status |
+|---|---|---|---|
+| `PLACES` | an atom has no more pairs around it than its shell has places | S + K <= hi x n | a law for H (1) and for C, N, O, F (4); for B, P, S, As, Se the upper end of a disputed range |
+| `OCTET` | every shell is full | one atom: lo <= S + K <= hi; a group: S + K <= hi x n and S + 2K >= lo x n | knowledge about a site; false of radicals and single atoms |
+| `NEUTRAL_ATOMS` | no column carries a charge | S + 2K = outer electrons x n (between least and greatest when the element is uncertain) | knowledge about a site; false of ions |
+| `BOND_AT_MOST_3` | two atoms share at most three pairs, an atom keeps at most four | cell <= 3 x c x (count of the other); diagonal <= 3c(c - 1)/2 + 4c, where a count c is a number | a textbook bound |
+
+Table of places (protons: least and greatest): 1: 1; 5: 3 to 4; 6, 7, 8, 9: 4; 14: 4; 15: 4 to 5; 16: 4 to 6; 17, 35, 53: 4; 33: 4 to 5; 34: 4 to 6. A column whose elements are not all in the table gets no condition.
 
 `OCTET` and `NEUTRAL_ATOMS` together say what the textbook number of bonds per element says (C 4, N 3, O 2, H 1).
 
-### 7.3 `BOND_AT_MOST_3`
+For a record without parameters a written constraint is either true or false of it; if false, the record stands for nothing (hydroxide with "no atom carries a charge").
 
-- For two columns of which at least one has a count written as a number c: cell <= 3 x c x (count of the other).
-- For a column with a count written as a number c: diagonal cell <= 3 x c x (c - 1) / 2 + 4 x c.
-- Where both counts are expressions: no condition (it would be a product of unknowns).
+**A limit.** The conditions are computed from the columns as they are when the constraint is written. "This atom is uncharged" means "its electrons are the outer electrons of its element"; while the element is one of two, only "between five and six" can be written, and learning the element later does not tighten it. The element of a column is not a parameter, so a fact that depends on it is not linear in the parameters. Write the knowledge after the element is fixed, or write it again (`test_textbook`: uncharged before the element is known).
 
 ## 8. What can be asked
 
 | Question | Answer | Needs |
 |---|---|---|
+| `knowing(writers...)` | the record with those conditions written into its constraints | |
 | `problems()` | the rules of 2.2 that the record breaks | |
-| `is_possible(hyps)` | is any assignment admissible, and can the record be one molecule | |
-| `bounds(expr, hyps)`, `count_bounds`, `cell_bounds`, `total_pairs_bounds`, `shared_pairs_bounds` | least and greatest value of an expression over the admissible assignments and over the formal symbols; infinity when unbounded | a site that is possible |
+| `is_possible()` | is any assignment admissible, and can the record be one molecule | |
+| `bounds(expr)`, `count_bounds`, `cell_bounds`, `total_pairs_bounds`, `shared_pairs_bounds` | least and greatest value of an expression over the admissible assignments and over the formal symbols; infinity when unbounded | a site that is possible |
 | `admits(name=value, ...)`, `at(name=value, ...)` | are these parameter values admissible; the site with them filled in | |
-| `possible_elements(i, hyps)` | the proton numbers column i can have, tried one at a time | |
-| `solutions(hyps)` | every one-molecule site without parameters that the record admits, one per renumbering class | all parameters whole and bounded |
+| `possible_elements(i)` | the proton numbers column i can have, tried one at a time | |
+| `solutions()` | every one-molecule site without parameters that the record admits, one per renumbering class | all parameters whole and bounded |
 | `elements()` | atoms by element | exact counts; one element per non-empty column |
 | `mass_number_bounds()` | least and greatest total of protons plus neutrons | exact counts; no `ALL` column |
 | `column_charge(i)`, `charge()` | the charge of section 3.5, a number or an expression | the element of every column concerned |
@@ -288,19 +297,20 @@ Each line names a test that shows it, in `tests/`.
 | which atom of a group holds a pair; whether a pair inside a group is kept or shared | not expressible without splitting the atom out | a cell with a group is a total |
 | a set of elements that are not neighbours | a list of types | a range of protons is an interval |
 | the limit on pairs between two groups both of unknown size | no condition is imposed | product of unknowns |
+| a fact about an atom that depends on its element, written before the element is known | only its weakest form; not tightened when the element is learned | the element of a column is not a parameter |
 | sameness of two records with parameters | not defined | no canonical form is known for records that are sets |
 | an alternative between two whole structures | two separate records, with "one of these" said outside the notation | linear constraints describe a convex set and its whole points, not a union |
 | a pair smeared over several atoms in more than one independent way | one formal symbol per independent share | the shares must be found by the writer of the record |
 
-### 9.3 Said wrongly under the hypotheses
+### 9.3 Real things of which a piece of written knowledge is false
 
-| Real thing | Under `OCTET` | Test |
+| Real thing | With `OCTET` written | Test |
 |---|---|---|
-| a radical (hydroxyl, methyl) | rejected: half a pair leaves the atom short | `test_beyond`: hydroxyl radical |
-| a single atom | rejected | `test_chebi`: CHEBI:37978, silicon-32 atom |
+| a radical (hydroxyl, methyl) | empty: half a pair leaves the shell not full. The record alone, and with `PLACES`, is fine | `test_beyond`: hydroxyl radical |
+| a single atom | empty | `test_chebi`: CHEBI:37978, silicon-32 atom |
 | phosphorus or sulfur outside the ranges of the table; elements not in the table | accepted without any check | none |
 
-And one direction where the hypotheses are too weak: structures that satisfy every count and do not exist. With the octet rule and total neutrality alone, the atoms of CH2O are formaldehyde and also two drawings with charged atoms (`test_textbook`); `NEUTRAL_ATOMS` removes those two.
+And one direction where the written knowledge is too weak: structures that satisfy every count and do not exist. With the octet rule and total neutrality alone, the atoms of CH2O are formaldehyde and also two drawings with charged atoms (`test_textbook`); `NEUTRAL_ATOMS` removes those two.
 
 ## 10. The prototype against the notation
 
@@ -309,10 +319,10 @@ And one direction where the hypotheses are too weak: structures that satisfy eve
 - `solutions` walks the whole parameters one by one with a small integer programme at each step. It is a check for small cases (eight atoms take about twenty seconds), not a method.
 - "One molecule" is enforced exactly for records without parameters whose columns are single atoms, and in `solutions`. For a record with parameters `is_possible` applies a necessary check only (the cells that can be positive must join all columns), and **the bounds do not take it into account**: they are correct, and may be wider than the bounds over one-molecule pictures alone. A group column is never examined inside.
 - A formal symbol may appear only with a numeric coefficient; products of a symbol and a parameter cannot be written.
-- `mass_number_bounds` and `elements` refuse sites with counts that are expressions. `admits` and `at` do not take hypotheses.
+- `mass_number_bounds` and `elements` refuse sites with counts that are expressions. The four writers of section 7 are the only ones; any other knowledge is written as constraints by hand.
 - From a structure file (`convert.from_smiles`) the pairs an atom keeps are computed from its outer electrons, the formal charge given in the file and its bonds. With `kekulize=False` aromatic bonds are 1.5 and the kept pairs of ring atoms such as the nitrogen of pyrrole come out as fractions that are not meant chemically; that form is used only to compare symmetry.
 - Numbers are floating point; equalities are tested with a tolerance of 1e-7.
 
 ## 11. Open, as of this commit
 
-Where weak contacts and energy are written, which goes with the level of interactions; whether mirror forms are ever written; unpaired electrons under a hypothesis; a notion of sameness for records with parameters; bounds that respect "one molecule"; how a site unfolds into the matrix of the library beyond the formula; a reader and writer of files.
+Where weak contacts and energy are written, which goes with the level of interactions; whether mirror forms are ever written; the number of places for P, S and heavier elements; facts that depend on an element not yet known; a notion of sameness for records with parameters; bounds that respect "one molecule"; how a site unfolds into the matrix of the library beyond the formula; a reader and writer of files.

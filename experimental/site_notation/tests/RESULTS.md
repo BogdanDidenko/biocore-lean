@@ -121,3 +121,25 @@ The 24 failures, by what is missing:
 | geometry | the remainder of an ester group |
 
 The whole suite runs in about 30 seconds.
+
+## Fourth round, 31 December 2026: knowledge is constraints of the record
+
+Tests and predictions first (commit `92c4336`), implementation after.
+
+363 tests: **339 passed, 24 failed**. (The prediction said 364 tests; I miscounted by one.)
+
+The suite was run twice. The first run gave 32 failures: eight came from one call in the prototype where my mechanical removal of the `hypotheses` argument left an extra positional argument (`TypeError`). That line was corrected and the suite run again; nothing else was changed after the first run.
+
+Against the predictions:
+
+| | Predicted | Happened |
+|---|---|---|
+| everything that passed in the third round | passes | passes |
+| the hydroxyl radical (breaks no law; its shell is not full) | passes | passes |
+| `PLACES` on the 40 ChEBI compounds, the lone silicon atom included | passes | 40 of 40 |
+| the three new tests on written knowledge | pass | pass |
+| "uncharged" written before the element is known | fails with `[7, 8]` | fails with `[7, 8]` |
+
+The 24 failures: 15 mirror images, 2 symmetry-class tests, alanine, but-2-ene, the water dimer, energy, the remainder of an ester group, the lone silicon atom under `OCTET` (true of it: its shell is not full), and the new limit above.
+
+What changed in substance: nothing is passed with a question any more. The radical and the single atom are no longer "rejected by the notation"; they are records of which one piece of knowledge ("every shell is full") is false.

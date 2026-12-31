@@ -76,13 +76,16 @@ The reverse of a split is a **merge**: forgetting the difference between two col
 
 Both operations only shrink the set of possibilities, so a statement true of a coarse record is true of every refinement of it.
 
-## Hypotheses are named and separate
+## What limits an unknown value
 
-Nothing chemical is built into the type. Two hypotheses are provided and are passed explicitly wherever they are used:
+Something known completely needs no rule: an ion, a radical and a neutral molecule are written in the same way and differ in the numbers on the diagonal. Rules matter only where a value is a parameter, and then they are **constraints of the record**, each with its reason. No rule is switched on with a question; every question is asked of the record alone.
 
-- `OCTET`: four pairs around an atom of C, N, O or F, one around H, a range for B, P, S. Not a law; it rejects radicals.
-- `NEUTRAL_ATOMS`: no atom carries a charge. Together with `OCTET` it says what the textbook number of bonds per element says.
-- `BOND_AT_MOST_3`: two atoms share at most three pairs and an atom keeps at most four, so nothing is shared with an empty column.
+`site.knowing(...)` writes such constraints for four common statements:
+
+- `PLACES`: an atom has no more pairs around it than its shell has places (one for H, four for C, N, O, F). The one statement that is a law.
+- `OCTET`: every shell is full. Knowledge about a site; false of radicals.
+- `NEUTRAL_ATOMS`: no atom carries a charge. Knowledge about a site; false of ions. With `OCTET` it gives the textbook number of bonds per element.
+- `BOND_AT_MOST_3`: two atoms share at most three pairs and an atom keeps at most four.
 
 ## What the type does not hold
 
@@ -96,7 +99,7 @@ The atoms of the molecule outside the site are the group R; a bond that leaves t
 
 ## Tests
 
-The design has gone through three rounds. In each, the tests were written and committed **before** the implementation, together with predictions in `tests/PREDICTIONS.md` of which tests would pass. They come from two sources:
+The design has gone through four rounds. In each, the tests were written and committed **before** the implementation, together with predictions in `tests/PREDICTIONS.md` of which tests would pass. They come from two sources:
 
 - **Textbook facts** (`tests/test_textbook.py`, `tests/test_beyond.py`): statements of general chemistry written down first, then asked of the type. `test_beyond.py` holds facts the type is known not to express; they are ordinary tests, not marked as expected failures, so that a red line stays red.
 - **Real compounds** (`tests/test_chebi.py`): a random sample of ChEBI entries (fixed seed, list frozen in `tests/chebi_sample.json`), where the reference values are computed by RDKit, an independent program, and not by the author of the tests.

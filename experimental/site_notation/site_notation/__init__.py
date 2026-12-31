@@ -5,7 +5,8 @@ parameters and linear constraints. Every count and every cell is a number or an 
 Letters in an expression are of two kinds: parameters (what is not known and could be found out;
 they have bounds and constraints) and formal symbols (a share between 0 and 1 that is not a
 quantity of the notation; exact knowledge). Nothing chemical is built in except the number of
-outer electrons of an element; hypotheses are passed by name.
+outer electrons of an element. What limits an unknown value is written into the record as
+constraints (`Site.knowing`); every question is asked of the record alone.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 __all__ = ["ALL", "Affine", "aff", "Type", "Column", "Param", "Constraint", "Site",
-           "OCTET", "NEUTRAL_ATOMS", "BOND_AT_MOST_3", "OUTER_ELECTRONS"]
+           "PLACES", "OCTET", "NEUTRAL_ATOMS", "BOND_AT_MOST_3", "OUTER_ELECTRONS"]
 
 # Outer electrons a neutral atom brings (its group in the periodic table). A fact about elements,
 # used to derive charge; which electrons count as outer is the usual convention.
@@ -193,10 +194,13 @@ class Constraint:
         return Affine(-self.value, dict(self.terms))
 
 
-# ---------------------------------------------------------------- hypotheses
+# ---------------------------------------------------------------- writers of constraints
+#
+# Each of these turns one statement about a site into linear conditions on its cells. `Site.knowing`
+# writes them into the record as ordinary constraints. They are not part of the type.
 
 class Hypothesis:
-    name = "hypothesis"
+    name = "knowledge"
 
     def conditions(self, site):
         """A list of (affine expression, rel) read as: expression rel 0."""
@@ -230,6 +234,23 @@ class _Octet(Hypothesis):
                 # inside a group a kept pair is a lone pair (counted once) or a bond (counted for two atoms)
                 out.append((shared + kept - hi * n, "<="))
                 out.append((shared + 2 * kept - lo * n, ">="))
+        return out
+
+
+class _Places(Hypothesis):
+    """An atom has no more pairs around it than its shell has places: one for H, four for C, N, O, F;
+    the upper end of the range for the elements where the number is disputed. The one condition here
+    that is a law and not knowledge about a particular site."""
+    name = "PLACES"
+
+    def conditions(self, site):
+        out = []
+        for i, col in enumerate(site.columns):
+            ps = col.protons()
+            if ps is None or any(p not in _Octet.table for p in ps):
+                continue
+            hi = max(_Octet.table[p][1] for p in ps)
+            out.append((site.shared_by(i) + site.cell(i, i) - hi * _A(col.count), "<="))
         return out
 
 
@@ -276,6 +297,7 @@ class _BondAtMost3(Hypothesis):
         return out
 
 
+PLACES = _Places()
 OCTET = _Octet()
 NEUTRAL_ATOMS = _NeutralAtoms()
 BOND_AT_MOST_3 = _BondAtMost3()
@@ -426,7 +448,18 @@ class Site:
 
     # ---- the set of admissible parameter values
 
-    def _conditions(self, hypotheses=()):
+    def knowing(self, *facts):
+        """The record with what is known written into it: each condition of each fact becomes a
+        constraint, with the fact's name as its reason. The conditions are computed from the columns
+        as they are now; a column narrowed afterwards does not tighten them."""
+        new = []
+        for f in facts:
+            for expr, rel in f.conditions(self):
+                e = _A(expr)
+                new.append(Constraint({k: c for k, c in e.terms.items() if c}, rel, -e.const, f.name))
+        return self._like(constraints=self.constraints + new)
+
+    def _conditions(self):
         conds = [(c.expr(), c.rel) for c in self.constraints]
         n = len(self.columns)
         for i in range(n):
@@ -435,18 +468,16 @@ class Site:
                 conds.append((self.cell(i, j), ">="))
                 if self.count(i) == Affine(0) or self.count(j) == Affine(0):
                     conds.append((self.cell(i, j), "=="))
-        for h in hypotheses:
-            conds.extend(h.conditions(self))
         return conds
 
-    def _solve(self, objective, hypotheses=(), extra=()):
+    def _solve(self, objective, extra=()):
         """Minimum of an affine objective over the admissible set.
         Returns None when the set is empty, -inf when unbounded below, else the minimum."""
         names = sorted(self.parameters)
         whole = [self.parameters[k].whole for k in names]
         lo = [(-INF if self.parameters[k].min is None else self.parameters[k].min) for k in names]
         hi = [(INF if self.parameters[k].max is None else self.parameters[k].max) for k in names]
-        conds = list(self._conditions(hypotheses)) + list(extra)
+        conds = list(self._conditions()) + list(extra)
         # a count that is an expression must itself be whole: one auxiliary whole variable per such count
         aux = []
         for i in range(len(self.columns)):
@@ -509,12 +540,12 @@ class Site:
             return res.fun + obj.const
         return -INF
 
-    def is_possible(self, hypotheses=()):
+    def is_possible(self):
         """Is there at least one admissible assignment of the parameters, and can the record be one molecule?
         The second part is a necessary check only: the cells that can be positive must join all columns."""
         if self.problems():
             return False
-        if self._solve(Affine(0), hypotheses) is None:
+        if self._solve(Affine(0)) is None:
             return False
         can = {}
 
@@ -525,30 +556,30 @@ class Site:
                 if c.is_number():
                     can[key] = c.const > 0
                 else:
-                    top = self._solve(-c, hypotheses)
+                    top = self._solve(-c)
                     can[key] = top is not None and -top > TOL
             return can[key]
 
         return self._pieces(can_be_bonded) <= 1
 
-    def bounds(self, expr, hypotheses=(), extra=()):
-        lo = self._solve(_A(expr), hypotheses, extra)
+    def bounds(self, expr, extra=()):
+        lo = self._solve(_A(expr), extra)
         if lo is None:
-            raise ValueError("the site admits nothing under these hypotheses")
-        hi = self._solve(-_A(expr), hypotheses, extra)
+            raise ValueError("the site admits nothing")
+        hi = self._solve(-_A(expr), extra)
         return (_clean(lo), _clean(-hi))
 
-    def count_bounds(self, i, hypotheses=()):
-        return self.bounds(self.count(i), hypotheses)
+    def count_bounds(self, i):
+        return self.bounds(self.count(i))
 
-    def cell_bounds(self, i, j, hypotheses=()):
-        return self.bounds(self.cell(i, j), hypotheses)
+    def cell_bounds(self, i, j):
+        return self.bounds(self.cell(i, j))
 
-    def total_pairs_bounds(self, hypotheses=()):
-        return self.bounds(self.total_pairs(), hypotheses)
+    def total_pairs_bounds(self):
+        return self.bounds(self.total_pairs())
 
-    def shared_pairs_bounds(self, hypotheses=()):
-        return self.bounds(self.shared_pairs(), hypotheses)
+    def shared_pairs_bounds(self):
+        return self.bounds(self.shared_pairs())
 
     def admits(self, **vals):
         extra = [(Affine(-v, {k: 1}), "==") for k, v in vals.items()]
@@ -560,7 +591,7 @@ class Site:
                 return False
             if p.whole and abs(v - round(v)) > TOL:
                 return False
-        return self._solve(Affine(0), (), extra) is not None
+        return self._solve(Affine(0), extra) is not None
 
     def at(self, **vals):
         """The site with these parameters given their values."""
@@ -672,7 +703,7 @@ class Site:
             out[p] = out.get(p, 0) + int(round(c.const))
         return out
 
-    def mass_number_bounds(self, hypotheses=()):
+    def mass_number_bounds(self):
         lo = hi = 0
         for i, col in enumerate(self.columns):
             c = self.count(i)
@@ -688,7 +719,7 @@ class Site:
             hi += int(round(c.const)) * b
         return (lo, hi)
 
-    def possible_elements(self, i, hypotheses=()):
+    def possible_elements(self, i):
         """The proton numbers that column i can have, given everything else."""
         col = self.columns[i]
         ps = col.protons()
@@ -700,7 +731,7 @@ class Site:
                 types = [Type(p, (0, 400))]
             else:
                 types = [Type(p, t.neutrons) for t in col.types if t.p_range()[0] <= p <= t.p_range()[1]]
-            if self.narrow_types(i, types).is_possible(hypotheses):
+            if self.narrow_types(i, types).is_possible():
                 out.append(p)
         return out
 
@@ -773,7 +804,7 @@ class Site:
 
     # ---- all whole-number points
 
-    def solutions(self, hypotheses=(), up_to_renaming=True, limit=100000):
+    def solutions(self, up_to_renaming=True, limit=100000):
         """Every exact site the record admits, when all parameters are whole and bounded."""
         names = sorted(self.parameters)
         for k in names:
@@ -789,16 +820,16 @@ class Site:
                 found.append(dict(fixed))
                 return
             k = names[t]
-            lo = self._solve(Affine(0, {k: 1}), hypotheses, extra)
+            lo = self._solve(Affine(0, {k: 1}), extra)
             if lo is None:
                 return
-            hi = -self._solve(Affine(0, {k: -1}), hypotheses, extra)
+            hi = -self._solve(Affine(0, {k: -1}), extra)
             if lo == -INF or hi == INF:
                 raise ValueError(f"parameter {k} is not bounded")
             for v in range(int(round(lo)), int(round(hi)) + 1):
                 fixed[k] = v
                 if v in (int(round(lo)), int(round(hi))) or \
-                        self._solve(Affine(0), hypotheses, extra + [(Affine(-v, {k: 1}), "==")]) is not None:
+                        self._solve(Affine(0), extra + [(Affine(-v, {k: 1}), "==")]) is not None:
                     go(t + 1, fixed)
                 del fixed[k]
 

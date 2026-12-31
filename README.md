@@ -2,6 +2,8 @@
 
 **Statements open for a proof:** [project board](https://github.com/users/BogdanDidenko/projects/4) · [how to take one](CONTRIBUTING.md)
 
+**Preprint:** Didenko B. 2026, bioRxiv, [doi:10.64898/2026.12.27.777006](https://doi.org/10.64898/2026.12.27.777006) · [how to cite](#how-to-cite)
+
 BioCore (`biocore-lean`) is an open library for the Lean 4 proof assistant (theorem prover), built on Mathlib, for the part of biology and biochemistry that follows from physical law: conservation of chemical elements and charge, the direction of reactions under the second law, and Gibbs energy and enthalpy as functions of state. It applies them to metabolic networks, published equilibrium constants and the reactions of the Rhea database. It does not cover genes, the genetic code, regulation, kinetics or protein function; [Lean for biology: which library covers what](docs/lean-for-biology.md) says where to look for those.
 
 **Try it on a network of your own:** [`tools/find_witness.py`](docs/witnesses.md) takes a reaction network and a question as JSON and prints the verdict, "possible" with a witness or "impossible" with a certificate, as Lean text that the kernel checks.
@@ -158,6 +160,18 @@ Copyright 2026 Bogdan Didenko.
 
 ## How to cite
 
-Didenko B. 2026 BioCore: a Lean library that turns published biochemical data into checkable impossibility statements. Manuscript submitted for publication. https://github.com/BogdanDidenko/biocore-lean
+Didenko B. 2026 BioCore: a Lean library that turns published biochemical data into checkable impossibility statements. *bioRxiv* 2026.12.27.777006 (preprint). [doi:10.64898/2026.12.27.777006](https://doi.org/10.64898/2026.12.27.777006)
 
-The file `CITATION.cff` holds the same entry in machine-readable form; GitHub shows it under "Cite this repository". It will be updated with the DOI of the preprint and of the journal article when they are available. The manuscript is in `paper/`: the journal layout in `paper/submission/` and a plain preprint layout in `paper/preprint/`.
+```bibtex
+@article{Didenko2026BioCore,
+  author  = {Didenko, Bohdan},
+  title   = {{BioCore}: a {Lean} library that turns published biochemical data into checkable impossibility statements},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.12.27.777006},
+  url     = {https://www.biorxiv.org/content/10.64898/2026.12.27.777006v1},
+  note    = {Preprint}
+}
+```
+
+The preprint describes the library as it was at the tag `paper-v1`. The file `CITATION.cff` holds the same entry in machine-readable form; GitHub shows it under "Cite this repository". It will be updated with the journal article when it is published. The manuscript is in `paper/`: the journal layout in `paper/submission/` and a plain preprint layout in `paper/preprint/`.

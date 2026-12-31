@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use BioCore, please cite the article below. The entry will be updated with the DOI of the preprint and of the journal article when they are available."
+message: "If you use BioCore, please cite the preprint below. The entry will be updated with the journal article when it is published."
 title: "BioCore: a Lean library of kernel-checked statements on conservation, direction and state functions in biochemistry"
 type: software
 authors:
@@ -10,13 +10,16 @@ authors:
 repository-code: "https://github.com/BogdanDidenko/biocore-lean"
 license: Apache-2.0
 preferred-citation:
-  type: unpublished
+  type: article
   title: "BioCore: a Lean library that turns published biochemical data into checkable impossibility statements"
   authors:
     - family-names: Didenko
       given-names: Bohdan
       orcid: "https://orcid.org/0009-0001-9930-3065"
       affiliation: "Lviv Polytechnic National University"
+  journal: "bioRxiv"
   year: 2026
-  notes: "Manuscript submitted for publication."
-  url: "https://github.com/BogdanDidenko/biocore-lean"
+  month: 12
+  doi: "10.64898/2026.12.27.777006"
+  url: "https://www.biorxiv.org/content/10.64898/2026.12.27.777006v1"
+  notes: "Preprint."

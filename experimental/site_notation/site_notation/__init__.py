@@ -1,8 +1,11 @@
 """Site notation: a draft data type. See ../README.md.
 
-A site is a list of columns, a square matrix of bonds over them, and one shared list of
-parameters and linear constraints. Every count and every cell is a number or an affine
-expression in the parameters. Nothing chemical is built in; hypotheses are passed by name.
+A site is a list of columns, a square matrix of electron pairs over them, and one shared list of
+parameters and linear constraints. Every count and every cell is a number or an expression.
+Letters in an expression are of two kinds: parameters (what is not known and could be found out;
+they have bounds and constraints) and formal symbols (a share between 0 and 1 that is not a
+quantity of the notation; exact knowledge). Nothing chemical is built in except the number of
+outer electrons of an element; hypotheses are passed by name.
 """
 from __future__ import annotations
 
@@ -14,7 +17,12 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 __all__ = ["ALL", "Affine", "aff", "Type", "Column", "Param", "Constraint", "Site",
-           "STANDARD_VALENCES", "BOND_AT_MOST_3"]
+           "OCTET", "NEUTRAL_ATOMS", "BOND_AT_MOST_3", "OUTER_ELECTRONS"]
+
+# Outer electrons a neutral atom brings (its group in the periodic table). A fact about elements,
+# used to derive charge; which electrons count as outer is the usual convention.
+OUTER_ELECTRONS = {1: 1, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7, 11: 1, 12: 2, 14: 4, 15: 5, 16: 6, 17: 7,
+                   19: 1, 20: 2, 22: 4, 26: 8, 27: 9, 29: 11, 30: 12, 33: 5, 34: 6, 35: 7, 53: 7}
 
 TOL = 1e-7
 INF = float("inf")
@@ -45,6 +53,16 @@ class Affine:
             else:
                 terms[k] = c
         return Affine(const, terms)
+
+    def replace(self, smap):
+        """Replace letters by expressions: `smap` maps a name to an Affine."""
+        out = Affine(self.const)
+        for k, c in self.terms.items():
+            out = out + (c * smap[k] if k in smap else Affine(0, {k: c}))
+        return out
+
+    def key(self):
+        return (self.const, tuple(sorted(self.terms.items())))
 
     def __add__(self, other):
         o = _A(other)
@@ -188,11 +206,13 @@ class Hypothesis:
         return self.name
 
 
-class _StandardValences(Hypothesis):
-    """The textbook number of bonds of an atom. Not a law; it has well-known exceptions."""
-    name = "STANDARD_VALENCES"
-    table = {1: (1,), 5: (3,), 6: (4,), 7: (3,), 8: (2,), 9: (1,), 14: (4,),
-             15: (3, 5), 16: (2, 4, 6), 17: (1,), 35: (1,), 53: (1,)}
+class _Octet(Hypothesis):
+    """The octet rule: the number of pairs around an atom, counting the pairs it shares and the pairs
+    it keeps. Four for C, N, O, F and the halogens, one for H; a range for B, P, S, As, Se, which
+    are commonly drawn with fewer or more. A textbook rule, not a law."""
+    name = "OCTET"
+    table = {1: (1, 1), 5: (3, 4), 6: (4, 4), 7: (4, 4), 8: (4, 4), 9: (4, 4), 14: (4, 4),
+             15: (4, 5), 16: (4, 6), 17: (4, 4), 33: (4, 5), 34: (4, 6), 35: (4, 4), 53: (4, 4)}
 
     def conditions(self, site):
         out = []
@@ -200,19 +220,43 @@ class _StandardValences(Hypothesis):
             ps = col.protons()
             if ps is None or any(p not in self.table for p in ps):
                 continue
-            vals = sorted({v for p in ps for v in self.table[p]})
-            total = site.row_total(i)
-            n = _A(col.count)
-            if len(vals) == 1:
-                out.append((total - vals[0] * n, "=="))
+            lo = min(self.table[p][0] for p in ps)
+            hi = max(self.table[p][1] for p in ps)
+            shared, kept, n = site.shared_by(i), site.cell(i, i), _A(col.count)
+            if n == Affine(1):
+                out.append((shared + kept - lo, ">="))
+                out.append((shared + kept - hi, "<="))
             else:
-                out.append((total - vals[0] * n, ">="))
-                out.append((total - vals[-1] * n, "<="))
+                # inside a group a kept pair is a lone pair (counted once) or a bond (counted for two atoms)
+                out.append((shared + kept - hi * n, "<="))
+                out.append((shared + 2 * kept - lo * n, ">="))
+        return out
+
+
+class _NeutralAtoms(Hypothesis):
+    """No column carries a charge: the electrons assigned to it are the outer electrons its atoms bring."""
+    name = "NEUTRAL_ATOMS"
+
+    def conditions(self, site):
+        out = []
+        for i, col in enumerate(site.columns):
+            ps = col.protons()
+            if ps is None or any(p not in OUTER_ELECTRONS for p in ps):
+                continue
+            lo = min(OUTER_ELECTRONS[p] for p in ps)
+            hi = max(OUTER_ELECTRONS[p] for p in ps)
+            assigned, n = 2 * site.cell(i, i) + site.shared_by(i), _A(col.count)
+            if lo == hi:
+                out.append((assigned - lo * n, "=="))
+            else:
+                out.append((assigned - lo * n, ">="))
+                out.append((assigned - hi * n, "<="))
         return out
 
 
 class _BondAtMost3(Hypothesis):
-    """Between two atoms the bond is at most 3; so no bond goes into an empty column."""
+    """Two atoms share at most three pairs, and an atom keeps at most four; so nothing is shared
+    with an empty column."""
     name = "BOND_AT_MOST_3"
 
     def conditions(self, site):
@@ -222,7 +266,7 @@ class _BondAtMost3(Hypothesis):
             ci = _A(site.columns[i].count)
             if ci.is_number():
                 c = ci.const
-                out.append((site.cell(i, i) - 3 * c * (c - 1) / 2, "<="))
+                out.append((site.cell(i, i) - (3 * c * (c - 1) / 2 + 4 * c), "<="))
             for j in range(i + 1, n):
                 cj = _A(site.columns[j].count)
                 if ci.is_number():
@@ -232,18 +276,27 @@ class _BondAtMost3(Hypothesis):
         return out
 
 
-STANDARD_VALENCES = _StandardValences()
+OCTET = _Octet()
+NEUTRAL_ATOMS = _NeutralAtoms()
 BOND_AT_MOST_3 = _BondAtMost3()
 
 
 # ---------------------------------------------------------------- the site
 
 class Site:
-    def __init__(self, columns, bonds, parameters=None, constraints=None):
+    def __init__(self, columns, bonds, parameters=None, constraints=None, symbols=None):
         self.columns = list(columns)
         self.bonds = [[_plain(x) for x in row] for row in bonds]
         self.parameters = dict(parameters or {})
         self.constraints = list(constraints or [])
+        self.symbols = set(symbols or ())
+
+    def _like(self, columns=None, bonds=None, parameters=None, constraints=None):
+        return Site(self.columns if columns is None else columns,
+                    self.bonds if bonds is None else bonds,
+                    self.parameters if parameters is None else parameters,
+                    self.constraints if constraints is None else constraints,
+                    self.symbols)
 
     # ---- reading
 
@@ -253,29 +306,66 @@ class Site:
     def count(self, i):
         return _A(self.columns[i].count)
 
-    def row_total(self, i):
-        """All bond ends at the atoms of column i: bonds to other columns, plus twice the bonds inside."""
-        t = 2 * self.cell(i, i)
+    def shared_by(self, i):
+        """The pairs column i shares with all other columns."""
+        t = Affine(0)
         for j in range(len(self.columns)):
             if j != i:
                 t = t + self.cell(i, j)
         return t
 
-    def total_bonds(self):
+    def total_pairs(self):
         n = len(self.columns)
         t = Affine(0)
         for i in range(n):
-            t = t + self.cell(i, i)
+            for j in range(i, n):
+                t = t + self.cell(i, j)
+        return t
+
+    def shared_pairs(self):
+        n = len(self.columns)
+        t = Affine(0)
+        for i in range(n):
             for j in range(i + 1, n):
                 t = t + self.cell(i, j)
         return t
+
+    def column_charge(self, i):
+        """The charge the usual bookkeeping gives column i: the outer electrons its atoms bring, less
+        the pairs it keeps (two electrons each) and the pairs it shares (one electron each)."""
+        ps = self.columns[i].protons()
+        if ps is None or len(ps) != 1 or next(iter(ps)) not in OUTER_ELECTRONS:
+            raise ValueError(f"column {i}: the outer electrons of its atoms are not known")
+        outer = OUTER_ELECTRONS[next(iter(ps))]
+        return _plain(outer * self.count(i) - 2 * self.cell(i, i) - self.shared_by(i))
+
+    def charge(self):
+        """The charge of everything written, as it follows from the record."""
+        q = Affine(0)
+        for i in range(len(self.columns)):
+            if self.count(i) != Affine(0):
+                q = q + self.column_charge(i)
+        return _plain(q)
 
     def value(self, x, vals):
         return _A(x).value(vals)
 
     def is_exact(self):
-        return (all(self.count(i).is_number() for i in range(len(self.columns)))
-                and all(_A(x).is_number() for row in self.bonds for x in row))
+        """No parameter appears: the record is one picture. Formal symbols may appear."""
+        return not (self._letters() & set(self.parameters))
+
+    def _letters(self):
+        used = set()
+        for i in range(len(self.columns)):
+            used.update(self.count(i).terms)
+            for j in range(len(self.columns)):
+                used.update(self.cell(i, j).terms)
+        return used
+
+    def _least(self, x):
+        """Least value of an expression without parameters, over its symbols (each between 0 and 1)."""
+        x = _A(x)
+        return x.const + sum(min(c, 0) for c in x.terms.values())
 
     # ---- well-formedness of what is written exactly
 
@@ -283,9 +373,14 @@ class Site:
         out = []
         n = len(self.columns)
         if len(self.bonds) != n or any(len(r) != n for r in self.bonds):
-            return ["the matrix of bonds is not square over the columns"]
+            return ["the matrix is not square over the columns"]
+        both = self.symbols & set(self.parameters)
+        if both:
+            out.append(f"{sorted(both)} declared both as parameter and as formal symbol")
         for i in range(n):
             c = self.count(i)
+            if set(c.terms) & self.symbols:
+                out.append(f"column {i}: a count cannot contain a formal symbol")
             if c.is_number():
                 if c.const < 0 or abs(c.const - round(c.const)) > TOL:
                     out.append(f"column {i}: the count {c.const} is not a whole number from 0 up")
@@ -293,15 +388,13 @@ class Site:
                 a, b = self.cell(i, j), self.cell(j, i)
                 if a != b:
                     out.append(f"cells ({i},{j}) and ({j},{i}) differ")
-                if a.is_number() and a.const < 0:
-                    out.append(f"cell ({i},{j}) is negative")
+                if not (set(a.terms) & set(self.parameters)) and self._least(a) < -TOL:
+                    out.append(f"cell ({i},{j}) can be negative")
                 if c.is_number() and c.const == 0 and a != Affine(0):
                     out.append(f"column {i} is empty but cell ({i},{j}) is not zero")
-            if c.is_number() and c.const == 1 and self.cell(i, i) != Affine(0):
-                out.append(f"column {i} is one atom but has bonds inside it")
-        for name in self._used_parameters():
-            if name not in self.parameters:
-                out.append(f"parameter {name} is used but not declared")
+        for name in self._used_names():
+            if name not in self.parameters and name not in self.symbols:
+                out.append(f"letter {name} is used but declared neither as parameter nor as formal symbol")
         if not out and self._pieces(lambda i, j: self.cell(i, j) != Affine(0)) > 1:
             out.append("the atoms fall into separate pieces: a site belongs to one molecule")
         return out
@@ -325,12 +418,8 @@ class Site:
                         stack.append(j)
         return pieces
 
-    def _used_parameters(self):
-        used = set()
-        for i in range(len(self.columns)):
-            used.update(self.count(i).terms)
-            for j in range(len(self.columns)):
-                used.update(self.cell(i, j).terms)
+    def _used_names(self):
+        used = self._letters()
         for c in self.constraints:
             used.update(c.terms)
         return used
@@ -369,6 +458,13 @@ class Site:
         rows, lbs, ubs = [], [], []
 
         def add(expr, rel, auxcol=None):
+            # a condition with formal symbols must hold for every value of them between 0 and 1
+            sym = [c for k, c in expr.terms.items() if k in self.symbols]
+            if sym:
+                if rel == "==":
+                    return False
+                shift = sum(min(c, 0) for c in sym) if rel == ">=" else sum(max(c, 0) for c in sym)
+                expr = Affine(expr.const + shift, {k: c for k, c in expr.terms.items() if k not in self.symbols})
             row = np.zeros(nv)
             for k, c in expr.terms.items():
                 row[idx[k]] += c
@@ -393,6 +489,8 @@ class Site:
         for t, c in enumerate(aux):
             add(c, "==", auxcol=len(names) + t)
         obj = _A(objective)
+        low = sum(min(c, 0) for k, c in obj.terms.items() if k in self.symbols)
+        obj = Affine(obj.const + low, {k: c for k, c in obj.terms.items() if k not in self.symbols})
         if nv == 0:
             return obj.const
         cvec = np.zeros(nv)
@@ -446,8 +544,11 @@ class Site:
     def cell_bounds(self, i, j, hypotheses=()):
         return self.bounds(self.cell(i, j), hypotheses)
 
-    def total_bonds_bounds(self, hypotheses=()):
-        return self.bounds(self.total_bonds(), hypotheses)
+    def total_pairs_bounds(self, hypotheses=()):
+        return self.bounds(self.total_pairs(), hypotheses)
+
+    def shared_pairs_bounds(self, hypotheses=()):
+        return self.bounds(self.shared_pairs(), hypotheses)
 
     def admits(self, **vals):
         extra = [(Affine(-v, {k: 1}), "==") for k, v in vals.items()]
@@ -473,17 +574,17 @@ class Site:
             e = Affine(0, c.terms).substitute(vals)
             if e.terms:
                 cons.append(Constraint(dict(e.terms), c.rel, c.value - e.const, c.because))
-        return Site(cols, bonds, params, cons)
+        return Site(cols, bonds, params, cons, self.symbols)
 
     # ---- the two operations, and merge
 
     def narrow(self, constraint):
-        return Site(self.columns, self.bonds, self.parameters, self.constraints + [constraint])
+        return self._like(constraints=self.constraints + [constraint])
 
     def narrow_types(self, i, types):
         cols = list(self.columns)
         cols[i] = Column(types, cols[i].count)
-        return Site(cols, self.bonds, self.parameters, self.constraints)
+        return self._like(columns=cols)
 
     def merge(self, i, j):
         """Forget the difference between columns i and j. The merged column stays at the place of i."""
@@ -516,7 +617,7 @@ class Site:
                     v = self.cell(r, c)
                 row.append(_plain(v))
             m.append(row)
-        return Site(new_cols, m, self.parameters, self.constraints)
+        return self._like(columns=new_cols, bonds=m)
 
     def by_type(self):
         """Merge the columns of one type: one column per type."""
@@ -551,7 +652,7 @@ class Site:
         m[i][n] = m[n][i] = _plain(_A(part_with_rest))
         params = dict(self.parameters)
         params.update(new_parameters or {})
-        return Site(cols, m, params, self.constraints)
+        return self._like(columns=cols, bonds=m, parameters=params)
 
     # ---- what follows from an exact record
 
@@ -592,7 +693,7 @@ class Site:
         col = self.columns[i]
         ps = col.protons()
         if ps is None:
-            ps = set(STANDARD_VALENCES.table)
+            ps = set(OCTET.table)
         out = []
         for p in sorted(ps):
             if col.types is ALL:
@@ -603,41 +704,72 @@ class Site:
                 out.append(p)
         return out
 
-    def charge(self):
-        raise NotImplementedError("the draft type has no charge")
-
     # ---- sameness up to renumbering (exact records only)
 
-    def _view(self):
+    def _view(self, smap=None):
         if not self.is_exact():
-            raise ValueError("only an exact site can be compared up to renumbering")
+            raise ValueError("only a site without parameters can be compared up to renumbering")
         keep = [i for i in range(len(self.columns)) if self.count(i).const != 0]
         labels = [(self.columns[i].type_key(), self.count(i).const) for i in keep]
-        mat = [[self.cell(i, j).const for j in keep] for i in keep]
+        cell = (lambda i, j: self.cell(i, j)) if not smap else (lambda i, j: self.cell(i, j).replace(smap))
+        mat = [[cell(i, j).key() for j in keep] for i in keep]
         return labels, mat
 
+    def _symbol_maps(self, other):
+        """Ways to read this record's formal symbols as the other's: a matching of the symbols, each
+        taken as it is or as its complement (t or 1 - t)."""
+        a, b = sorted(self.symbols & self._letters()), sorted(other.symbols & other._letters())
+        if len(a) != len(b):
+            return
+        for perm in itertools.permutations(b):
+            for flips in itertools.product((False, True), repeat=len(a)):
+                yield {s: (Affine(1, {t: -1}) if f else Affine(0, {t: 1})) for s, t, f in zip(a, perm, flips)}
+
+    def _self_maps(self):
+        """Renumberings of the columns that leave the record unchanged, up to a reading of the symbols."""
+        lb, mb = self._view()
+        found = set()
+        for smap in self._symbol_maps(self):
+            la, ma = self._view(smap)
+            n = len(la)
+            col = _refine(la + lb, [ma[i] + [_ZERO] * n for i in range(n)] + [[_ZERO] * n + mb[i] for i in range(n)])
+            ca, cb = col[:n], col[n:]
+            if sorted(ca) == sorted(cb):
+                found.update(_maps(la, ma, lb, mb, ca, cb))
+        return found
+
     def classes(self):
-        labels, mat = self._view()
-        return len(set(_refine(labels, mat)))
+        if not (self.symbols & self._letters()):
+            labels, mat = self._view()
+            return len(set(_refine(labels, mat)))
+        maps = self._self_maps()
+        n = len(self._view()[0])
+        root = list(range(n))
+
+        def find(x):
+            while root[x] != x:
+                x = root[x]
+            return x
+        for m in maps:
+            for i, j in enumerate(m):
+                root[find(i)] = find(j)
+        return len({find(i) for i in range(n)})
 
     def renamings(self):
-        labels, mat = self._view()
-        return _count_maps(labels, mat, labels, mat, _refine(labels, mat), None, count_all=True)
+        return len(self._self_maps())
 
     def same_as(self, other):
-        la, ma = self._view()
         lb, mb = other._view()
-        if len(la) != len(lb):
-            return False
-        n = len(la)
-        # refine both together so that the colours are comparable
-        labels = la + lb
-        mat = [ma[i] + [0] * n for i in range(n)] + [[0] * n + mb[i] for i in range(n)]
-        col = _refine(labels, mat)
-        ca, cb = col[:n], col[n:]
-        if sorted(ca) != sorted(cb):
-            return False
-        return _count_maps(la, ma, lb, mb, ca, cb, count_all=False) > 0
+        for smap in self._symbol_maps(other):
+            la, ma = self._view(smap)
+            if len(la) != len(lb):
+                return False
+            n = len(la)
+            col = _refine(la + lb, [ma[i] + [_ZERO] * n for i in range(n)] + [[_ZERO] * n + mb[i] for i in range(n)])
+            ca, cb = col[:n], col[n:]
+            if sorted(ca) == sorted(cb) and next(_maps(la, ma, lb, mb, ca, cb), None) is not None:
+                return True
+        return False
 
     # ---- all whole-number points
 
@@ -695,6 +827,9 @@ def _clean(x):
     return int(r) if abs(x - r) < 1e-6 else round(x, 9)
 
 
+_ZERO = Affine(0).key()
+
+
 def _refine(labels, mat):
     """Colour refinement: columns get the same colour while nothing written about them differs."""
     n = len(labels)
@@ -703,28 +838,24 @@ def _refine(labels, mat):
     while True:
         sig = []
         for i in range(n):
-            neigh = sorted((mat[i][j], col[j]) for j in range(n) if j != i and mat[i][j] != 0)
+            neigh = sorted((mat[i][j], col[j]) for j in range(n) if j != i and mat[i][j] != _ZERO)
             sig.append((col[i], mat[i][i], tuple(neigh)))
         ids = {}
-        new = [ids.setdefault(s, len(ids)) for s in sig]
+        new = [ids.setdefault(x, len(ids)) for x in sig]
         if len(set(new)) == len(set(col)):
             return new
         col = new
 
 
-def _count_maps(la, ma, lb, mb, ca, cb, count_all):
-    """Renumberings that carry record a onto record b (cb None: b is a itself)."""
+def _maps(la, ma, lb, mb, ca, cb):
+    """Every renumbering that carries record a onto record b, as a tuple: column i goes to tuple[i]."""
     n = len(la)
-    if cb is None:
-        cb = ca
-    order = sorted(range(n), key=lambda i: (sum(1 for x in ca if x == ca[i]), -sum(1 for v in ma[i] if v != 0)))
+    order = sorted(range(n), key=lambda i: (sum(1 for x in ca if x == ca[i]), -sum(1 for v in ma[i] if v != _ZERO)))
     image, used = {}, set()
-    total = 0
 
     def go(t):
-        nonlocal total
         if t == n:
-            total += 1
+            yield tuple(image[i] for i in range(n))
             return
         i = order[t]
         for j in range(n):
@@ -733,11 +864,8 @@ def _count_maps(la, ma, lb, mb, ca, cb, count_all):
             if all(ma[i][k] == mb[j][image[k]] for k in image):
                 image[i] = j
                 used.add(j)
-                go(t + 1)
+                yield from go(t + 1)
                 del image[i]
                 used.discard(j)
-                if total and not count_all:
-                    return
 
-    go(0)
-    return total
+    yield from go(0)

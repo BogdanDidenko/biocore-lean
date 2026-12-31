@@ -1,7 +1,7 @@
 """From a structure in a chemical file format to an exact site. Needs RDKit."""
 from rdkit import Chem
 
-from . import Column, Site, Type
+from . import OUTER_ELECTRONS, Column, Site, Type
 
 # neutrons of the most common isotope, written by hand (not taken from RDKit)
 COMMON_NEUTRONS = {
@@ -11,8 +11,9 @@ COMMON_NEUTRONS = {
 
 
 def from_smiles(smiles, kekulize=True):
-    """Every atom, hydrogens included, as a column of one atom; every bond as a cell.
-    With `kekulize` an aromatic ring is written with alternating single and double bonds,
+    """Every atom, hydrogens included, as a column of one atom; every bond as a cell; on the diagonal
+    the pairs the atom keeps, computed from its outer electrons, its formal charge in the file and
+    its bonds. With `kekulize` an aromatic ring is written with alternating single and double bonds,
     otherwise with one and a half on every aromatic bond."""
     mol = Chem.AddHs(Chem.MolFromSmiles(smiles))
     if kekulize:
@@ -29,4 +30,8 @@ def from_smiles(smiles, kekulize=True):
         v = b.GetBondTypeAsDouble()
         v = int(v) if v == int(v) else v
         m[i][j] = m[j][i] = v
+    for a in mol.GetAtoms():
+        i = a.GetIdx()
+        kept = (OUTER_ELECTRONS[a.GetAtomicNum()] - a.GetFormalCharge() - sum(m[i][j] for j in range(n) if j != i)) / 2
+        m[i][i] = int(kept) if kept == int(kept) else kept
     return Site(columns=cols, bonds=m)

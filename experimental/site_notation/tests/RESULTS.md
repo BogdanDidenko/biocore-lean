@@ -83,3 +83,41 @@ Changed in the implementation: a record whose columns fall into separate pieces 
 As predicted, "one molecule" is enforced exactly only for records without parameters and when solutions are listed; the bounds do not take it into account (SPEC.md, section 9).
 
 `test_beyond.py::test_two_waters_joined_by_a_hydrogen_bond_...` still fails, unchanged. Its premise is now outside the type twice over: two waters are two sites, and their contact belongs to the level of interactions.
+
+## Third round, 31 December 2026: electron pairs, the diagonal, formal symbols, charge
+
+Tests and predictions first (commit `9b56f07`, where the suite does not import), implementation after. The implementation was run once; nothing was changed after the run.
+
+319 tests: **295 passed, 24 failed** (second round: 235 of 272 passed, 37 failed).
+
+| File | Tests | Passed | Failed | Predicted to fail |
+|---|---|---|---|---|
+| `test_textbook.py` | 45 | 44 | 1 | 1 |
+| `test_beyond.py` | 6 | 1 | 5 | 5 |
+| `test_operations.py` | 11 | 11 | 0 | 0 |
+| `test_after_first_run.py` | 2 | 2 | 0 | 0 |
+| `test_chebi.py`, element counts, mass numbers, symmetry classes (stereochemistry ignored) | 120 | 120 | 0 | 0 |
+| `test_chebi.py`, symmetry classes, stereochemistry counted | 40 | 38 | 2 | 2 |
+| `test_chebi.py`, octet rule | 40 | 39 | 1 | 2 to 4 |
+| `test_chebi.py`, charge follows from the site | 40 | 40 | 0 | 0 |
+| `test_chebi.py`, mirror image differs | 15 | 0 | 15 | 15 |
+
+What the third round closed:
+
+- **Charge.** For all 40 ChEBI compounds the charge that follows from the matrix is the charge in the database. The eight charged species satisfy the octet rule. Ammonium, hydroxide, hydronium, formate and carbon monoxide are written and checked in `test_textbook.py`; none needs a rule that depends on charge.
+- **From the atoms alone**, the answers of the second round hold under `OCTET` with `NEUTRAL_ATOMS`. Under `OCTET` and total neutrality only, the atoms of CH2O have exactly the three structures derived by hand before the run: formaldehyde, H-C=O-H with charged carbon and oxygen, and C=OH2.
+- **Formal symbols.** Formamide with an unequally smeared pair is a record without parameters; four pairs around each of C, N, O, nine pairs in all and zero charge hold whatever the share; the same record written with the complementary share is recognised as the same site; a record in which the symbol does not cancel around an atom is rejected.
+
+Where the prediction was off: the octet rule rejected only the lone silicon atom; I expected one to three further failures among compounds of P, S, As, Se and Ti, and there were none.
+
+The 24 failures, by what is missing:
+
+| Missing | Failures |
+|---|---|
+| the shape in space (mirror and cis/trans forms) | alanine, but-2-ene, 15 mirror images, 2 symmetry-class tests |
+| weak contacts, and the level of interactions | the water dimer |
+| energy | the energy test |
+| unpaired electrons under a hypothesis | the hydroxyl radical, the lone silicon atom |
+| geometry | the remainder of an ester group |
+
+The whole suite runs in about 30 seconds.

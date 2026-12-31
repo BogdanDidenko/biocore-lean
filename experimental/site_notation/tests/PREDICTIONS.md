@@ -109,3 +109,29 @@ Least sure of:
 - **charge (40): all pass.**
 
 Expected total: about 22 to 26 failures out of 266, against 37 out of 272 in the second round.
+
+## Fourth round, 31 December 2026: no hypotheses passed with a question; knowledge is constraints of the record
+
+Decided by the author of the library: a rule that is switched on with a question is a mode, and the type has an instrument for exactly this already. What limits an unknown value is written into the record as constraints over the parameters, purely as mathematics, and every question is asked of the record alone.
+
+Changes to the tests, made before the implementation:
+
+- every `x.question(HYP)` became `x.knowing(*HYP).question()`: `knowing` returns the record with the constraints written in, each with its reason;
+- `PLACES` is new: an atom has no more pairs around it than its shell has places. It is the one condition that is a law; `OCTET` (every shell is full) and `NEUTRAL_ATOMS` are knowledge about a particular site;
+- the test on the hydroxyl radical now asks what is true of it: it breaks no law, and its shell is not full. In the third round it asked that the octet rule accept it, which is false of a radical;
+- new: no ChEBI compound breaks `PLACES` (40 cases); the three tests in `test_textbook.py` under "what is written as knowledge";
+- the three tests on "nitrogen or oxygen" fix the element first and write the knowledge after.
+
+At this commit the suite does not import (`PLACES`, `knowing` do not exist).
+
+### Predictions
+
+Everything that passed in the third round passes, since the conditions are the same and only the place they live in changes.
+
+New failure, expected: `test_that_an_atom_is_uncharged_can_be_written_before_its_element_is_known`. "This atom is uncharged" says: the electrons assigned to it are the outer electrons of its element. While the element is one of two, the constraint that can be written over the parameters is only "between five and six", and learning the element afterwards does not tighten it. The element of a column is not a parameter, so this fact is not linear in the parameters. I expect `[7, 8]` where the test asks `[7]`.
+
+New passes, expected: the hydroxyl radical; all 40 cases of `PLACES` on ChEBI, the lone silicon atom included; the other three new tests.
+
+Unsure: `PLACES` for the ChEBI compounds of P, S, As, Se, where the number of places is a range in the table and the upper end is used.
+
+Expected total: 24 failures out of 364 (the 24 of the third round, less the radical, plus the new one).

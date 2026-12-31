@@ -11,7 +11,7 @@ from collections import Counter
 import pytest
 from rdkit import Chem
 
-from site_notation import BOND_AT_MOST_3, OCTET
+from site_notation import BOND_AT_MOST_3, OCTET, PLACES
 from site_notation.convert import from_smiles
 
 HYP = (OCTET, BOND_AT_MOST_3)
@@ -59,10 +59,16 @@ def test_symmetry_classes_agree_with_rdkit_when_stereochemistry_counts(c):
 
 
 @pytest.mark.parametrize("c", SAMPLE, ids=IDS)
+def test_no_compound_from_the_database_has_more_pairs_around_an_atom_than_its_shell_holds(c):
+    """The law, as opposed to the rule below: it should hold for everything that exists."""
+    assert from_smiles(c["smiles"]).knowing(PLACES).is_possible()
+
+
+@pytest.mark.parametrize("c", SAMPLE, ids=IDS)
 def test_a_compound_from_the_database_satisfies_the_octet_rule(c):
     """Every entry is a compound that exists; the octet rule (with the wider ranges the hypothesis allows
     for P, S and B) should not reject it."""
-    assert from_smiles(c["smiles"]).is_possible(HYP)
+    assert from_smiles(c["smiles"]).knowing(*HYP).is_possible()
 
 
 @pytest.mark.parametrize("c", SAMPLE, ids=IDS)

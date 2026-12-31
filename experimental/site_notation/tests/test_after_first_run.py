@@ -20,10 +20,10 @@ def test_a_hydroxyl_group_with_the_group_r_satisfies_the_octet_rule():
     leaves the site was wrong and was removed from SPEC.md."""
     s = _hydroxyl_with_remainder()
     assert s.problems() == []
-    assert s.is_possible(HYP)
+    assert s.knowing(*HYP).is_possible()
 
 
 def test_the_remainder_of_a_hydroxyl_group_is_not_empty_and_has_no_upper_size():
     s = _hydroxyl_with_remainder()
-    lo, hi = s.count_bounds(2, HYP)
+    lo, hi = s.knowing(*HYP).count_bounds(2)
     assert lo == 1 and hi == float("inf")

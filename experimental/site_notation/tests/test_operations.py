@@ -42,7 +42,7 @@ def test_merging_keeps_charge_and_the_total_of_pairs():
     assert m.cell_bounds(2, 2) == (5, 5)        # five pairs kept inside the group
     assert m.charge() == f.charge() == -1
     assert m.total_pairs_bounds() == f.total_pairs_bounds() == (9, 9)
-    assert m.is_possible(HYP)
+    assert m.knowing(*HYP).is_possible()
 
 
 def test_merging_atoms_of_different_elements_forgets_how_many_of_each():
@@ -64,8 +64,8 @@ def test_the_total_of_pairs_is_fixed_by_the_atoms_and_the_charge():
 
 def test_the_total_of_shared_pairs_is_fixed_under_the_octet_rule():
     """With four pairs around C and O and one around H, the number of bonds follows from the atoms."""
-    assert bonds_unknown(["C", "O", "H", "H", "H", "H"]).shared_pairs_bounds(HYP) == (5, 5)
-    assert bonds_unknown(["C", "C", "H", "H", "H", "H", "H", "H"]).shared_pairs_bounds(HYP) == (7, 7)
+    assert bonds_unknown(["C", "O", "H", "H", "H", "H"]).knowing(*HYP).shared_pairs_bounds() == (5, 5)
+    assert bonds_unknown(["C", "C", "H", "H", "H", "H", "H", "H"]).knowing(*HYP).shared_pairs_bounds() == (7, 7)
 
 
 def test_split_keeps_the_three_equalities():
@@ -105,8 +105,8 @@ def test_merge_undoes_split():
 def test_narrowing_never_adds_possibilities():
     wide = bonds_unknown(["C", "O", "H", "H"])
     narrow = wide.narrow(Constraint({"l0": 1}, "==", 0, "the carbon keeps no pair to itself"))
-    a = wide.solutions(HYP)
-    b = narrow.solutions(HYP)
+    a = wide.knowing(*HYP).solutions()
+    b = narrow.knowing(*HYP).solutions()
     assert len(b) == 1
     assert all(any(x.same_as(y) for y in a) for x in b)
 
@@ -115,7 +115,7 @@ def test_what_holds_for_the_coarse_record_holds_for_the_fine_one():
     """Bounds computed on a merged record contain the bounds of the record it was merged from."""
     fine = bonds_unknown(["C", "O", "H", "H"])
     coarse = fine.merge(2, 3)
-    lo_c, hi_c = coarse.cell_bounds(0, 2, HYP)       # carbon to the pair of hydrogens
-    lo_f1, hi_f1 = fine.cell_bounds(0, 2, HYP)
-    lo_f2, hi_f2 = fine.cell_bounds(0, 3, HYP)
+    lo_c, hi_c = coarse.knowing(*HYP).cell_bounds(0, 2)       # carbon to the pair of hydrogens
+    lo_f1, hi_f1 = fine.knowing(*HYP).cell_bounds(0, 2)
+    lo_f2, hi_f2 = fine.knowing(*HYP).cell_bounds(0, 3)
     assert lo_c <= lo_f1 + lo_f2 and hi_f1 + hi_f2 <= hi_c

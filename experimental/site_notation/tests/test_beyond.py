@@ -8,7 +8,7 @@ Third round: the tests about ions and charge moved to test_textbook.py, since a 
 electron pairs and charge follows from the record.
 """
 from conftest import exact, together, water
-from site_notation import BOND_AT_MOST_3, OCTET
+from site_notation import BOND_AT_MOST_3, OCTET, PLACES
 
 HYP = (OCTET, BOND_AT_MOST_3)
 
@@ -47,7 +47,7 @@ def test_diborane_exists():
     b = {(0, 2): 1, (0, 3): 1, (1, 4): 1, (1, 5): 1,
          (0, 6): 0.5, (1, 6): 0.5, (0, 7): 0.5, (1, 7): 0.5}
     d = exact(syms, b)
-    assert d.is_possible(HYP)
+    assert d.knowing(*HYP).is_possible()
     assert d.charge() == 0
 
 
@@ -55,7 +55,8 @@ def test_the_hydroxyl_radical_exists():
     """OH with seven outer electrons is a real, very reactive species; one electron is unpaired."""
     radical = exact(["O", "H"], {(0, 1): 1})            # oxygen keeps two and a half pairs
     assert radical.charge() == 0
-    assert radical.is_possible(HYP)
+    assert radical.knowing(PLACES, BOND_AT_MOST_3).is_possible()     # it breaks no law
+    assert not radical.knowing(OCTET).is_possible()                  # and its shell is not full
 
 
 def test_two_waters_joined_by_a_hydrogen_bond_differ_from_two_separate_waters():

@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from site_notation import Column, Constraint, Param, Site, Type, aff  # noqa: E402
+from site_notation import NATURALS, NONNEGATIVE, interval, points, steps  # noqa: E402,F401,F811
 
 # (protons, neutrons) of the nuclides used in the tests
 NUCLIDE = {
@@ -64,12 +65,12 @@ def bonds_unknown(symbols, charge=0, most=3):
     params, twice = {}, {}
     for i in range(n):
         name = f"l{i}"
-        params[name] = Param(min=0, max=4, whole=True)
+        params[name] = steps(0, 4)
         m[i][i] = aff(0, **{name: 1})
         twice[name] = 2
     for i, j in itertools.combinations(range(n), 2):
         name = f"b{i}_{j}"
-        params[name] = Param(min=0, max=most, whole=True)
+        params[name] = steps(0, most)
         m[i][j] = aff(0, **{name: 1})
         m[j][i] = aff(0, **{name: 1})
         twice[name] = 2

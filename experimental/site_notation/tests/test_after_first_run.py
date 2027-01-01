@@ -1,6 +1,7 @@
 """Tests added after the first run. Each says why it was added. The tests of the first run are unchanged."""
 from conftest import atom
 from site_notation import NUCLIDES, BOND_AT_MOST_3, OCTET, Column, Param, Site, aff
+from site_notation import NATURALS, NONNEGATIVE, interval, points, steps  # noqa: E402,F401,F811
 
 HYP = (OCTET, BOND_AT_MOST_3)
 
@@ -10,7 +11,7 @@ def _hydroxyl_with_remainder():
     m = [[2, 1, 1],
          [1, 0, 0],
          [1, 0, aff(0, p=1)]]
-    return Site(cols, m, {"u": Param(min=0, whole=True), "p": Param(min=0)})
+    return Site(cols, m, {"u": NATURALS, "p": NONNEGATIVE})
 
 
 def test_a_hydroxyl_group_with_the_group_r_satisfies_the_octet_rule():

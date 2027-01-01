@@ -4,6 +4,7 @@ import pytest
 from conftest import atom, bonds_unknown, exact, formaldehyde, methanol, water
 from site_notation import (NUCLIDES, BOND_AT_MOST_3, NEUTRAL_ATOMS, OCTET, Column, Constraint,
                            Param, Site, Type, aff)
+from site_notation import NATURALS, NONNEGATIVE, interval, points, steps  # noqa: E402,F401,F811
 
 HYP = (OCTET, BOND_AT_MOST_3)
 HYPN = (OCTET, NEUTRAL_ATOMS, BOND_AT_MOST_3)
@@ -70,13 +71,13 @@ def test_the_total_of_shared_pairs_is_fixed_under_the_octet_rule():
 
 def test_split_keeps_the_three_equalities():
     cols = [atom("C"), atom("H"), Column(types=NUCLIDES, count=aff(0, k=1))]
-    params = {"k": Param(min=1, whole=True), "p": Param(min=0), "x": Param(min=0, max=3)}
+    params = {"k": Param(min=1, whole=True), "p": NONNEGATIVE, "x": interval(0, 3)}
     m = [[0, 1, aff(0, x=1)],
          [1, 0, 0],
          [aff(0, x=1), 0, aff(0, p=1)]]
     s = Site(columns=cols, bonds=m, parameters=params)
     t = s.split(2, atom("O"), with_others={0: 1, 1: 0}, inside_part=2, part_with_rest=aff(0, q=1),
-                new_parameters={"q": Param(min=0, max=3)})
+                new_parameters={"q": interval(0, 3)})
     for k in (1, 2, 5):
         vals = {"k": k, "p": 4.0, "x": 2.0, "q": 1.0}
         assert t.value(t.columns[2].count, vals) + t.value(t.columns[3].count, vals) == s.value(s.columns[2].count, vals)
@@ -88,7 +89,7 @@ def test_split_keeps_the_three_equalities():
 
 def test_merge_undoes_split():
     cols = [atom("C"), atom("H"), Column(types=NUCLIDES, count=aff(0, k=1))]
-    params = {"k": Param(min=1, whole=True), "p": Param(min=0), "x": Param(min=0, max=3)}
+    params = {"k": Param(min=1, whole=True), "p": NONNEGATIVE, "x": interval(0, 3)}
     m = [[0, 1, aff(0, x=1)],
          [1, 0, 0],
          [aff(0, x=1), 0, aff(0, p=1)]]

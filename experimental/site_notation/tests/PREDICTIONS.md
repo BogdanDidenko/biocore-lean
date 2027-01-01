@@ -180,3 +180,15 @@ Tests added before the implementation: `test_kinds.py` (5 tests). No existing te
 - Existing tests with a group of several kinds (`test_textbook.py`, the section on groups) used the weakest form of each condition; with the exact form their bounds can only tighten. I expect them to pass unchanged, but have not worked each one out.
 
 Expected total: 23 failures out of 377.
+
+## Seventh round, 1 January 2027: the set of a parameter is a list of intervals
+
+Decided by the author of the library: a parameter written with one pair of bounds and a flag "whole" is wrong in form. A cell is not limited to one interval; it may have N intervals, and intervals of one point hug the discrete values from both sides. So the set of a parameter is a finite list of intervals, or a named constant where a finite list cannot do (`NATURALS`, `NONNEGATIVE`), like the constant for the set of all atoms.
+
+Changes to the tests, before the implementation: every `Param(min=..., max=..., whole=...)` is rewritten (`steps(0, 4)`, `interval(0, 3)`, `NATURALS`, `NONNEGATIVE`); one test of `test_domains.py` that compared the constants with the old form is replaced; new file `test_sets.py` (9 tests). At this commit the suite does not import.
+
+### Predictions
+
+The 9 new tests pass and nothing else changes: 23 failures out of 389. The sets are the same sets as before, written differently, except the two that the flag could not say (points that are not whole numbers; intervals apart from each other).
+
+Unsure of: speed. Intervals apart from each other cost one 0-or-1 unknown each in the solver; the tests "from the atoms alone" have up to 36 parameters of five points each.

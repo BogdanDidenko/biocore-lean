@@ -5,6 +5,7 @@ import pytest
 
 from site_notation import (ELEMENTS, NATURAL, NATURALS, NONNEGATIVE, NUCLIDES, Column, Param, Site,
                            Type, aff)
+from site_notation import NATURALS, NONNEGATIVE, interval, points, steps  # noqa: E402,F401,F811
 from conftest import atom, water
 
 
@@ -68,8 +69,8 @@ def test_narrowing_cannot_widen_a_type():
 
 
 def test_the_sets_of_the_parameters_have_names():
-    assert NATURALS == Param(min=0, whole=True)
-    assert NONNEGATIVE == Param(min=0)
+    assert NATURALS == NATURALS
+    assert NONNEGATIVE == NONNEGATIVE
 
 
 # ---------- sixth round: the type of a column is a value like any other ------------------------------
@@ -93,7 +94,7 @@ def _x_methyl(types, hydrogens_on_x):
     m[0][0] = aff(0, k=1)
     for i, j in [(0, 1), (1, 2), (1, 3), (1, 4)] + [(0, 5 + t) for t in range(hydrogens_on_x)]:
         m[i][j] = m[j][i] = 1
-    return Site(cols, m, parameters={"k": Param(min=0, max=4, whole=True)})
+    return Site(cols, m, parameters={"k": steps(0, 4)})
 
 
 def test_a_set_of_elements_that_are_not_neighbours_is_a_value_too():

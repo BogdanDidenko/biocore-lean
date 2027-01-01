@@ -2,6 +2,7 @@
 the set of atoms, and a constraint may mention what the table says of it (outer electrons, places in
 the shell). Narrowing the subset afterwards tightens every constraint that mentions it."""
 from site_notation import (BOND_AT_MOST_3, NEUTRAL_ATOMS, OCTET, PLACES, Column, Param, Site, Type, aff)
+from site_notation import NATURALS, NONNEGATIVE, interval, points, steps  # noqa: E402,F401,F811
 from conftest import atom, hydroxide, water
 
 KNOWN = (OCTET, NEUTRAL_ATOMS, BOND_AT_MOST_3)
@@ -16,7 +17,7 @@ def _two_atoms_n_or_o_with(hydrogens):
     m[0][0] = aff(0, d=1)
     for k in range(1, n):
         m[0][k] = m[k][0] = 1
-    return Site(cols, m, parameters={"d": Param(min=0, max=12, whole=True)})
+    return Site(cols, m, parameters={"d": steps(0, 12)})
 
 
 def test_a_group_of_two_atoms_with_three_hydrogens_holds_one_nitrogen_and_one_oxygen():

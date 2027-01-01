@@ -10,6 +10,7 @@ from conftest import (ammonium, atom, benzene, bonds_unknown, exact, formaldehyd
                       hydrogen_molecule, hydronium, hydroxide, methane, methanol, together, water)
 from site_notation import (NUCLIDES, BOND_AT_MOST_3, NEUTRAL_ATOMS, OCTET, PLACES, Column, Constraint,
                            Param, Site, Type, aff)
+from site_notation import NATURALS, NONNEGATIVE, interval, points, steps  # noqa: E402,F401,F811
 
 # Knowledge about a site is written into the record as constraints: `site.knowing(...)`.
 HYP = (OCTET, BOND_AT_MOST_3)                       # every shell is full: four pairs around C, N, O; one around H
@@ -285,7 +286,7 @@ def _two_hydroxyls(with_r):
     m = [row + [0] for row in m] + [[0, 0, 0, 0, aff(0, p=1)]]
     m[0][4] = m[4][0] = 1
     m[2][4] = m[4][2] = 1
-    return Site(columns=cols, bonds=m, parameters={"u": Param(min=0, whole=True), "p": Param(min=0)})
+    return Site(columns=cols, bonds=m, parameters={"u": NATURALS, "p": NONNEGATIVE})
 
 
 def test_two_islands_of_a_site_are_one_molecule_when_both_are_bonded_into_r():
@@ -314,7 +315,7 @@ def _n_or_o_with(hydrogens_on_x):
     pairs = [(0, 1), (1, 2), (1, 3), (1, 4)] + [(0, 5 + k) for k in range(hydrogens_on_x)]
     for i, j in pairs:
         m[i][j] = m[j][i] = 1
-    return Site(columns=cols, bonds=m, parameters={"lx": Param(min=0, max=4, whole=True)})
+    return Site(columns=cols, bonds=m, parameters={"lx": steps(0, 4)})
 
 
 def test_nitrogen_or_oxygen_with_two_hydrogens_and_a_carbon_is_nitrogen_if_it_is_not_charged():
@@ -403,7 +404,7 @@ def test_in_hdo_the_two_hydrogens_are_no_longer_interchangeable():
 def _methyl_with_group(types, **extra):
     """A carbon with three hydrogens and one pair shared with a group of unknown size."""
     cols = [atom("C"), atom("H"), atom("H"), atom("H"), Column(types=types, count=aff(0, u=1))]
-    params = {"u": Param(min=0, whole=True), "p": Param(min=0)}
+    params = {"u": NATURALS, "p": NONNEGATIVE}
     m = [[0, 1, 1, 1, 1],
          [1, 0, 0, 0, 0],
          [1, 0, 0, 0, 0],
@@ -456,7 +457,7 @@ def test_a_group_of_carbons_and_hydrogens_on_a_methyl_carbon_is_not_empty_and_ha
 def _ester(x, y, extra_params=None):
     """R-C(=O)-O-C: four known atoms and the group R, with x and y pairs from the two carbons into R."""
     cols = [atom("C"), atom("O"), atom("O"), atom("C"), Column(types=NUCLIDES, count=aff(0, k=1))]
-    params = {"k": Param(min=0, whole=True), "p": Param(min=0)}
+    params = {"k": NATURALS, "p": NONNEGATIVE}
     params.update(extra_params or {})
     m = [[0, 2, 1, 0, x],
          [2, 2, 0, 0, 0],
@@ -468,7 +469,7 @@ def _ester(x, y, extra_params=None):
 
 def test_the_ester_group_shares_one_pair_and_three_pairs_with_r():
     """R-C(=O)-O-C: the carbonyl carbon has one pair left for R, the other carbon three."""
-    s = _ester(aff(0, x=1), aff(0, y=1), {"x": Param(min=0), "y": Param(min=0)})
+    s = _ester(aff(0, x=1), aff(0, y=1), {"x": NONNEGATIVE, "y": NONNEGATIVE})
     assert s.knowing(*HYP).cell_bounds(0, 4) == (1, 1)
     assert s.knowing(*HYP).cell_bounds(3, 4) == (3, 3)
 

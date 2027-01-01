@@ -4,6 +4,7 @@ import BioCoreMaterial
 import BioCoreMaterial.Rhea
 import BioCoreMaterial.Plan
 import BioCoreTest.Stoichiometry
+import BioCoreTest.Yield
 import BioCoreTest.Species
 import BioCoreTest.Mass
 import BioCoreTest.Harder

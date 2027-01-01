@@ -24,18 +24,19 @@ Reading order for someone who wants the limits: section 3 (what a record means),
 site        = columns, pairs, parameters, constraints, symbols
 columns     = list of column                      (any length, including 0)
 column      = { types, count }
-types       = ALL  |  list of type                (at least one type)
+types       = NUCLIDES  |  list of type  |  list of pairs [protons, neutrons]     (a subset of NUCLIDES)
 type        = { protons: range, neutrons: range }
 range       = whole number  |  [lo, hi] with whole lo <= hi
 count       = value                               (no formal symbol)
 pairs       = square matrix of value over the columns, written in full, symmetric
 value       = number  |  { const: number, terms: { letter: number, ... } }
-parameters  = { name: { min: number or absent, max: number or absent, whole: true or false } }
+parameters  = { name: set }
+set         = NATURALS  |  NONNEGATIVE  |  { min: number, max: number, whole: true or false }   (a bound may be left out: none on that side)
 constraints = list of { terms: { parameter: number }, rel: "==" | "<=" | ">=", value: number, because: text }
 symbols     = set of names
 ```
 
-In the prototype these are the Python objects `Site`, `Column`, `Type`, `ALL`, `aff(const, letter=coefficient, ...)`, `Param`, `Constraint`; the matrix is the argument `bonds`. There is no reader or writer of files yet (section 10).
+In the prototype these are the Python objects `Site`, `Column`, `Type`, `NUCLIDES`, `NATURALS`, `NONNEGATIVE`, `aff(const, letter=coefficient, ...)`, `Param`, `Constraint`; the matrix is the argument `bonds`. There is no reader or writer of files yet (section 10).
 
 ### 2.2 Rules a record must satisfy (checked by `problems()`)
 
@@ -46,6 +47,30 @@ In the prototype these are the Python objects `Site`, `Column`, `Type`, `ALL`, `
 5. If the count of a column is the number 0, every cell of its row, the diagonal included, is the number 0.
 6. Every letter that appears is declared, as a parameter or as a formal symbol and not as both.
 7. The columns not written as empty do not fall into separate pieces, two columns counting as joined when their cell is not the number 0. (A site belongs to one molecule. A group column is taken to hold together inside; whether it does is not known.)
+
+### 2.4 The sets of values
+
+Every kind of value has a declared set, and a value in a record is a subset of it: one element when the thing is known, the whole set when nothing is known, anything between as knowledge allows. Narrowing is always the same step: passing to a subset. Some of the sets are mathematical, some are constants of the library.
+
+| Value | Its set | Kind |
+|---|---|---|
+| the count of a column | `NATURALS`: whole numbers from 0 | mathematical |
+| a cell | `NONNEGATIVE`: numbers from 0; and expressions in formal symbols | mathematical |
+| a formal symbol | the interval from 0 to 1 | mathematical |
+| the number of protons | `ELEMENTS`: whole numbers from 1 to 118 | constant of the library |
+| the type of an atom | `NUCLIDES`: the pairs (protons, neutrons) that exist | constant of the library |
+
+`NUCLIDES` is a finite table with a named source (`site_notation/nuclides.json`: 2939 pairs, exported from the Python package periodictable 2.1.0, which follows the AME 2020 mass evaluation). It is a fact about what is known today, not a law, and so is 118. `NATURAL` is its subset of 286 atoms found in nature; "only natural isotopes" is knowledge and is written by narrowing to it.
+
+The type of a column is a subset of `NUCLIDES`. It may be written as a list of pairs, as the constant, or as a box `{protons: range, neutrons: range}`, which is shorthand for the atoms of `NUCLIDES` inside the box. However it is written, it is the same set: `{8, [8, 10]}` and the list of oxygen-16, -17, -18 are equal. A set with no element (an oxygen without neutrons) is rejected.
+
+There is no word for "anything": "nothing is known" is the constant `NUCLIDES`, and because it is a finite set, every bound can still be computed (five atoms of which nothing is known have between 5 and 590 protons).
+
+What is not yet in this form: a parameter takes its values in an interval of numbers, and a type is a subset of `NUCLIDES`, but the number of protons of a column cannot appear inside a constraint (section 7, "A limit").
+
+### 2.5 When a group is written
+
+A column with a count other than 1 exists only where something about its atoms one by one is not known: their number, their kinds, or which of them holds which pair. Three hydrogens each known to share one pair with a carbon are three columns, not one column with count 3; merged, the record would no longer say that each has one bond. A column of an exact type and exact count is the record of a formula: the atoms are known, their bonds one by one are not.
 
 ### 2.3 What is not written anywhere
 
@@ -80,7 +105,7 @@ The admissible assignments are the whole-number points (in the whole parameters 
 A site **admits** a picture when there are an admissible assignment and a way to distribute the atoms of the picture over the columns such that, for every column X:
 
 - X receives exactly count(X) atoms;
-- every atom in X has one of the types of X: its protons within the `protons` range and its neutrons within the `neutrons` range of one listed type (any type, when `types` is `ALL`);
+- every atom in X is an element of the set of atoms of X (section 2.4);
 
 and for every two columns X, Y:
 
@@ -100,7 +125,7 @@ Three things follow at once:
 The columns of a site have three roles. They are written in the same way; the role is what the column is used for.
 
 - **Single atoms**: the atoms of the site that are known.
-- **The group R**: the atoms of the same molecule outside the site. A pair shared between an atom of the site and an atom outside it is a cell between that atom and R. What is inside R, and how many atoms it holds, may be entirely unknown: its types are then unrestricted and its count and its diagonal cell are parameters. **When R is empty it is not written.**
+- **The group R**: the atoms of the same molecule outside the site. A pair shared between an atom of the site and an atom outside it is a cell between that atom and R. What is inside R, and how many atoms it holds, may be entirely unknown: its type is then the whole set `NUCLIDES` and its count and its diagonal cell are parameters. **When R is empty it is not written.**
 - **Other groups**: atoms that belong to the site but are not known one by one. They are written with whatever is known of them.
 
 | Case | Single atoms | R | Other groups |
@@ -148,9 +173,9 @@ Two drawings of one molecule (the two Kekule drawings of benzene) are not two po
 | one type, neutrons a range | this element, isotope within the range | `{8, [8, 10]}`: an oxygen, isotope unknown |
 | one type, protons a range | one of several neighbouring elements | `{[7, 8], [7, 8]}`: nitrogen or oxygen |
 | several types | any of the listed kinds, in any proportion | `{6, 6}, {8, 8}`: carbon or oxygen, not nitrogen |
-| `ALL` | nothing is known | |
+| `NUCLIDES` | nothing is known: any atom that exists | |
 
-A range of protons with a range of neutrons is a box: every combination inside it is allowed, including nuclides that do not occur. To exclude some, list the types. A range of protons is meaningful where a measurement gives the nuclear charge only roughly (nitrogen and oxygen look alike in X-ray structures); a range of neutrons is "some isotope of this element".
+A range of protons with a range of neutrons stands for the atoms of `NUCLIDES` inside that box, so it never holds a nuclide that does not occur. A range of protons is meaningful where a measurement gives the nuclear charge only roughly (nitrogen and oxygen look alike in X-ray structures); a range of neutrons is "some isotope of this element".
 
 ### 5.2 The count of a column
 
@@ -167,7 +192,7 @@ A range of protons with a range of neutrons is a box: every combination inside i
 |---|---|---|---|
 | **one exact type** | a known atom | k atoms of one nuclide | an unknown number of atoms of one nuclide |
 | **one type with ranges, or several types** | one atom of uncertain kind | k atoms of uncertain kinds; how many of each kind is not said | the same with an unknown number |
-| **`ALL`** | one atom, kind unknown | k atoms, kinds unknown | nothing known but what the parameters and cells say |
+| **`NUCLIDES`** | one atom, kind unknown | k atoms, kinds unknown | nothing known but what the parameters and cells say |
 
 "An atom is a group of one" is the top left cell; it is not a separate kind of column.
 
@@ -196,7 +221,7 @@ A cell is a number (known), an expression in parameters (not known), or an expre
 | part known atom by atom, the rest known by kind | columns of one atom, plus one column per kind with a count |
 | composition known, nothing else (a formula) | one column per kind with exact counts; cells are totals between kinds, as parameters |
 | an atom that is one of two elements | one column, count 1, protons a range |
-| nothing | one column `ALL`, count a parameter, one cell a parameter |
+| nothing | one column `NUCLIDES`, count a parameter, one cell a parameter |
 
 ### 5.6 What a column with several types cannot say
 
@@ -265,7 +290,8 @@ For a record without parameters a written constraint is either true or false of 
 | `possible_elements(i)` | the proton numbers column i can have, tried one at a time | |
 | `solutions()` | every one-molecule site without parameters that the record admits, one per renumbering class | all parameters whole and bounded |
 | `elements()` | atoms by element | exact counts; one element per non-empty column |
-| `mass_number_bounds()` | least and greatest total of protons plus neutrons | exact counts; no `ALL` column |
+| `mass_number_bounds()` | least and greatest total of protons plus neutrons | exact counts |
+| `proton_number_bounds()` | least and greatest total of protons | exact counts |
 | `column_charge(i)`, `charge()` | the charge of section 3.5, a number or an expression | the element of every column concerned |
 | `classes()`, `renamings()` | kinds of column that nothing written tells apart; renumberings that leave the record unchanged | no parameters |
 | `same_as(other)` | sameness of 3.6 | no parameters in either |

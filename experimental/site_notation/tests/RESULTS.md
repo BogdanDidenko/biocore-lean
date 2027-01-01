@@ -143,3 +143,15 @@ Against the predictions:
 The 24 failures: 15 mirror images, 2 symmetry-class tests, alanine, but-2-ene, the water dimer, energy, the remainder of an ester group, the lone silicon atom under `OCTET` (true of it: its shell is not full), and the new limit above.
 
 What changed in substance: nothing is passed with a question any more. The radical and the single atom are no longer "rejected by the notation"; they are records of which one piece of knowledge ("every shell is full") is false.
+
+## Fifth round, 1 January 2027: every kind of value has a declared set
+
+Tests and predictions first (commit `3c276ea`), implementation after; the suite was run once.
+
+372 tests: **348 passed, 24 failed**, as predicted: the 9 new tests pass and the 24 failures are those of the fourth round.
+
+The word `ALL` is gone. The type of a column is a subset of `NUCLIDES` however it is written; a box of protons and neutrons no longer holds atoms that do not exist; a group of which nothing is known has computable bounds (five such atoms: 5 to 590 protons); narrowing a type to something that is not a subset of it is an error.
+
+The table behind `NUCLIDES` has 2939 pairs and covers elements 1 to 118; 286 of them are marked as found in nature. It was taken from a software package, not from the original evaluation.
+
+Not done in this round: the number of protons is still not a value that a constraint can mention, so the failing test of the fourth round ("uncharged" written before the element is known) still fails.

@@ -46,7 +46,7 @@ read as: `count` atoms, each of one of the listed types.
 
 - A type is the pair (protons, neutrons). The element follows from the protons, the isotope from the neutrons. Each may be a number or an interval. No atom has a name given by hand; a labelled atom is an atom whose type is a heavy nuclide.
 - **An atom is a group of one**: one type, count 1. It is not a different kind of column.
-- An unknown part is one or several columns with a count that is not 1, or not known, and with as many types as cannot be excluded; `types = ALL` when nothing is known.
+- An unknown part is one or several columns with a count that is not 1, or not known, and with as many types as cannot be excluded; the whole set `NUCLIDES` (all atoms that exist) when nothing is known.
 - The position of a column is its only identity and means nothing: two sites that differ by a renumbering of columns are the same site.
 - There is no nesting: a column never contains columns.
 
@@ -62,7 +62,7 @@ Every count and every cell is a number, or a number plus coefficients on letters
 | can be narrowed | yes, by bounds and constraints | no |
 | a value that contains it is | a set of possible numbers | one exact value |
 
-Parameters have bounds and may be required to be whole; constraints are linear equations and inequalities between them. The admissible values are the whole-number points of a convex polyhedron (a "constrained zonotope" when bounded). **Parameters and groups are for ignorance only.** Where nature does not tell atoms apart (the two oxygens of formate) the values are exact and equal; where a pair is smeared unequally the values are expressions in a formal symbol, which cancels in everything that is counted.
+Parameters have bounds and may be required to be whole; constraints are linear equations and inequalities between them. The admissible values are the whole-number points of a convex polyhedron (a "constrained zonotope" when bounded). Every kind of value has a declared set and a value is a subset of it: whole numbers from 0 for a count, numbers from 0 for a cell, and for the type of an atom the constant `NUCLIDES`, the finite set of pairs (protons, neutrons) that exist. There is no special word for "anything". **Parameters and groups are for ignorance only.** Where nature does not tell atoms apart (the two oxygens of formate) the values are exact and equal; where a pair is smeared unequally the values are expressions in a formal symbol, which cancels in everything that is counted.
 
 ## The two operations when something is learned
 
@@ -99,7 +99,7 @@ The atoms of the molecule outside the site are the group R; a bond that leaves t
 
 ## Tests
 
-The design has gone through four rounds. In each, the tests were written and committed **before** the implementation, together with predictions in `tests/PREDICTIONS.md` of which tests would pass. They come from two sources:
+The design has gone through five rounds. In each, the tests were written and committed **before** the implementation, together with predictions in `tests/PREDICTIONS.md` of which tests would pass. They come from two sources:
 
 - **Textbook facts** (`tests/test_textbook.py`, `tests/test_beyond.py`): statements of general chemistry written down first, then asked of the type. `test_beyond.py` holds facts the type is known not to express; they are ordinary tests, not marked as expected failures, so that a red line stays red.
 - **Real compounds** (`tests/test_chebi.py`): a random sample of ChEBI entries (fixed seed, list frozen in `tests/chebi_sample.json`), where the reference values are computed by RDKit, an independent program, and not by the author of the tests.

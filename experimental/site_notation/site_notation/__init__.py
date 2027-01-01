@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
-__all__ = ["ALL", "Affine", "aff", "Type", "Column", "Param", "Constraint", "Site",
+__all__ = ["NUCLIDES", "ELEMENTS", "NATURAL", "NATURALS", "NONNEGATIVE", "Affine", "aff", "Type", "Column", "Param", "Constraint", "Site",
            "PLACES", "OCTET", "NEUTRAL_ATOMS", "BOND_AT_MOST_3", "OUTER_ELECTRONS"]
 
 # Outer electrons a neutral atom brings (its group in the periodic table). A fact about elements,
@@ -125,12 +125,17 @@ def _plain(x):
 
 # ---------------------------------------------------------------- columns
 
-class _All:
-    def __repr__(self):
-        return "ALL"
+def _load_nuclides():
+    import json, os
+    d = json.load(open(os.path.join(os.path.dirname(__file__), "nuclides.json")))
+    every = frozenset((int(p), n) for p, ns in d["neutrons_by_protons"].items() for n in ns)
+    natural = frozenset((int(p), n) for p, ns in d["natural_neutrons_by_protons"].items() for n in ns)
+    return every, natural
 
 
-ALL = _All()
+# The sets that are constants of the library. A fact table with a named source (nuclides.json), not a law.
+NUCLIDES, NATURAL = _load_nuclides()      # all atoms, as pairs (protons, neutrons); those found in nature
+ELEMENTS = frozenset(p for p, _ in NUCLIDES)
 
 
 def _rng(x):
@@ -139,7 +144,8 @@ def _rng(x):
 
 @dataclass(frozen=True)
 class Type:
-    """A kind of atom: protons and neutrons, each a number or an interval (lo, hi)."""
+    """A way to write a set of atoms: protons and neutrons, each a number or an interval (lo, hi).
+    It stands for the atoms of NUCLIDES inside that box."""
     protons: object
     neutrons: object
 
@@ -149,30 +155,45 @@ class Type:
     def n_range(self):
         return _rng(self.neutrons)
 
-    def key(self):
-        return (self.p_range(), self.n_range())
+    def atoms(self):
+        (pl, ph), (nl, nh) = self.p_range(), self.n_range()
+        return frozenset(x for x in NUCLIDES if pl <= x[0] <= ph and nl <= x[1] <= nh)
 
 
-@dataclass
+def _atoms(types):
+    """Any way of writing a type, as a subset of NUCLIDES."""
+    if isinstance(types, (set, frozenset)):
+        return frozenset(types) & NUCLIDES if all(isinstance(x, tuple) for x in types) else \
+            frozenset().union(*[t.atoms() for t in types])
+    if isinstance(types, Type):
+        return types.atoms()
+    out = set()
+    for t in types:
+        out |= t.atoms() if isinstance(t, Type) else ({tuple(t)} & NUCLIDES)
+    return frozenset(out)
+
+
 class Column:
-    """`count` atoms, each of one of the listed types. An atom is a column with one type and count 1."""
-    types: object
-    count: object = 1
+    """`count` atoms, each one of the atoms of `atoms`, a subset of NUCLIDES. An atom is a column whose
+    set has one element and whose count is 1. `types` may be written as Type boxes, as pairs or as a set."""
+
+    def __init__(self, types, count=1):
+        self.atoms = _atoms(types)
+        self.count = count
+
+    @property
+    def types(self):
+        return self.atoms
 
     def type_key(self):
-        if self.types is ALL:
-            return "ALL"
-        return tuple(sorted(t.key() for t in self.types))
+        return self.atoms
 
     def protons(self):
-        """The set of proton numbers the column allows, or None when everything is allowed."""
-        if self.types is ALL:
-            return None
-        out = set()
-        for t in self.types:
-            lo, hi = t.p_range()
-            out.update(range(lo, hi + 1))
-        return out
+        """The set of proton numbers the column allows."""
+        return {p for p, _ in self.atoms}
+
+    def __repr__(self):
+        return f"Column({len(self.atoms)} kinds of atom, count={self.count!r})"
 
 
 @dataclass
@@ -192,6 +213,10 @@ class Constraint:
 
     def expr(self):
         return Affine(-self.value, dict(self.terms))
+
+
+NATURALS = Param(min=0, whole=True)       # whole numbers from 0
+NONNEGATIVE = Param(min=0)                # numbers from 0
 
 
 # ---------------------------------------------------------------- writers of constraints
@@ -222,7 +247,7 @@ class _Octet(Hypothesis):
         out = []
         for i, col in enumerate(site.columns):
             ps = col.protons()
-            if ps is None or any(p not in self.table for p in ps):
+            if any(p not in self.table for p in ps):
                 continue
             lo = min(self.table[p][0] for p in ps)
             hi = max(self.table[p][1] for p in ps)
@@ -247,7 +272,7 @@ class _Places(Hypothesis):
         out = []
         for i, col in enumerate(site.columns):
             ps = col.protons()
-            if ps is None or any(p not in _Octet.table for p in ps):
+            if any(p not in _Octet.table for p in ps):
                 continue
             hi = max(_Octet.table[p][1] for p in ps)
             out.append((site.shared_by(i) + site.cell(i, i) - hi * _A(col.count), "<="))
@@ -262,7 +287,7 @@ class _NeutralAtoms(Hypothesis):
         out = []
         for i, col in enumerate(site.columns):
             ps = col.protons()
-            if ps is None or any(p not in OUTER_ELECTRONS for p in ps):
+            if any(p not in OUTER_ELECTRONS for p in ps):
                 continue
             lo = min(OUTER_ELECTRONS[p] for p in ps)
             hi = max(OUTER_ELECTRONS[p] for p in ps)
@@ -356,7 +381,7 @@ class Site:
         """The charge the usual bookkeeping gives column i: the outer electrons its atoms bring, less
         the pairs it keeps (two electrons each) and the pairs it shares (one electron each)."""
         ps = self.columns[i].protons()
-        if ps is None or len(ps) != 1 or next(iter(ps)) not in OUTER_ELECTRONS:
+        if len(ps) != 1 or next(iter(ps)) not in OUTER_ELECTRONS:
             raise ValueError(f"column {i}: the outer electrons of its atoms are not known")
         outer = OUTER_ELECTRONS[next(iter(ps))]
         return _plain(outer * self.count(i) - 2 * self.cell(i, i) - self.shared_by(i))
@@ -401,6 +426,8 @@ class Site:
             out.append(f"{sorted(both)} declared both as parameter and as formal symbol")
         for i in range(n):
             c = self.count(i)
+            if not self.columns[i].atoms and c != Affine(0):
+                out.append(f"column {i}: no atom of this type exists")
             if set(c.terms) & self.symbols:
                 out.append(f"column {i}: a count cannot contain a formal symbol")
             if c.is_number():
@@ -613,6 +640,9 @@ class Site:
         return self._like(constraints=self.constraints + [constraint])
 
     def narrow_types(self, i, types):
+        """Replace the set of atoms of column i by a subset of it."""
+        if not _atoms(types) <= self.columns[i].atoms:
+            raise ValueError("narrowing a type means taking a subset of it")
         cols = list(self.columns)
         cols[i] = Column(types, cols[i].count)
         return self._like(columns=cols)
@@ -624,10 +654,7 @@ class Site:
         n = len(self.columns)
         keep = [k for k in range(n) if k != j]
         a, b = self.columns[i], self.columns[j]
-        if a.types is ALL or b.types is ALL:
-            types = ALL
-        else:
-            types = list(a.types) + [t for t in b.types if t not in a.types]
+        types = a.atoms | b.atoms
         new_cols = []
         for k in keep:
             if k == i:
@@ -697,7 +724,7 @@ class Site:
             if c.const == 0:
                 continue
             ps = col.protons()
-            if ps is None or len(ps) != 1:
+            if len(ps) != 1:
                 raise ValueError(f"column {i}: the record does not say how many atoms of each element it holds")
             p = next(iter(ps))
             out[p] = out.get(p, 0) + int(round(c.const))
@@ -711,27 +738,28 @@ class Site:
                 raise NotImplementedError("mass number of a column whose count is not known exactly")
             if c.const == 0:
                 continue
-            if col.types is ALL:
-                raise ValueError(f"column {i}: nothing is known about the type")
-            a = min(t.p_range()[0] + t.n_range()[0] for t in col.types)
-            b = max(t.p_range()[1] + t.n_range()[1] for t in col.types)
-            lo += int(round(c.const)) * a
-            hi += int(round(c.const)) * b
+            lo += int(round(c.const)) * min(p + n for p, n in col.atoms)
+            hi += int(round(c.const)) * max(p + n for p, n in col.atoms)
+        return (lo, hi)
+
+    def proton_number_bounds(self):
+        lo = hi = 0
+        for i, col in enumerate(self.columns):
+            c = self.count(i)
+            if not c.is_number():
+                raise NotImplementedError("protons of a column whose count is not known exactly")
+            if c.const == 0:
+                continue
+            lo += int(round(c.const)) * min(col.protons())
+            hi += int(round(c.const)) * max(col.protons())
         return (lo, hi)
 
     def possible_elements(self, i):
         """The proton numbers that column i can have, given everything else."""
         col = self.columns[i]
-        ps = col.protons()
-        if ps is None:
-            ps = set(OCTET.table)
         out = []
-        for p in sorted(ps):
-            if col.types is ALL:
-                types = [Type(p, (0, 400))]
-            else:
-                types = [Type(p, t.neutrons) for t in col.types if t.p_range()[0] <= p <= t.p_range()[1]]
-            if self.narrow_types(i, types).is_possible():
+        for p in sorted(col.protons()):
+            if self.narrow_types(i, {x for x in col.atoms if x[0] == p}).is_possible():
                 out.append(p)
         return out
 

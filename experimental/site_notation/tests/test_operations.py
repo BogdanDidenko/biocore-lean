@@ -71,11 +71,12 @@ def test_the_total_of_shared_pairs_is_fixed_under_the_octet_rule():
 
 def test_split_keeps_the_three_equalities():
     cols = [atom("C"), atom("H"), Column(types=NUCLIDES, count=aff(0, k=1))]
-    params = {"k": Param(min=1, whole=True), "p": NONNEGATIVE, "x": interval(0, 3)}
+    params = {"k": NATURALS, "p": NONNEGATIVE, "x": interval(0, 3)}
     m = [[0, 1, aff(0, x=1)],
          [1, 0, 0],
          [aff(0, x=1), 0, aff(0, p=1)]]
-    s = Site(columns=cols, bonds=m, parameters=params)
+    s = Site(columns=cols, bonds=m, parameters=params,
+             constraints=[Constraint({"k": 1}, ">=", 1, "the group holds at least the atom split from it")])
     t = s.split(2, atom("O"), with_others={0: 1, 1: 0}, inside_part=2, part_with_rest=aff(0, q=1),
                 new_parameters={"q": interval(0, 3)})
     for k in (1, 2, 5):
@@ -89,11 +90,12 @@ def test_split_keeps_the_three_equalities():
 
 def test_merge_undoes_split():
     cols = [atom("C"), atom("H"), Column(types=NUCLIDES, count=aff(0, k=1))]
-    params = {"k": Param(min=1, whole=True), "p": NONNEGATIVE, "x": interval(0, 3)}
+    params = {"k": NATURALS, "p": NONNEGATIVE, "x": interval(0, 3)}
     m = [[0, 1, aff(0, x=1)],
          [1, 0, 0],
          [aff(0, x=1), 0, aff(0, p=1)]]
-    s = Site(columns=cols, bonds=m, parameters=params)
+    s = Site(columns=cols, bonds=m, parameters=params,
+             constraints=[Constraint({"k": 1}, ">=", 1, "the group holds at least the atom split from it")])
     t = s.split(2, atom("O"), with_others={0: 1, 1: 0}, inside_part=2, part_with_rest=1)
     u = t.merge(2, 3)
     vals = {"k": 3, "p": 5.5, "x": 1.0}

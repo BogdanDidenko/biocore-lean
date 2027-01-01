@@ -68,9 +68,11 @@ def test_narrowing_cannot_widen_a_type():
         water().narrow_types(0, NUCLIDES)
 
 
-def test_the_sets_of_the_parameters_have_names():
-    assert NATURALS == NATURALS
-    assert NONNEGATIVE == NONNEGATIVE
+def test_the_two_sets_without_an_end_are_named_constants():
+    """Whole numbers from 0 and numbers from 0 cannot be listed as finitely many intervals; they are
+    constants of the library, like the set of all atoms."""
+    assert NATURALS != NONNEGATIVE
+    assert NATURALS != steps(0, 1000)
 
 
 # ---------- sixth round: the type of a column is a value like any other ------------------------------

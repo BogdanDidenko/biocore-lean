@@ -6,11 +6,11 @@
 
 ## In one paragraph
 
-**This is a format for describing a site: a part of one molecule by which the molecule can interact with others.** A record of the format has columns, each a group of atoms (a known atom is a group of one; R is the atoms of the molecule outside the site; other groups are atoms of the site not known one by one), a matrix of electron pairs over the columns (off the diagonal the pairs two columns share, which are the bonds; on the diagonal the pairs a column keeps to itself), and one type of value throughout: a number where something is known exactly, an expression in parameters with constraints where it is not. Charge is not written; it follows from the matrix. The interaction of sites, a reaction or a binding, is written one level above a site: the sites that meet, as they are, and one more table of pairs over their columns put side by side. Atoms, isotopes and labels are then conserved by construction, and a weak contact that involves electrons is a cell between two sites with a formal symbol.
+**This is a format for describing a site: a part of one molecule by which the molecule can interact with others.** A record of the format has columns, each a group of atoms (a known atom is a group of one; R is the atoms of the molecule outside the site; other groups are atoms of the site not known one by one), a matrix of electron pairs over the columns (off the diagonal the pairs two columns share, which are the bonds; on the diagonal the pairs a column keeps to itself), and one type of value throughout: a number where something is known exactly, an expression in parameters with constraints where it is not. Charge is not written; it follows from the matrix. The interaction of two sites, a reaction or a binding, is **not** in the format; it is the next level above it.
 
 A record stands for one molecule: several separate molecules are several records.
 
-Not in the format yet: shape in space, contacts with no shared electrons, energy.
+Not in the format yet: shape in space, weak contacts, energy.
 
 Prior work, and what is and is not new here: `RELATED_WORK.md`.
 
@@ -22,7 +22,6 @@ Prior work, and what is and is not new here: `RELATED_WORK.md`.
 | binding site (IUPAC Gold Book, [doi:10.1351/goldbook.B00649](https://doi.org/10.1351/goldbook.B00649)): a region of a molecular entity capable of a stabilising interaction with another; the typical interactions named there are hydrogen bonding, coordination and ion-pair formation | one molecule | a site that interacts by weak bonds |
 | functional group (IUPAC Gold Book, [doi:10.1351/goldbook.F02555](https://doi.org/10.1351/goldbook.F02555)): an atom or group of atoms with similar chemical properties in every compound where it occurs, on a relatively unreactive backbone | one molecule | a site that interacts covalently; the backbone is the group R |
 | active site of an enzyme | one molecule | a site that does both |
-| **interaction** | the sites that meet | the sites and one table of pairs after the meeting (SPEC.md, section 9) |
 | reaction centre, as in reaction databases and atom-mapping software (Chen, Chen and Taylor, WIREs Comput Mol Sci 2013: the part of a reaction that undergoes changes) | **one reaction**, across all the molecules taking part | not the unit of the format; its part lying in one molecule is a site of that molecule |
 
 The word "site" is used, and not "binding site", because in chemistry "binding site" is read as weak interactions only and "functional group" as covalent ones only; the format is meant for both under one name. Earlier notes of this work, and some names of tests, say "reaction centre" where "site" is meant.
@@ -33,7 +32,7 @@ The library states laws over a matrix whose columns are whole species. Questions
 
 ## The form
 
-A **site** is a part of one molecule by which the molecule can interact (a functional group, a binding site), taken by itself, before any interaction. It is not the per-reaction "reaction centre" of reaction databases. An interaction is a meeting of sites and is written one level above (SPEC.md, section 9).
+A **site** is a part of one molecule by which the molecule can interact (a functional group, a binding site), taken by itself, before any interaction. It is not the per-reaction "reaction centre" of reaction databases. An interaction is a meeting of two sites and is not part of the type.
 
 A site has two parts.
 
@@ -95,18 +94,18 @@ Something known completely needs no rule: an ion, a radical and a neutral molecu
 Decided as limits or not decided at all, as of this draft:
 
 - mirror forms and cis/trans forms: two such molecules have the same matrix;
-- contacts with no shared electrons (two methanes that touch), for which a second quantity beside pairs is needed;
+- weak contacts (hydrogen bonds, binding), which belong to the meeting of two sites;
 - energy.
 
 The atoms of the molecule outside the site are the group R; a bond that leaves the site is a cell between an atom and R. When R is empty it is not written (SPEC.md, 3.4).
 
 ## Tests
 
-The design has gone through eight rounds. In each, the tests were written and committed **before** the implementation, together with predictions in `tests/PREDICTIONS.md` of which tests would pass. They come from two sources:
+The design has gone through seven rounds. In each, the tests were written and committed **before** the implementation, together with predictions in `tests/PREDICTIONS.md` of which tests would pass. They come from two sources:
 
 - **Textbook facts** (`tests/test_textbook.py`, `tests/test_beyond.py`): statements of general chemistry written down first, then asked of the type. `test_beyond.py` holds facts the type is known not to express; they are ordinary tests, not marked as expected failures, so that a red line stays red.
 - **Real compounds** (`tests/test_chebi.py`): a random sample of ChEBI entries (fixed seed, list frozen in `tests/chebi_sample.json`), where the reference values are computed by RDKit, an independent program, and not by the author of the tests.
-- `tests/test_operations.py` checks the algebra of split and merge; `tests/test_interactions.py` the meeting of sites; `tests/test_fused_rings.py` naphthalene.
+- `tests/test_operations.py` checks the algebra of split and merge; `tests/test_fused_rings.py` naphthalene.
 
 A failing test is a finding about the notation and is left as it is. `tests/RESULTS.md` records what happened in each round. A test is changed only when the author of the library changes the design, and then before the implementation.
 

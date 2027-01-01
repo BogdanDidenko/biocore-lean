@@ -211,3 +211,9 @@ Tests written before the implementation: `test_interactions.py` (15 tests), `tes
 `test_chebi.py`: the reworded test is skipped for the silicon atom and passes for the other 39.
 
 Expected total: 406 tests; 21 fail (15 mirror images, 2 symmetry classes, alanine, but-2-ene, energy, the remainder of an ester group, the two methanes: that is 22, less none... counted: 15 + 2 + 1 + 1 + 1 + 1 + 1 = 22), 1 skipped. So: 22 failed, 1 skipped, 383 passed.
+
+## The eighth round, withdrawn in part on the same day
+
+The object for the meeting of sites (`site_notation/interaction.py`, `tests/test_interactions.py`, section 9 of the specification) was built under a plan that the author of the library had approved by mistake, without reading it. He rejected it on sight: the format is column identifiers and one matrix of pairs, and nothing beside it; no second object, no file beside the record. It is removed. The old test on the water dimer is back in `test_beyond.py`, failing as before. What stays of the round: the tests on naphthalene, the reworded test on full shells, `RELATED_WORK.md`, and `Site.at_symbols`.
+
+Prediction after the removal: 392 tests; 22 fail (19 about shape in space, the water dimer, energy, the remainder of an ester group), 1 skipped, 369 pass.

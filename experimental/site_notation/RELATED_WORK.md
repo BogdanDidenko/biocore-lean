@@ -1,6 +1,6 @@
 # Related work, and what is new here
 
-Written on 1 January 2027 for a future paper on this format. For every source it says how much of it was read; a source not read in full is marked, and what is said of it comes from the place named. Links marked "record" were taken from a bibliographic record shown by a search and were not resolved separately.
+Written on 1 January 2027 for a future paper on this format. The format is a record of column identifiers and one matrix of pairs, and nothing beside it; how the meeting of two sites and weak contacts are written is not decided (an object built for it on 1 January was withdrawn the same day). For every source it says how much of it was read; a source not read in full is marked, and what is said of it comes from the place named. Links marked "record" were taken from a bibliographic record shown by a search and were not resolved separately.
 
 Working name proposed for the format, not decided: **generic bond-electron matrix** ("bond-electron matrices with set-valued entries under linear constraints"). In the files it is still "site notation".
 
@@ -9,9 +9,9 @@ Working name proposed for the format, not decided: **generic bond-electron matri
 | In this draft | Established term | Where from |
 |---|---|---|
 | the table of pairs | BE-matrix (bond-electron matrix) | Dugundji and Ugi |
-| the state before and after a meeting | the matrices B and E | Dugundji and Ugi |
-| `change()`: after less before | R-matrix (reaction matrix), B + R = E | Dugundji and Ugi |
-| the sites side by side | ensemble of molecules (EM) | Dugundji and Ugi |
+| (not in this draft) the state before and after a reaction | the matrices B and E | Dugundji and Ugi |
+| (not in this draft) the difference of the two | R-matrix (reaction matrix), B + R = E | Dugundji and Ugi |
+| (not in this draft) several molecules in one matrix | ensemble of molecules (EM) | Dugundji and Ugi |
 | the pairs an atom keeps | free (unshared) valence electrons; lone pairs | general |
 | the position of a column as the identity of an atom | atom mapping (atom-to-atom mapping) | reaction informatics |
 | a record that stands for a set of structures | generic structure, Markush structure | patent chemistry |
@@ -55,7 +55,7 @@ Working name proposed for the format, not decided: **generic bond-electron matri
 - **J. F. Joung and others (2025).** Electron flow matching for generative reaction mechanism prediction. Nature. https://doi.org/10.1038/s41586-025-09426-9 (record); arXiv:2502.12979. **Not read**: search excerpts only. A learning model built on BE-matrices so that mass and electrons are conserved; aromatic bonds are kept in Kekule form because an order of 1.5 in fused rings gives lone pairs of minus one half.
 - **K. Han (2026).** Categorification of chemical reactions. arXiv:2605.14974v2. https://arxiv.org/abs/2605.14974 **Read through the cards** made of it earlier in this project. The BE-matrix is called a shadow of a labelled graph: it does not record isotope labels, nor which atom of one matrix corresponds to which atom of the next under composition.
 - **S. Fujita (1980s; years from memory)**, imaginary transition structures; **A. Varnek and others**, condensed graph of reaction. **Not read**; search excerpts. A reaction as one structure whose bonds are unchanged, broken or made.
-- **E. Arunan and others (2011).** Definition of the hydrogen bond (IUPAC Recommendations 2011). Pure and Applied Chemistry 83, 1637 (volume and page from memory). https://doi.org/10.1351/PAC-REC-10-01-02 (link resolved). **Not read**: only the abstract opened. SPEC 9.4 marks the sentence that leans on it as unconfirmed.
+- **E. Arunan and others (2011).** Definition of the hydrogen bond (IUPAC Recommendations 2011). Pure and Applied Chemistry 83, 1637 (volume and page from memory). https://doi.org/10.1351/PAC-REC-10-01-02 (link resolved). **Not read**: only the abstract opened. Nothing in this draft leans on it at present.
 - **A. Blake, C. M. Deane, F. Imrie (2026).** On the limitations of molecular representations. arXiv:2611.08420v2. https://arxiv.org/abs/2611.08420 **Read in full.** About fingerprints and learned embeddings, not about writing a structure down: between 225 million and about 4 billion of the 10.3 billion molecules of a screening library have a fingerprint shared with a structurally different molecule. Motivation only: a representation that loses structure passes the loss on.
 
 ## 3. What is not new, and what was not found elsewhere
@@ -72,9 +72,9 @@ Working name proposed for the format, not decided: **generic bond-electron matri
 Not found in anything read or summarised above:
 
 1. **The two together**: set-valued entries in the cells of the bond-electron matrix itself (a bond order or a number of kept pairs that is not known), with one shared list of parameters and linear constraints, so that a record is a set of structures and questions are answered over the whole set (possible or not, bounds, all solutions).
-2. **Laws checked on such a record**: room in the shell, charge that follows from the matrix, conservation of pairs in a meeting, each of them a linear condition, so that "this cannot be" is a computed answer. GENSAL records relations and does not apply them.
+2. **Laws checked on such a record**: room in the shell and charge that follows from the matrix, each of them a linear condition, so that "this cannot be" is a computed answer. GENSAL records relations and does not apply them.
 3. **The isotope in the type of a column and the position of a column as the identity of an atom**, which are the two gaps Han names in the classical matrix.
-4. **Formal symbols**: a share that is exact knowledge and not ignorance, kept apart from parameters; with it, a hydrogen bond as a point between no contact and the transfer of a proton, and fused aromatic rings without the defect of 1.5.
+4. **Formal symbols**: a share that is exact knowledge and not ignorance, kept apart from parameters; with it, fused aromatic rings without the defect of 1.5.
 5. **Kinds of atoms as values of the same type**: a set of nuclides narrowed like any other value, with the properties of an element usable inside constraints.
 6. The aim: a form in which these statements can be stated and proved in Lean.
 

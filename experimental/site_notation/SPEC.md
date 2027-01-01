@@ -1,8 +1,8 @@
 # Site notation: specification of the draft
 
-This file says exactly what the notation is at this commit: what can be written, in every combination, what each record means, what can be asked of it, and what cannot be written at all. It describes the draft as it is, not as it is hoped to become. Where the Python prototype does less than the notation allows, section 11 says so.
+This file says exactly what the notation is at this commit: what can be written, in every combination, what each record means, what can be asked of it, and what cannot be written at all. It describes the draft as it is, not as it is hoped to become. Where the Python prototype does less than the notation allows, section 10 says so.
 
-Reading order for someone who wants the limits: section 3 (what a record means), section 4 (the three kinds of "no answer"), section 5 (every combination), section 9 (the meeting of sites), section 10 (what cannot be said).
+Reading order for someone who wants the limits: section 3 (what a record means), section 4 (the three kinds of "no answer"), section 5 (every combination), section 9 (what cannot be said).
 
 ## 1. Words
 
@@ -11,7 +11,7 @@ Reading order for someone who wants the limits: section 3 (what a record means),
 - **Pair**: two outer electrons. Two atoms that share a pair are bonded once; an atom may also keep pairs to itself.
 - **Picture**: a complete, exact description of **one molecule**: a finite set of atoms, the type of each, for every two atoms the pairs they share, and for every atom the pairs it keeps. Every atom can be reached from every other along shared pairs. A picture has no unknowns.
 - **Site**: a part of one molecule by which the molecule can interact with others, and the record of the notation that describes it. A record stands for a set of pictures (section 3). A binding site and a functional group, in the senses of the IUPAC Gold Book, are sites; the per-reaction "reaction centre" of reaction databases is not (the README has the table of terms with references).
-- **Interaction**: a reaction or a binding: a meeting of sites. It is the level above a site record and is written as the sites that meet and one more table of pairs (section 9).
+- **Interaction**: a reaction or a binding: a meeting of two sites. It is the level above the notation and is not written in it.
 - **Column**: one entry of a site: some atoms described together.
 - **Value**: there is one type of value, for every cell, every count and every column header: **a subset of what is possible in a declared set**. A known value is a subset with one element; learning something means that fewer elements remain. It is one entity throughout: a set of points in a space over the polynomials with rational coefficients in the formal symbols (section 2.3); a discrete set is such a set that happens to consist of separate points. Numbers are written as expressions, a constant plus coefficients on letters; a value with parameters is the set of numbers it takes as the parameters range over their sets.
 - **Letter**: either a **parameter** or a **formal symbol** (section 4). Never both.
@@ -38,7 +38,7 @@ symbols     = set of names
 mention     = outer@i | room@i | floor@i        (what the table says of the atoms of column i, in total; section 7)
 ```
 
-In the prototype these are the Python objects `Site`, `Column`, `Type`, `NUCLIDES`, `NATURALS`, `NONNEGATIVE`, `interval(lo, hi)`, `points(...)`, `steps(lo, hi)`, `aff(const, letter=coefficient, ...)`, `Param`, `Constraint`; the matrix is the argument `bonds`. There is no reader or writer of files yet (section 11).
+In the prototype these are the Python objects `Site`, `Column`, `Type`, `NUCLIDES`, `NATURALS`, `NONNEGATIVE`, `interval(lo, hi)`, `points(...)`, `steps(lo, hi)`, `aff(const, letter=coefficient, ...)`, `Param`, `Constraint`; the matrix is the argument `bonds`. There is no reader or writer of files yet (section 10).
 
 ### 2.2 Rules a record must satisfy (checked by `problems()`)
 
@@ -328,114 +328,25 @@ When columns are merged, what was written of either of them alone is forgotten (
 | `classes()`, `renamings()` | kinds of column that nothing written tells apart; renumberings that leave the record unchanged | no parameters |
 | `same_as(other)` | sameness of 3.6 | no parameters in either |
 
-## 9. Interactions: the meeting of sites
-
-A site record is one site of one molecule, by itself. What happens when sites meet is written one level above, and adds one thing only: one more table.
-
-### 9.1 What is written
-
-```
-interaction = sites, after, parameters, constraints, symbols
-sites       = list of site                    (ordinary records, as they are; not changed, not copied)
-after       = square matrix of value over the columns of all the sites, in the order of the list,
-              written in full, symmetric
-parameters, constraints, symbols              (letters that appear only after the meeting; those of the
-                                               sites remain theirs and are shared with the table)
-```
-
-In the prototype: `Interaction(sites, after, ...)` in `site_notation/interaction.py`; `side_by_side(sites)` gives the tables of the sites as the blocks of one table, to be edited into `after`.
-
-### 9.2 What it means
-
-- **Before the meeting** there are the sites, side by side: one table over all their columns whose blocks are the tables of the sites and in which nothing lies between the blocks.
-- **After the meeting** the pairs lie as the table `after` says. Its cells mean what the cells of a site mean (section 3.1).
-- **Every atom after the meeting is the atom at the same position before it.** The position of a column is its identity, as everywhere in the notation. So atoms, and with them isotopes and labels, are conserved by construction: a record in which an atom disappears, appears or changes its kind cannot be written. Where a labelled atom ends is not a separate statement; it is read from the table.
-- **What exists after the meeting is read from the table**: its connected pieces, two columns being in one piece when their cell is not zero. One piece is a complex or one product molecule; several pieces are several molecules. Each piece, cut out, is an ordinary site record. The rule "a record is one molecule" holds for the sites and for the pieces; the two states of an interaction are lists of molecules.
-
-Rules an interaction must satisfy (checked by `problems()`):
-
-1. Every site is a valid record.
-2. The table is square over the columns of all the sites, symmetric, and its cells are not negative.
-3. A parameter has one set, whichever site names it.
-4. **Pairs are conserved**: the total of all cells after the meeting equals the total before, identically in the formal symbols. Where the table has parameters this is a condition on them and is one of the constraints of the state. (Electrons are neither made nor lost among the sites listed.)
-
-### 9.3 Every case
-
-| What happened | The table after the meeting |
-|---|---|
-| nothing | equal to the sites side by side; the blocks between them are zero; as many pieces as sites |
-| a reaction | whole pairs have moved; the pieces are the products (H2 and Cl2: two pieces, each HCl) |
-| a bond made from a pair one atom kept (H3N and BH3) | that pair has moved from the diagonal of one atom to its cell with an atom of the other site; one piece; the charges +1 and -1 follow |
-| a weak contact that involves electrons (a hydrogen bond) | the same, in part: the cells hold a formal symbol (9.4); one piece |
-| a contact with no shared electrons (two methanes that touch) | equal to "nothing": it cannot be said (section 10.1) |
-
-A contact inside one molecule (a hydrogen bond between two parts of a protein) needs no interaction: both parts are in one record, through the group R if need be, and the contact is a cell of that record.
-
-### 9.4 A weak contact that involves electrons
-
-It is a cell between two sites that holds a formal symbol: a pair that one atom keeps is shared in part with an atom of the other site. This is the device of section 4 for a pair smeared unequally, and nothing is added to the notation. Two waters, the first giving a hydrogen to the oxygen of the second:
-
-| Cell | Before | After |
-|---|---|---|
-| oxygen 1 keeps | 2 | 2 + t |
-| oxygen 1 with the hydrogen | 1 | 1 - t |
-| the hydrogen with oxygen 2 | 0 | t |
-| oxygen 2 keeps | 2 | 2 - t |
-
-Whatever `t` is: one pair around the hydrogen, four around each oxygen, eight pairs before and after. The charges that follow are `-t` on the first water and `+t` on the second. The two ends of the symbol are two records without it: at `t = 0` two separate waters, at `t = 1` hydroxide and hydronium. A hydrogen bond is written as a point on the way to the transfer of a proton.
-
-Two facts of chemistry follow from rules already in force, and are tests:
-
-- **the accepting atom must keep a pair.** Its diagonal cell may not become negative, so the nitrogen of ammonium and the carbon of methane cannot accept; written with an unknown share, the share is bounded to zero;
-- **the bond of the donor gives way.** A hydrogen has one place in its shell; what it takes from the acceptor it gives back to its own bond. A table in which it does not is rejected by `PLACES`.
-
-The symbol says that a share exists and nothing about its size. That a hydrogen bond involves partial bond formation between the hydrogen and the acceptor is how the IUPAC definition of 2011 (doi:10.1351/PAC-REC-10-01-02) is usually summarised; the definition itself was not read for this file, and the sentence is unconfirmed.
-
-### 9.5 What can be asked
-
-| Question | Answer |
-|---|---|
-| `problems()` | the rules of 9.2 that are broken |
-| `is_possible()` | no rule is broken and some assignment of the parameters is admissible |
-| `before`, `state` | the two states as records over all the columns (several pieces allowed); every question of section 8 can be asked of them, charge included |
-| `pieces()` | what exists after the meeting, each piece as a site record; for a table without parameters |
-| `change()` | the table after less the table before |
-| `knowing(writers...)` | the interaction with that knowledge of the state after the meeting written as constraints (section 7) |
-| `at_symbols(t=0)` | the interaction with a formal symbol given a value: the ends of a contact |
-| `bounds(expr)`, `cell_bounds(i, j)` | least and greatest value over the admissible assignments |
-| `same_as(other)` | are the states after the meeting the same up to renumbering |
-
-### 9.6 Where this comes from
-
-The two states and their difference are the bond-electron matrices B and E and the reaction matrix R of Dugundji and Ugi (B + R = E, the entries of R summing to zero, the starting molecules as blocks of one matrix). What this notation adds is in the cells and the columns: values that are sets, formal symbols, the isotope in the type of a column, and partial sharing for weak contacts. `RELATED_WORK.md` has the references and says which of them were read.
-
-### 9.7 Limits
-
-- A contact with no shared electrons cannot be said (section 10.1).
-- A free electron cannot take part: an electron is not a column, and pairs are conserved among the sites listed. One half of a redox reaction cannot be written.
-- `pieces()` and `same_as` need a table without parameters; `same_as` compares the states after the meeting and not the sites.
-- More than two sites may be listed; only two were tried.
-- Energy, rates and the path between the two states are not written.
-
-## 10. What cannot be said
+## 9. What cannot be said
 
 Each line names a test that shows it, in `tests/`.
 
-### 10.1 Not in the notation at all
+### 9.1 Not in the notation at all
 
 | Cannot be said | Why | Test |
 |---|---|---|
 | which mirror form; cis or trans | these differ in arrangement in space, and every value of the notation is about one column or a pair | `test_beyond`: alanine, but-2-ene; `test_chebi`: 15 mirror images |
-| a contact with no shared electrons: two methanes that touch, a hydrophobic contact | the table of pairs after the meeting is the table before; a second quantity beside pairs would be needed | `test_interactions`: two methanes |
+| a hydrogen bond, a contact, a binding | no value for attraction without shared electrons; and it belongs to the meeting of two sites | `test_beyond`: water dimer |
 | energy | no value | `test_beyond`: energy |
 | anything about shape: rings that cannot close, atoms too far apart | no geometry | `test_textbook`: remainder of an ester group |
-| several molecules in one record: a salt, a hydrate, a dimer, a mixture | a record is one molecule; several molecules are several records, and their meeting is an interaction (section 9) | `test_textbook`: two separate molecules |
+| several molecules in one record: a salt, a hydrate, a dimer, a mixture | a record is one molecule; several molecules are several records | `test_textbook`: two separate molecules |
 | how R joins two parts of a site, and that a group holds together inside | R and every group are sets of atoms with totals of pairs; their inner shape is not written | none |
 | to which atom outside the site a bond goes | a cell with R is a total | `test_after_first_run` |
-| a free electron that enters or leaves (one half of a redox reaction) | an electron is not a column, and pairs are conserved among the sites that meet | none |
+| a reaction or a binding | the type is a site of one molecule by itself; an interaction is a meeting of two sites, and nothing in the notation relates two records | none |
 | rates, time, mechanism | outside the library by decision | none |
 
-### 10.2 Expressible only in part
+### 9.2 Expressible only in part
 
 | Wanted | What the notation gives | Why |
 |---|---|---|
@@ -448,7 +359,7 @@ Each line names a test that shows it, in `tests/`.
 | an alternative between two whole structures | two separate records, with "one of these" said outside the notation | the alternatives of one value are a list of intervals; an alternative between two whole records that differ in their columns is not a value |
 | a pair smeared over several atoms in more than one independent way | one formal symbol per independent share | the shares must be found by the writer of the record |
 
-### 10.3 Real things of which a piece of written knowledge is false
+### 9.3 Real things of which a piece of written knowledge is false
 
 | Real thing | With `OCTET` written | Test |
 |---|---|---|
@@ -458,7 +369,7 @@ Each line names a test that shows it, in `tests/`.
 
 And one direction where the written knowledge is too weak: structures that satisfy every count and do not exist. With the octet rule and total neutrality alone, the atoms of CH2O are formaldehyde and also two drawings with charged atoms (`test_textbook`); `NEUTRAL_ATOMS` removes those two.
 
-## 11. The prototype against the notation
+## 10. The prototype against the notation
 
 - No file format is read or written. Records are built from Python objects.
 - `same_as`, `classes`, `renamings` work only for sites without parameters. Without formal symbols `classes` is colour refinement, which can in principle put two inequivalent columns in one class; on the 40 ChEBI compounds it agreed with RDKit. With formal symbols `classes` is computed from the renumberings.
@@ -472,6 +383,6 @@ And one direction where the written knowledge is too weak: structures that satis
 - A group is not examined inside: two atoms, each nitrogen or oxygen, with four hydrogens are admitted as two nitrogens and also as two oxygens, although no single molecule H4O2 exists.
 - Numbers are floating point; equalities are tested with a tolerance of 1e-7.
 
-## 12. Open, as of this commit
+## 11. Open, as of this commit
 
-A second quantity beside electron pairs, for contacts with no shared electrons and for energy; whether mirror forms are ever written; the number of places for P, S and heavier elements; a notion of sameness for records with parameters; bounds that respect "one molecule"; how a site unfolds into the matrix of the library beyond the formula; a reader and writer of files.
+Where weak contacts and energy are written, which goes with the level of interactions; whether mirror forms are ever written; the number of places for P, S and heavier elements; a notion of sameness for records with parameters; bounds that respect "one molecule"; how a site unfolds into the matrix of the library beyond the formula; a reader and writer of files.

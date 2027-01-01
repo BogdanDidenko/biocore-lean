@@ -211,3 +211,11 @@ What the round showed:
 The 22 failures: 15 mirror images, 2 symmetry-class tests, alanine, but-2-ene (19 about shape in space); energy; the remainder of an ester group; the two methanes in contact.
 
 The whole suite runs in about 50 seconds.
+
+## The eighth round, withdrawn in part on the same day
+
+The interaction object was removed on the author's word (see `PREDICTIONS.md`): it was a second structure beside the record, which the design does not allow. Its 15 tests went with it; what they showed is in the section above and in the history of the branch, and is not part of the format.
+
+After the removal: 392 tests, 369 pass, 22 fail, 1 skipped, as predicted.
+
+How weak contacts and the meeting of two sites are written is open again, to be decided step by step with the author, inside the one record: column identifiers and the matrix of pairs.

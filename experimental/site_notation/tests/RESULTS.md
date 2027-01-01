@@ -177,3 +177,11 @@ The 23 failures are the 24 of the fifth round less that one: 15 mirror images, 2
 A case that does not come out right, as the first section of predictions said: two atoms, each nitrogen or oxygen, with four hydrogens are admitted as two oxygens as well as two nitrogens. The totals allow it; a group is not examined inside.
 
 Housekeeping: compiled Python files had been committed since the first round by mistake; they are removed from the repository and ignored.
+
+## Seventh round, 1 January 2027: the set of a parameter is a list of intervals
+
+389 tests: **366 passed, 23 failed**, as predicted. The tests were committed before the implementation in two commits: `bb88fc1`, and a second one for three places the first rewrite missed (my script stopped on an assertion after writing most of the files). The suite was run once.
+
+The 9 new tests pass: two points; points that are not whole numbers (one pair, one and a half, two); one interval; two intervals apart, and a constraint that picks between them; the two named constants; and the old form with `min`, `max`, `whole` is refused. The 23 failures are those of the sixth round.
+
+Speed did not suffer: the suite takes about 40 seconds as before. Inside the solver a list of consecutive whole numbers is still one whole unknown.

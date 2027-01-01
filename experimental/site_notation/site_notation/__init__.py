@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
-__all__ = ["NUCLIDES", "ELEMENTS", "NATURAL", "NATURALS", "NONNEGATIVE", "Affine", "aff", "Type", "Column", "Param", "Constraint", "Site",
+__all__ = ["NUCLIDES", "ELEMENTS", "NATURAL", "NATURALS", "NONNEGATIVE", "interval", "points", "steps", "Affine", "aff", "Type", "Column", "Param", "Constraint", "Site",
            "PLACES", "OCTET", "NEUTRAL_ATOMS", "BOND_AT_MOST_3", "OUTER_ELECTRONS"]
 
 # Outer electrons a neutral atom brings (its group in the periodic table). A fact about elements,
@@ -196,11 +196,73 @@ class Column:
         return f"Column({len(self.atoms)} kinds of atom, count={self.count!r})"
 
 
-@dataclass
 class Param:
-    min: object = None
-    max: object = None
-    whole: bool = False
+    """The set a parameter ranges over: a finite list of intervals, each possibly one point, or a named
+    constant where no finite list can do. There is no flag for "whole": discrete values are intervals
+    of one point."""
+
+    def __init__(self, intervals=None, name=None):
+        if (intervals is None) == (name is None):
+            raise TypeError("a set is a list of intervals or a named constant")
+        self.name = name
+        if intervals is None:
+            self.intervals = None
+            return
+        parts = sorted((float(a), float(b)) for a, b in intervals)
+        if not parts or any(a > b for a, b in parts):
+            raise ValueError("an interval runs from its lower end to its upper end")
+        merged = [parts[0]]
+        for a, b in parts[1:]:
+            if a <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+            else:
+                merged.append((a, b))
+        self.intervals = tuple(merged)
+
+    def __or__(self, other):
+        if self.intervals is None or other.intervals is None:
+            raise TypeError("a named constant is not a list of intervals")
+        return Param(self.intervals + other.intervals)
+
+    def __eq__(self, other):
+        return isinstance(other, Param) and (self.name, self.intervals) == (other.name, other.intervals)
+
+    def __hash__(self):
+        return hash((self.name, self.intervals))
+
+    def __repr__(self):
+        return self.name or " | ".join(f"[{_clean(a)}, {_clean(b)}]" for a, b in self.intervals)
+
+    def contains(self, v):
+        if self.name == "NATURALS":
+            return v >= -TOL and abs(v - round(v)) <= TOL
+        if self.name == "NONNEGATIVE":
+            return v >= -TOL
+        return any(a - TOL <= v <= b + TOL for a, b in self.intervals)
+
+    def is_list_of_points(self):
+        return self.intervals is not None and all(a == b for a, b in self.intervals)
+
+    def is_steps(self):
+        """Points that are consecutive whole numbers (the solver has a direct form for these)."""
+        if not self.is_list_of_points():
+            return False
+        v = [a for a, _ in self.intervals]
+        return all(x == round(x) for x in v) and v == [v[0] + t for t in range(len(v))]
+
+
+def interval(lo, hi):
+    return Param([(lo, hi)])
+
+
+def points(*values):
+    return Param([(v, v) for v in values])
+
+
+def steps(lo, hi):
+    """The whole numbers from lo to hi, as points."""
+    return points(*range(int(lo), int(hi) + 1))
+
 
 
 @dataclass
@@ -215,8 +277,8 @@ class Constraint:
         return Affine(-self.value, dict(self.terms))
 
 
-NATURALS = Param(min=0, whole=True)       # whole numbers from 0
-NONNEGATIVE = Param(min=0)                # numbers from 0
+NATURALS = Param(name="NATURALS")         # whole numbers from 0
+NONNEGATIVE = Param(name="NONNEGATIVE")   # numbers from 0
 
 
 # ---------------------------------------------------------------- writers of constraints
@@ -520,9 +582,15 @@ class Site:
         """Minimum of an affine objective over the admissible set.
         Returns None when the set is empty, -inf when unbounded below, else the minimum."""
         names = sorted(self.parameters)
-        whole = [self.parameters[k].whole for k in names]
-        lo = [(-INF if self.parameters[k].min is None else self.parameters[k].min) for k in names]
-        hi = [(INF if self.parameters[k].max is None else self.parameters[k].max) for k in names]
+        whole, lo, hi, choice = [], [], [], []
+        for k in names:
+            q = self.parameters[k]
+            if q.intervals is None:
+                whole.append(q.name == "NATURALS"); lo.append(0); hi.append(INF)
+            else:
+                whole.append(q.is_steps()); lo.append(q.intervals[0][0]); hi.append(q.intervals[-1][1])
+                if len(q.intervals) > 1 and not q.is_steps():
+                    choice.append(k)       # several intervals apart: exactly one of them holds the value
         mixed = set()
         conds = [(self._expand(e, mixed), rel) for e, rel in list(self._conditions()) + list(extra)]
         objective = self._expand(objective, mixed)
@@ -531,6 +599,14 @@ class Site:
             conds.append((Affine(0, {f"n@{i}@{p}": 1 for p in self.columns[i].protons()}) - self.count(i), "=="))
         names = names + kinds
         whole, lo, hi = whole + [True] * len(kinds), lo + [0] * len(kinds), hi + [INF] * len(kinds)
+        for k in choice:
+            iv = self.parameters[k].intervals
+            which = [f"{k}#{t}" for t in range(len(iv))]
+            names = names + which
+            whole, lo, hi = whole + [True] * len(iv), lo + [0] * len(iv), hi + [1] * len(iv)
+            conds.append((Affine(-1, {w: 1 for w in which}), "=="))
+            conds.append((Affine(0, {k: 1, **{w: -a for w, (a, b) in zip(which, iv) if a}}), ">="))
+            conds.append((Affine(0, {k: 1, **{w: -b for w, (a, b) in zip(which, iv) if b}}), "<="))
         # a count that is an expression must itself be whole: one auxiliary whole variable per such count
         aux = []
         for i in range(len(self.columns)):
@@ -639,10 +715,7 @@ class Site:
         if any(k not in self.parameters for k in vals):
             return False
         for k, v in vals.items():
-            p = self.parameters[k]
-            if (p.min is not None and v < p.min - TOL) or (p.max is not None and v > p.max + TOL):
-                return False
-            if p.whole and abs(v - round(v)) > TOL:
+            if not self.parameters[k].contains(v):
                 return False
         return self._solve(Affine(0), extra) is not None
 
@@ -891,8 +964,9 @@ class Site:
         """Every exact site the record admits, when all parameters are whole and bounded."""
         names = sorted(self.parameters)
         for k in names:
-            if not self.parameters[k].whole:
-                raise ValueError(f"parameter {k} is not whole: the admissible set is not a list")
+            q = self.parameters[k]
+            if not (q.is_list_of_points() or q.name == "NATURALS"):
+                raise ValueError(f"parameter {k} does not range over separate points: the admissible set is not a list")
         found, reps = [], []
 
         def go(t, fixed):
@@ -909,9 +983,12 @@ class Site:
             hi = -self._solve(Affine(0, {k: -1}), extra)
             if lo == -INF or hi == INF:
                 raise ValueError(f"parameter {k} is not bounded")
-            for v in range(int(round(lo)), int(round(hi)) + 1):
+            q = self.parameters[k]
+            cand = range(int(round(lo)), int(round(hi)) + 1) if q.intervals is None else \
+                [_clean(a) for a, _ in q.intervals if lo - TOL <= a <= hi + TOL]
+            for v in cand:
                 fixed[k] = v
-                if v in (int(round(lo)), int(round(hi))) or \
+                if abs(v - lo) <= TOL or abs(v - hi) <= TOL or \
                         self._solve(Affine(0), extra + [(Affine(-v, {k: 1}), "==")]) is not None:
                     go(t + 1, fixed)
                 del fixed[k]

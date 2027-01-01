@@ -31,13 +31,14 @@ count       = value                               (no formal symbol)
 pairs       = square matrix of value over the columns, written in full, symmetric
 value       = { const: number, terms: { letter: number, ... } }     (one type; with no terms it may be abbreviated to the bare number)
 parameters  = { name: set }
-set         = NATURALS  |  NONNEGATIVE  |  { min: number, max: number, whole: true or false }   (a bound may be left out: none on that side)
+set         = list of [lo, hi] with lo <= hi        (finitely many intervals; an interval may be one point)
+            |  NATURALS  |  NONNEGATIVE            (named constants, where no finite list can do)
 constraints = list of { terms: { parameter or mention: number }, rel: "==" | "<=" | ">=", value: number, because: text }
 symbols     = set of names
 mention     = outer@i | room@i | floor@i        (what the table says of the atoms of column i, in total; section 7)
 ```
 
-In the prototype these are the Python objects `Site`, `Column`, `Type`, `NUCLIDES`, `NATURALS`, `NONNEGATIVE`, `aff(const, letter=coefficient, ...)`, `Param`, `Constraint`; the matrix is the argument `bonds`. There is no reader or writer of files yet (section 10).
+In the prototype these are the Python objects `Site`, `Column`, `Type`, `NUCLIDES`, `NATURALS`, `NONNEGATIVE`, `interval(lo, hi)`, `points(...)`, `steps(lo, hi)`, `aff(const, letter=coefficient, ...)`, `Param`, `Constraint`; the matrix is the argument `bonds`. There is no reader or writer of files yet (section 10).
 
 ### 2.2 Rules a record must satisfy (checked by `problems()`)
 
@@ -69,7 +70,21 @@ There is no word for "anything": "nothing is known" is the constant `NUCLIDES`, 
 
 **There is one entity, not two.** The numbers of the notation are the polynomials with rational coefficients in the formal symbols. The rational numbers are a special case of them (the polynomials without letters), not a second kind of number: `3`, `5/2` and `2 - t` are elements of one set, and nothing in the notation treats them differently. Every value is a set of points in a space over these: one coordinate for a count or a cell, a pair (protons, neutrons) for the type of an atom. Such a set is described by linear constraints with rational coefficients, with some unknowns required to be whole. A polynomial is not negative when it is not negative for every value of its symbols between 0 and 1, and it is whole when it has no letters and is a whole number; for the polynomials of degree one that occur, both are again linear conditions on their coefficients. A discrete set is not another kind of thing: it is a set that consists of separate points, obtained from the continuum by keeping only those points. `NUCLIDES` is a finite set of points of the plane of protons and neutrons; "nitrogen or oxygen" is two of them; "carbon or oxygen, not nitrogen" is two others, and that they are not neighbours changes nothing. Nothing about "discrete" or "continuous" is declared anywhere; the only condition of that sort is "whole", which the parameters already have.
 
-A set of separate points is not one interval, so it cannot be described by bounds alone: it takes one whole unknown per point, 0 or 1, with sum 1. These are the numbers of atoms of each kind (below). Every property of an element (its outer electrons, the places in its shell) is a number attached to its point, so a constraint on cells may mention it (section 7), whatever the set is, and it tightens by itself when the set shrinks.
+**The set of a parameter is a finite list of intervals.** An interval may be one point, so discrete values are intervals that hug them from both sides, and no separate notion of "whole" is needed:
+
+| Meant | Written |
+|---|---|
+| 0 or 1 | [0, 0], [1, 1] |
+| a whole number from 0 to 4 | [0, 0], [1, 1], [2, 2], [3, 3], [4, 4] |
+| anything from 0 to 4 | [0, 4] |
+| one pair, one and a half, or two | [1, 1], [1.5, 1.5], [2, 2] |
+| a single bond or less, or a triple bond or nearly | [0, 1], [2.5, 3] |
+
+The type of an atom is the same thing in the plane of protons and neutrons: `NUCLIDES` is a finite list of points; "carbon or oxygen, not nitrogen" is two of them. The set a record stands for is then a finite union of polyhedra, which is closed under what is needed: adding knowledge (intersection), alternatives (union), looking at one value (projection).
+
+Two sets cannot be listed as finitely many intervals because they have no end: the whole numbers from 0 (the number of atoms of a group of which nothing is known) and the numbers from 0. They are the named constants `NATURALS` and `NONNEGATIVE`, fixed once, like `NUCLIDES`. A bound, when one is known, is written as a constraint, or the constant is replaced by a list.
+
+Every property of an element (its outer electrons, the places in its shell) is a number attached to its point, so a constraint on cells may mention it (section 7), whatever the set is, and it tightens by itself when the set shrinks.
 
 A column of several atoms has the same kind of value: a subset of `NUCLIDES`, each atom being one of its elements. What the table says of the column is then a sum over its atoms, which is fixed by how many atoms of each element it holds. Those numbers are not written in the record; they are unknowns like any other and can be asked for (`element_count_bounds`). An atom is the case of one: exactly one of them is 1.
 
@@ -95,15 +110,15 @@ Electrons are written only here. They are a matter of connections, so they are i
 
 An assignment of numbers to the parameters is **admissible** when:
 
-- every parameter is within its `min` and `max`, and is whole if declared `whole`;
+- every parameter is in its set: in one of its intervals, or in its named constant;
 - every constraint holds;
-- every count is a whole number from 0 up;
+- every count is in `NATURALS`;
 - every cell is not negative;
 - every cell in the row of a column whose count is written as the number 0 is 0;
 
 and a condition that contains formal symbols holds **for every value of the symbols between 0 and 1**: an equality only if the symbols cancel in it.
 
-The admissible assignments are the whole-number points (in the whole parameters and in the counts) of a convex polyhedron. Nothing outside the record takes part: there is no rule that is switched on with a question. What limits an unknown value is a constraint of the record (section 7). If no assignment is admissible the site stands for nothing. A site with no parameters has exactly one assignment, the empty one.
+The admissible assignments form a finite union of polyhedra (one for each choice of an interval for each parameter), cut by the two named constants where they are used. Nothing outside the record takes part: there is no rule that is switched on with a question. What limits an unknown value is a constraint of the record (section 7). If no assignment is admissible the site stands for nothing. A site with no parameters has exactly one assignment, the empty one.
 
 ### 3.3 The pictures a site stands for
 
@@ -303,7 +318,7 @@ When columns are merged, what was written of either of them alone is forgotten (
 | `admits(name=value, ...)`, `at(name=value, ...)` | are these parameter values admissible; the site with them filled in | |
 | `element_count_bounds(i, protons)` | how many atoms of that element column i holds: least and greatest | |
 | `possible_elements(i)` | the proton numbers column i can have, tried one at a time | |
-| `solutions()` | every one-molecule site without parameters that the record admits, one per renumbering class | all parameters whole and bounded |
+| `solutions()` | every one-molecule site without parameters that the record admits, one per renumbering class | every parameter ranges over separate points, finitely many |
 | `elements()` | atoms by element | exact counts; one element per non-empty column |
 | `mass_number_bounds()` | least and greatest total of protons plus neutrons | exact counts |
 | `proton_number_bounds()` | least and greatest total of protons | exact counts |
@@ -339,7 +354,7 @@ Each line names a test that shows it, in `tests/`.
 | a set of elements that are not neighbours | a list of types | a range of protons is an interval |
 | the limit on pairs between two groups both of unknown size | no condition is imposed | product of unknowns |
 | sameness of two records with parameters | not defined | no canonical form is known for records that are sets |
-| an alternative between two whole structures | two separate records, with "one of these" said outside the notation | linear constraints describe a convex set and its whole points, not a union |
+| an alternative between two whole structures | two separate records, with "one of these" said outside the notation | the alternatives of one value are a list of intervals; an alternative between two whole records that differ in their columns is not a value |
 | a pair smeared over several atoms in more than one independent way | one formal symbol per independent share | the shares must be found by the writer of the record |
 
 ### 9.3 Real things of which a piece of written knowledge is false
@@ -356,7 +371,8 @@ And one direction where the written knowledge is too weak: structures that satis
 
 - No file format is read or written. Records are built from Python objects.
 - `same_as`, `classes`, `renamings` work only for sites without parameters. Without formal symbols `classes` is colour refinement, which can in principle put two inequivalent columns in one class; on the 40 ChEBI compounds it agreed with RDKit. With formal symbols `classes` is computed from the renumberings.
-- `solutions` walks the whole parameters one by one with a small integer programme at each step. It is a check for small cases (eight atoms take about twenty seconds), not a method.
+- Inside the solver a list of consecutive whole numbers is one whole unknown, and any other list of several intervals takes one unknown of 0 or 1 per interval; this is a way of computing and not part of the notation.
+- `solutions` walks the parameters one by one with a small integer programme at each step. It is a check for small cases (eight atoms take about twenty seconds), not a method.
 - "One molecule" is enforced exactly for records without parameters whose columns are single atoms, and in `solutions`. For a record with parameters `is_possible` applies a necessary check only (the cells that can be positive must join all columns), and **the bounds do not take it into account**: they are correct, and may be wider than the bounds over one-molecule pictures alone. A group column is never examined inside.
 - A formal symbol may appear only with a numeric coefficient; products of a symbol and a parameter cannot be written.
 - `mass_number_bounds` and `elements` refuse sites with counts that are expressions. The four writers of section 7 are the only ones; any other knowledge is written as constraints by hand.

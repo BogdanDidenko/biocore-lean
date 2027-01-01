@@ -62,7 +62,7 @@ Every count and every cell is a number, or a number plus coefficients on letters
 | can be narrowed | yes, by bounds and constraints | no |
 | a value that contains it is | a set of possible numbers | one exact value |
 
-Parameters have bounds and may be required to be whole; constraints are linear equations and inequalities between them. The admissible values are the whole-number points of a convex polyhedron (a "constrained zonotope" when bounded). There is one type of value, for cells, counts and column headers alike: a subset of what is possible in a declared set. It is one entity: a set of points in a space over the polynomials with rational coefficients in the formal symbols (the rational numbers are a special case of these), described by linear constraints with some unknowns whole; a discrete set (the atoms, as points of the plane of protons and neutrons) is such a set that consists of separate points. Every kind of value has a declared set and a value is a subset of it: whole numbers from 0 for a count, numbers from 0 for a cell, and for the type of an atom the constant `NUCLIDES`, the finite set of pairs (protons, neutrons) that exist. There is no special word for "anything". A constraint may mention what the table says of the atoms of a column (their outer electrons, the places in their shells), so knowledge written while the element is still uncertain tightens by itself when the element is learned. **Parameters and groups are for ignorance only.** Where nature does not tell atoms apart (the two oxygens of formate) the values are exact and equal; where a pair is smeared unequally the values are expressions in a formal symbol, which cancels in everything that is counted.
+The set of a parameter is a finite list of intervals; an interval may be one point, so discrete values are intervals that hug them from both sides, and there is no flag for "whole". Two sets without an end are named constants (`NATURALS`, `NONNEGATIVE`), like the set of all atoms. Constraints are linear equations and inequalities between the parameters; what a record stands for is a finite union of polyhedra. **Parameters and groups are for ignorance only.** Where nature does not tell atoms apart (the two oxygens of formate) the values are exact and equal; where a pair is smeared unequally the values are expressions in a formal symbol, which cancels in everything that is counted.
 
 ## The two operations when something is learned
 
@@ -99,7 +99,7 @@ The atoms of the molecule outside the site are the group R; a bond that leaves t
 
 ## Tests
 
-The design has gone through six rounds. In each, the tests were written and committed **before** the implementation, together with predictions in `tests/PREDICTIONS.md` of which tests would pass. They come from two sources:
+The design has gone through seven rounds. In each, the tests were written and committed **before** the implementation, together with predictions in `tests/PREDICTIONS.md` of which tests would pass. They come from two sources:
 
 - **Textbook facts** (`tests/test_textbook.py`, `tests/test_beyond.py`): statements of general chemistry written down first, then asked of the type. `test_beyond.py` holds facts the type is known not to express; they are ordinary tests, not marked as expected failures, so that a red line stays red.
 - **Real compounds** (`tests/test_chebi.py`): a random sample of ChEBI entries (fixed seed, list frozen in `tests/chebi_sample.json`), where the reference values are computed by RDKit, an independent program, and not by the author of the tests.

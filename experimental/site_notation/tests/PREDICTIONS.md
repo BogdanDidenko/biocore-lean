@@ -166,3 +166,17 @@ Tests added before the implementation: three in `test_domains.py`. No existing t
 - nothing else changes: 23 failures out of 375.
 
 Unsure of: the group test. Whether "one nitrogen and one oxygen" is forced depends on the pairs inside the group being whole; I made that explicit in the record. And I know of a neighbouring case that would not come out right (the same group with four hydrogens also admits two oxygens, because a group is not examined inside); it is not asserted here and will be written down in the results.
+
+## Sixth round, 1 January 2027: the type of a column is a value; constraints may mention it
+
+Decided by the author of the library: there is one type of value, a subset of what is possible in a declared set. The set may be a continuum (numbers; more exactly, expressions in formal symbols over the rationals, which have no letters except where a pair is smeared unequally) or a discrete set without order (the atoms). For a discrete set, narrowing means that fewer elements remain. The type of a column is such a value, and a constraint may mention what the table says of it. How many atoms of each kind a column holds is computed inside and is not written.
+
+Tests added before the implementation: `test_kinds.py` (5 tests). No existing test was changed. At this commit the suite does not import (`element_count_bounds`).
+
+### Predictions
+
+- `test_that_an_atom_is_uncharged_can_be_written_before_its_element_is_known`, which failed in the fourth and fifth rounds, passes.
+- The 5 new tests pass. Least sure of the bounds `(4, 5)` in the third: I derived them by hand from the electron count (N2H2: 2 + 2d = 10; H2O2: 2 + 2d = 12; one of each gives an odd total and is excluded).
+- Existing tests with a group of several kinds (`test_textbook.py`, the section on groups) used the weakest form of each condition; with the exact form their bounds can only tighten. I expect them to pass unchanged, but have not worked each one out.
+
+Expected total: 23 failures out of 377.

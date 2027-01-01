@@ -59,12 +59,7 @@ def test_the_hydroxyl_radical_exists():
     assert not radical.knowing(OCTET).is_possible()                  # and its shell is not full
 
 
-def test_two_waters_joined_by_a_hydrogen_bond_differ_from_two_separate_waters():
-    """In the water dimer a hydrogen of one molecule is held by the oxygen of the other. Two waters are
-    two sites, and their contact belongs to the level of interactions, which the notation does not have."""
-    dimer = together(water(), water())
-    apart = together(water(), water())
-    assert not dimer.same_as(apart)
+# The test on the water dimer moved to test_interactions.py in the eighth round: it needs two sites.
 
 
 def test_a_site_can_carry_a_measured_energy():

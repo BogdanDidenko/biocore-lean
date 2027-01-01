@@ -192,3 +192,22 @@ Changes to the tests, before the implementation: every `Param(min=..., max=..., 
 The 9 new tests pass and nothing else changes: 23 failures out of 389. The sets are the same sets as before, written differently, except the two that the flag could not say (points that are not whole numbers; intervals apart from each other).
 
 Unsure of: speed. Intervals apart from each other cost one 0-or-1 unknown each in the solver; the tests "from the atoms alone" have up to 36 parameters of five points each.
+
+## Eighth round, 1 January 2027: the meeting of sites, weak contacts, fused rings
+
+Approved plan: an interaction is the sites that meet, as they are, and one more table of pairs over their columns put side by side. A weak contact that involves electrons is a cell between two sites that holds a formal symbol. Pairs are conserved as a rule of the object. A contact with no shared electrons is left for a second quantity, not built in this round.
+
+Tests written before the implementation: `test_interactions.py` (15 tests), `test_fused_rings.py` (3 tests). The old test on the water dimer in `test_beyond.py` is removed; it is written properly in the new file. The test "every compound of the database satisfies the octet rule" is reworded to leave out records of one atom, of which the statement is false (the lone silicon-32 atom); it is skipped for that entry. At this commit the suite does not import (`site_notation.interaction` does not exist).
+
+### Predictions
+
+`test_interactions.py`: 14 pass, 1 fails.
+
+- Fails, and stays: two methanes in contact differ from two methanes apart. Nothing is shared, so the table after the meeting is the table before.
+- Least sure of: the two ends of the hydrogen bond (at `t = 1` the pieces must come out as hydroxide and hydronium exactly); the unknown share with ammonium and methane, where I expect the bounds (0, 0) because the diagonal cell of the acceptor may not be negative; the same with water as acceptor, where I expect (0, 1).
+
+`test_fused_rings.py`: all 3 pass. Derived by hand before the run: with a formal symbol t the ring bonds are 2 - t/2 and 1 + t/2 and the shared bond 2 - t; four pairs around every carbon for every t; 24 pairs. Least sure of the number of classes (5) and of the comparison of numbers at t = 2/3, which are not exact in floating point.
+
+`test_chebi.py`: the reworded test is skipped for the silicon atom and passes for the other 39.
+
+Expected total: 406 tests; 21 fail (15 mirror images, 2 symmetry classes, alanine, but-2-ene, energy, the remainder of an ester group, the two methanes: that is 22, less none... counted: 15 + 2 + 1 + 1 + 1 + 1 + 1 = 22), 1 skipped. So: 22 failed, 1 skipped, 383 passed.

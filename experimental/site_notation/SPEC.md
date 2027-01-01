@@ -48,7 +48,7 @@ In the prototype these are the Python objects `Site`, `Column`, `Type`, `NUCLIDE
 6. Every letter that appears is declared, as a parameter or as a formal symbol and not as both.
 7. The columns not written as empty do not fall into separate pieces, two columns counting as joined when their cell is not the number 0. (A site belongs to one molecule. A group column is taken to hold together inside; whether it does is not known.)
 
-### 2.4 The sets of values
+### 2.3 The sets of values
 
 Every kind of value has a declared set, and a value in a record is a subset of it: one element when the thing is known, the whole set when nothing is known, anything between as knowledge allows. Narrowing is always the same step: passing to a subset. Some of the sets are mathematical, some are constants of the library.
 
@@ -68,11 +68,11 @@ There is no word for "anything": "nothing is known" is the constant `NUCLIDES`, 
 
 What is not yet in this form: a parameter takes its values in an interval of numbers, and a type is a subset of `NUCLIDES`, but the number of protons of a column cannot appear inside a constraint (section 7, "A limit").
 
-### 2.5 When a group is written
+### 2.4 When a group is written
 
 A column with a count other than 1 exists only where something about its atoms one by one is not known: their number, their kinds, or which of them holds which pair. Three hydrogens each known to share one pair with a carbon are three columns, not one column with count 3; merged, the record would no longer say that each has one bond. A column of an exact type and exact count is the record of a formula: the atoms are known, their bonds one by one are not.
 
-### 2.3 What is not written anywhere
+### 2.5 What is not written anywhere
 
 Names of atoms; an order of atoms; which atoms are neighbours in space; charges; energies; time. The position of a column in the list is an address and nothing else.
 
@@ -105,7 +105,7 @@ The admissible assignments are the whole-number points (in the whole parameters 
 A site **admits** a picture when there are an admissible assignment and a way to distribute the atoms of the picture over the columns such that, for every column X:
 
 - X receives exactly count(X) atoms;
-- every atom in X is an element of the set of atoms of X (section 2.4);
+- every atom in X is an element of the set of atoms of X (section 2.3);
 
 and for every two columns X, Y:
 

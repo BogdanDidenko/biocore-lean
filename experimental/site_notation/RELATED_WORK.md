@@ -1,0 +1,85 @@
+# Related work, and what is new here
+
+Written on 1 January 2027 for a future paper on this format. For every source it says how much of it was read; a source not read in full is marked, and what is said of it comes from the place named. Links marked "record" were taken from a bibliographic record shown by a search and were not resolved separately.
+
+Working name proposed for the format, not decided: **generic bond-electron matrix** ("bond-electron matrices with set-valued entries under linear constraints"). In the files it is still "site notation".
+
+## 1. Our words and the established ones
+
+| In this draft | Established term | Where from |
+|---|---|---|
+| the table of pairs | BE-matrix (bond-electron matrix) | Dugundji and Ugi |
+| the state before and after a meeting | the matrices B and E | Dugundji and Ugi |
+| `change()`: after less before | R-matrix (reaction matrix), B + R = E | Dugundji and Ugi |
+| the sites side by side | ensemble of molecules (EM) | Dugundji and Ugi |
+| the pairs an atom keeps | free (unshared) valence electrons; lone pairs | general |
+| the position of a column as the identity of an atom | atom mapping (atom-to-atom mapping) | reaction informatics |
+| a record that stands for a set of structures | generic structure, Markush structure | patent chemistry |
+| a set of types in a column | atom list | Markush systems |
+| a count that is a parameter | frequency variation, multiplier, repetition range | Markush systems |
+| a bond that goes to one of several places | position variation | Markush systems |
+| a group of unknown composition | generic group, homology variation, superatom | Markush systems |
+| a site; the atoms outside it (group R) | synthon; virtual atom | Corey; the synthon model |
+| a pair smeared over several atoms | delocalised electron system, multicentre bond, bonding system | Ugi and Stein; Dietz |
+| a contact with no shared electrons | zero-order bond; a bonding system with zero electrons | Clark; Goldstein and March |
+
+## 2. Sources
+
+### 2.1 The bond-electron matrix
+
+- **J. Dugundji, I. Ugi (1973).** An algebraic model of constitutional chemistry as a basis for chemical computer programs. Topics in Current Chemistry 39, 19-64. https://doi.org/10.1007/BFb0051317 (link resolved; year and pages from memory). **Not read**: only the abstract. The abstract names be-matrices, reaction matrices, ensembles of molecules (EM) and the family of isomeric ensembles (FIEM).
+- **I. Ugi, J. Brandt, J. Friedrich, J. Gasteiger, C. Jochum, P. Lemmen, W. Schubert (1978).** The deductive solution of chemical problems by computer programs on the basis of a mathematical model of chemistry. Pure and Applied Chemistry 50, 1303. https://joomla.iupac.org/publications/pac/1978/pdf/5011x1303.pdf **Read through a tool's account of the full text.** A symmetric matrix with non-negative entries: formal bond orders off the diagonal, free valence electrons on it. A reaction is B + R = E; the entries of R sum to zero, so valence electrons are conserved. The starting ensemble is a block matrix, one block for each compound. By that account the paper does not treat ionic, hydrogen or coordinate bonds, isotopes, or incompletely specified structures.
+- **I. Ugi, N. Stein, B. Gruber (1994).** Proceedings of the Estonian Academy of Sciences, Chemistry 43(4), 121-136. https://kirj.ee/wp-content/plugins/kirj/pub/chem-4-1994-121-136_20230210173934.pdf **Read through a tool's account of the full text.** Extended matrices (xbe, xr): each system of delocalised electrons gets one more row and column; the entries tie the atoms to the system and the diagonal entry is the number of electrons in it.
+- **I. Ugi, N. Stein, M. Knauer, B. Gruber, K. Bley, R. Weidinger (1993).** New elements in the representation of the logical structure of chemistry by qualitative mathematical models and corresponding data structures. Topics in Current Chemistry 166, 199-233. **Not read**; reference from the bibliography of Krenn et al. 2022.
+- **N. Stein (1995).** New perspectives in computer-assisted formal synthesis design: treatment of delocalized electrons. J. Chem. Inf. Comput. Sci. 35, 305-309. **Not read**; same origin.
+
+### 2.2 The synthon model
+
+- **J. Koča, M. Kratochvíl, V. Kvasnička, L. Matyska, J. Pospíchal (1989).** Synthon Model of Organic Chemistry and Synthesis Design. Lecture Notes in Chemistry 51, Springer. Chapter "S-Graphs and Synthons": https://doi.org/10.1007/978-3-642-93416-2_7 (record). **Not read**: the publisher's summary of one chapter only. Molecular graphs are generalised so that some vertices are distinguished as virtual vertices; the original model defines a transformation for isomeric graphs only, which is awkward for the notion of a synthon.
+- **E. Hladká, J. Koča, M. Kratochvíl, V. Kvasnička, L. Matyska, J. Pospíchal, V. Potůček (1993).** The synthon model and the program PEGAS for computer assisted organic synthesis. Topics in Current Chemistry 166. https://doi.org/10.1007/bfb0111462 (record). **Not read**: a third-party summary only. An extension of the Dugundji-Ugi model in which a synthon is composed of atoms, virtual atoms, bonds and lone electrons. Whether a virtual atom may stand for an unknown number of atoms is not known to me.
+
+### 2.3 Bonding systems
+
+- **A. Dietz (1995).** Yet another representation of molecular structure. J. Chem. Inf. Comput. Sci. 35, 787-802. https://doi.org/10.1021/ci00027a001 (record). **Not read**: the abstract, and the account in the next source. Constitution as unshared valence electrons and "bonding systems", which hold the pairwise bonding relations from shared electrons and from electrostatic interaction.
+- **O. Goldstein, S. March (2026).** Representing molecules with algebraic data types: beyond SMILES and SELFIES. arXiv:2501.13633v5. https://arxiv.org/abs/2501.13633 **Read in full** (85 pages). Dietz's constitution: a set of atoms, each with its unshared electrons, and a set of bonding systems (s, F), s electrons shared over a non-empty set F of atom pairs, in equal parts; the electrons of an atom, its formal charge and the formal bond order are derived. Dietz rejects hyperedges because they do not say which pairs of their atoms are neighbours. The authors add that electrostatic contacts, ionic or hydrogen-bond, "can be modeled, if desired" as systems with s = 0. Their list of future work has tautomer sets, ionic and non-covalent contacts and polymers; their reaction type holds lists of molecules with coefficients, and conservation is not enforced.
+
+### 2.4 Generic (Markush) structures
+
+- **J. M. Barnard (1982).** The computer storage, retrieval and searching of generic structures in chemical patents: the machine-readable representation of generic structures. PhD thesis, University of Sheffield. https://etheses.whiterose.ac.uk/15079/1/256636.pdf **Read in part through a tool's account** (about 300 of 370 pages; the appendix of listings not). The language GENSAL: alternatives; positions of attachment as sets; multipliers with ranges written as lists with an open top, such as `<0-6,8,12,15-19,23-25,31,43->`; a substituent that is wholly unknown, `?`; homologous-series terms such as alkyl with eleven integer parameters (carbon atoms, double and triple bonds, branches, rings, ring atoms, heteroatoms and others), each a list of (lower, upper) pairs with an optional open top; conditions with `IF` and `RESTRICT`, sums included, such as `IF M1 + M2 + R1 C = <4> THEN`. No electron count, rule for charge or algebra over the representation is defined; the interpreter accepts the conditions without applying them.
+- **The four kinds of variation** (substituent, position, frequency, homology): vendor documentation of Markush systems (ChemAxon, ACD/Labs) and a WIPO presentation; read as web pages. Used here only for the names.
+- **A. M. Clark (2011)**, zero-order bonds. **Not read**; known from Krenn et al. 2022.
+
+### 2.5 Recent context
+
+- **M. Krenn and 30 others (2022).** SELFIES and the future of molecular string representations. Patterns 3, 100588; arXiv:2204.00056. **Read in part through a tool's account.** A survey that places BE-matrices, their extended forms, Dietz's representation and zero-order bonds side by side.
+- **J. F. Joung and others (2025).** Electron flow matching for generative reaction mechanism prediction. Nature. https://doi.org/10.1038/s41586-025-09426-9 (record); arXiv:2502.12979. **Not read**: search excerpts only. A learning model built on BE-matrices so that mass and electrons are conserved; aromatic bonds are kept in Kekule form because an order of 1.5 in fused rings gives lone pairs of minus one half.
+- **K. Han (2026).** Categorification of chemical reactions. arXiv:2605.14974v2. https://arxiv.org/abs/2605.14974 **Read through the cards** made of it earlier in this project. The BE-matrix is called a shadow of a labelled graph: it does not record isotope labels, nor which atom of one matrix corresponds to which atom of the next under composition.
+- **S. Fujita (1986 onward)**, imaginary transition structures; **A. Varnek and others**, condensed graph of reaction. **Not read**; search excerpts. A reaction as one structure whose bonds are unchanged, broken or made.
+- **E. Arunan and others (2011).** Definition of the hydrogen bond (IUPAC Recommendations 2011). Pure and Applied Chemistry 83, 1637. https://doi.org/10.1351/PAC-REC-10-01-02 (link resolved). **Not read**: only the abstract opened. SPEC 9.4 marks the sentence that leans on it as unconfirmed.
+- **A. Blake, C. M. Deane, F. Imrie (2026).** On the limitations of molecular representations. arXiv:2611.08420v2. https://arxiv.org/abs/2611.08420 **Read in full.** About fingerprints and learned embeddings, not about writing a structure down: between 225 million and about 4 billion of the 10.3 billion molecules of a screening library have a fingerprint shared with a structurally different molecule. Motivation only: a representation that loses structure passes the loss on.
+
+## 3. What is not new, and what was not found elsewhere
+
+| | Status |
+|---|---|
+| a symmetric matrix with shared electrons off the diagonal and kept electrons on it | Dugundji and Ugi (they count electrons; we count pairs) |
+| a reaction as two such matrices over the same atoms; the starting molecules as blocks; conservation of electrons as a zero sum | Dugundji and Ugi |
+| a part of a molecule with a stand-in for the rest | the synthon model (virtual atoms), as far as its summaries say |
+| a value written as a list of ranges, open at the top; counts of a generic group as such ranges; an unknown part; linear relations between counts | GENSAL (Barnard 1982) |
+| delocalised electrons as a first-class thing | extended BE-matrices (one more row and column); Dietz (a bonding system) |
+| a contact without shared electrons as a bond of order zero | Clark; Goldstein and March |
+
+Not found in anything read or summarised above:
+
+1. **The two together**: set-valued entries in the cells of the bond-electron matrix itself (a bond order or a number of kept pairs that is not known), with one shared list of parameters and linear constraints, so that a record is a set of structures and questions are answered over the whole set (possible or not, bounds, all solutions).
+2. **Laws checked on such a record**: room in the shell, charge that follows from the matrix, conservation of pairs in a meeting, each of them a linear condition, so that "this cannot be" is a computed answer. GENSAL records relations and does not apply them.
+3. **The isotope in the type of a column and the position of a column as the identity of an atom**, which are the two gaps Han names in the classical matrix.
+4. **Formal symbols**: a share that is exact knowledge and not ignorance, kept apart from parameters; with it, a hydrogen bond as a point between no contact and the transfer of a proton, and fused aromatic rings without the defect of 1.5.
+5. **Kinds of atoms as values of the same type**: a set of nuclides narrowed like any other value, with the properties of an element usable inside constraints.
+6. The aim: a form in which these statements can be stated and proved in Lean.
+
+How a bonding system of Dietz reads here: one linear constraint, "the cells of these pairs add up to half its electrons"; the equal parts are a further statement, made with numbers where symmetry requires it and with a formal symbol where it does not.
+
+## 4. What this claim rests on
+
+The four primary sources that matter most (Dugundji and Ugi 1973; the 1993 chapter on extended matrices; Hladká et al. 1993; Dietz 1995) were not read; copies could not be obtained. No search forward and backward through citations was made. The list above says what was found, not what exists: in particular, whether the synthon model or a later paper of the Munich or Brno groups has unknown numbers of atoms or interval-valued entries is not known to me.

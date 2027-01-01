@@ -391,19 +391,22 @@ BOND_AT_MOST_3 = _BondAtMost3()
 # ---------------------------------------------------------------- the site
 
 class Site:
-    def __init__(self, columns, bonds, parameters=None, constraints=None, symbols=None):
+    def __init__(self, columns, bonds, parameters=None, constraints=None, symbols=None, one_molecule=True):
         self.columns = list(columns)
         self.bonds = [[_plain(x) for x in row] for row in bonds]
         self.parameters = dict(parameters or {})
         self.constraints = list(constraints or [])
         self.symbols = set(symbols or ())
+        # A site is one molecule. Only the states of an interaction (site_notation.interaction), which
+        # hold the columns of several sites, are built with one_molecule=False.
+        self.one_molecule = one_molecule
 
     def _like(self, columns=None, bonds=None, parameters=None, constraints=None):
         return Site(self.columns if columns is None else columns,
                     self.bonds if bonds is None else bonds,
                     self.parameters if parameters is None else parameters,
                     self.constraints if constraints is None else constraints,
-                    self.symbols)
+                    self.symbols, self.one_molecule)
 
     # ---- reading
 
@@ -504,7 +507,7 @@ class Site:
         for name in self._used_names():
             if name not in self.parameters and name not in self.symbols:
                 out.append(f"letter {name} is used but declared neither as parameter nor as formal symbol")
-        if not out and self._pieces(lambda i, j: self.cell(i, j) != Affine(0)) > 1:
+        if not out and self.one_molecule and self._pieces(lambda i, j: self.cell(i, j) != Affine(0)) > 1:
             out.append("the atoms fall into separate pieces: a site belongs to one molecule")
         return out
 
@@ -676,6 +679,8 @@ class Site:
             return False
         if self._solve(Affine(0)) is None:
             return False
+        if not self.one_molecule:
+            return True
         can = {}
 
         def can_be_bonded(i, j):
@@ -731,7 +736,47 @@ class Site:
             e = Affine(0, c.terms).substitute(vals)
             if e.terms:
                 cons.append(Constraint(dict(e.terms), c.rel, c.value - e.const, c.because))
-        return Site(cols, bonds, params, cons, self.symbols)
+        return Site(cols, bonds, params, cons, self.symbols, self.one_molecule)
+
+    def at_symbols(self, **vals):
+        """The record with these formal symbols given values between 0 and 1: one member of what the
+        symbol spans (for a weak contact, its two ends are 0 and 1)."""
+        for k, v in vals.items():
+            if k not in self.symbols:
+                raise ValueError(f"{k} is not a formal symbol of this record")
+            if not -TOL <= v <= 1 + TOL:
+                raise ValueError("a formal symbol stands for a share between 0 and 1")
+        bonds = [[_plain(_A(x).substitute(vals)) for x in row] for row in self.bonds]
+        cons = []
+        for c in self.constraints:
+            e = Affine(0, c.terms).substitute(vals)
+            cons.append(Constraint(dict(e.terms), c.rel, c.value - e.const, c.because))
+        return Site(self.columns, bonds, self.parameters, cons, self.symbols - set(vals), self.one_molecule)
+
+    def pieces(self):
+        """The connected pieces of a record without parameters, each as a record of its own: two columns
+        are in one piece when their cell is not zero."""
+        if not self.is_exact():
+            raise ValueError("the pieces are defined for a record without parameters")
+        cols = [i for i in range(len(self.columns)) if self.count(i) != Affine(0)]
+        seen, out = set(), []
+        for start in cols:
+            if start in seen:
+                continue
+            part, stack = [start], [start]
+            seen.add(start)
+            while stack:
+                i = stack.pop()
+                for j in cols:
+                    if j not in seen and self.cell(i, j) != Affine(0):
+                        seen.add(j)
+                        part.append(j)
+                        stack.append(j)
+            part.sort()
+            bonds = [[self.bonds[i][j] for j in part] for i in part]
+            used = {k for row in bonds for x in row for k in _A(x).terms}
+            out.append(Site([self.columns[i] for i in part], bonds, symbols=self.symbols & used))
+        return out
 
     # ---- the two operations, and merge
 

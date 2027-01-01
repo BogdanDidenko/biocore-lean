@@ -185,3 +185,29 @@ Housekeeping: compiled Python files had been committed since the first round by 
 The 9 new tests pass: two points; points that are not whole numbers (one pair, one and a half, two); one interval; two intervals apart, and a constraint that picks between them; the two named constants; and the old form with `min`, `max`, `whole` is refused. The 23 failures are those of the sixth round.
 
 Speed did not suffer: the suite takes about 40 seconds as before. Inside the solver a list of consecutive whole numbers is still one whole unknown.
+
+## Eighth round, 1 January 2027: the meeting of sites, weak contacts, fused rings
+
+Tests and predictions first (commit `c1a884f`), implementation after; the suite was run once and nothing was changed after the run.
+
+406 tests: **383 passed, 22 failed, 1 skipped**, which is the prediction exactly.
+
+| | Predicted | Happened |
+|---|---|---|
+| `test_interactions.py` (15) | 14 pass; the two methanes fail | 14 pass; the two methanes fail |
+| `test_fused_rings.py` (3) | all pass | all pass |
+| full shells, ChEBI (40) | 39 pass, the silicon atom skipped | 39 pass, 1 skipped |
+
+What the round showed:
+
+- **The water dimer**, failing since the first round, is written and differs from two waters apart. At the two ends of its symbol it is two waters, and hydroxide with hydronium, exactly.
+- **The acceptor must keep a pair**: with ammonium or methane as acceptor the unknown share is bounded to (0, 0); with water to (0, 1).
+- **The bond of the donor must give way**: a table in which it does not conserves pairs and is rejected by the room in the shell of the hydrogen.
+- **Ammonia and borane** give one piece with charges +1 and -1; ammonia and methane do not (five pairs around the carbon).
+- **H2 and Cl2** give two pieces, each equal to HCl.
+- **The labelled oxygen**: hydroxide with oxygen-18 and chloromethane give a piece equal to methanol with oxygen-18 and not equal to ordinary methanol, and chloride with charge -1.
+- **Naphthalene**: 1.5 on every ring bond is rejected (charge -0.5 on each shared carbon); with one formal symbol it holds for every value, with 24 pairs, no charge and five classes of atoms; the average of the three Kekule drawings is the record at t = 2/3.
+
+The 22 failures: 15 mirror images, 2 symmetry-class tests, alanine, but-2-ene (19 about shape in space); energy; the remainder of an ester group; the two methanes in contact.
+
+The whole suite runs in about 50 seconds.

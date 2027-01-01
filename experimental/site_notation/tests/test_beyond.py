@@ -7,7 +7,7 @@ which were expected to fail before the implementation of that round was written.
 Third round: the tests about ions and charge moved to test_textbook.py, since a cell now counts
 electron pairs and charge follows from the record.
 """
-from conftest import exact, together, water
+from conftest import exact, water
 from site_notation import BOND_AT_MOST_3, OCTET, PLACES
 
 HYP = (OCTET, BOND_AT_MOST_3)
@@ -24,6 +24,13 @@ def _but_2_ene():
     syms = ["C", "C", "C", "C"] + ["H"] * 8
     b = {(0, 1): 1, (1, 2): 2, (2, 3): 1,
          (0, 4): 1, (0, 5): 1, (0, 6): 1, (1, 7): 1, (2, 8): 1, (3, 9): 1, (3, 10): 1, (3, 11): 1}
+    return exact(syms, b)
+
+
+def _butenedioic_acid():
+    syms = ["C", "C", "C", "C", "O", "O", "O", "O"] + ["H"] * 4
+    b = {(0, 1): 1, (1, 2): 2, (2, 3): 1, (0, 4): 2, (0, 5): 1, (3, 6): 2, (3, 7): 1,
+         (1, 8): 1, (2, 9): 1, (5, 10): 1, (7, 11): 1}
     return exact(syms, b)
 
 
@@ -59,12 +66,17 @@ def test_the_hydroxyl_radical_exists():
     assert not radical.knowing(OCTET).is_possible()                  # and its shell is not full
 
 
-def test_two_waters_joined_by_a_hydrogen_bond_differ_from_two_separate_waters():
-    """In the water dimer a hydrogen of one molecule is held by the oxygen of the other. Two waters are
-    two sites, and their contact belongs to the level of interactions, which the notation does not have."""
-    dimer = together(water(), water())
-    apart = together(water(), water())
-    assert not dimer.same_as(apart)
+def test_maleic_and_fumaric_acid_are_different_compounds():
+    """Maleic and fumaric acid, HOOC-CH=CH-COOH, have the same atoms and the same bonds. In maleic acid the
+    two acid groups are on one side of the double bond and one can hold the other by a hydrogen bond
+    inside the molecule; in fumaric acid they are on opposite sides and cannot reach each other. They
+    are two compounds with very different melting points. What differs is the arrangement, which the
+    notation does not write, so both are written the same way here."""
+    maleic, fumaric = _butenedioic_acid(), _butenedioic_acid()
+    for acid in (maleic, fumaric):                       # the record itself is sound
+        assert acid.charge() == 0
+        assert acid.knowing(*HYP).is_possible()
+    assert not maleic.same_as(fumaric)
 
 
 def test_a_site_can_carry_a_measured_energy():

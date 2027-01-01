@@ -217,3 +217,9 @@ Expected total: 406 tests; 21 fail (15 mirror images, 2 symmetry classes, alanin
 The object for the meeting of sites (`site_notation/interaction.py`, `tests/test_interactions.py`, section 9 of the specification) was built under a plan that the author of the library had approved by mistake, without reading it. He rejected it on sight: the format is column identifiers and one matrix of pairs, and nothing beside it; no second object, no file beside the record. It is removed. The old test on the water dimer is back in `test_beyond.py`, failing as before. What stays of the round: the tests on naphthalene, the reworded test on full shells, `RELATED_WORK.md`, and `Site.at_symbols`.
 
 Prediction after the removal: 392 tests; 22 fail (19 about shape in space, the water dimer, energy, the remainder of an ester group), 1 skipped, 369 pass.
+
+## 2 January 2027: the test on the water dimer is replaced
+
+On the author's word. The old test put two molecules into one record, which the design does not allow. The new one stays within one molecule: maleic and fumaric acid have the same atoms and bonds, and only in maleic acid can the two acid groups form a hydrogen bond with each other. The cause is the arrangement at the double bond, so the test belongs with those about shape in space.
+
+Prediction: it fails on its last line (the two records are equal), not on the checks of charge and of full shells before it. Totals unchanged: 392 tests, 22 fail (20 about shape in space, energy, the remainder of an ester group), 1 skipped, 369 pass.

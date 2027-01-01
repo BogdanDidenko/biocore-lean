@@ -337,7 +337,7 @@ Each line names a test that shows it, in `tests/`.
 | Cannot be said | Why | Test |
 |---|---|---|
 | which mirror form; cis or trans | these differ in arrangement in space, and every value of the notation is about one column or a pair | `test_beyond`: alanine, but-2-ene; `test_chebi`: 15 mirror images |
-| a hydrogen bond, a contact, a binding | no value for attraction without shared electrons; and it belongs to the meeting of two sites | `test_beyond`: water dimer |
+| a hydrogen bond, a contact, a binding | no value for attraction without shared electrons; and it belongs to the meeting of two sites | none: two molecules are not one record; where the arrangement alone decides whether a hydrogen bond inside one molecule is possible, `test_beyond`: maleic and fumaric acid |
 | energy | no value | `test_beyond`: energy |
 | anything about shape: rings that cannot close, atoms too far apart | no geometry | `test_textbook`: remainder of an ester group |
 | several molecules in one record: a salt, a hydrate, a dimer, a mixture | a record is one molecule; several molecules are several records | `test_textbook`: two separate molecules |

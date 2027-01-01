@@ -152,3 +152,17 @@ At this commit the suite does not import.
 All 9 new tests pass, and nothing else changes: 24 failures out of 372.
 
 Unsure of: the exact content of the table of nuclides (whether hydrogen with 40 neutrons is absent is certain; whether every pair I assert is present depends on the table chosen); and whether any existing test narrows a type to something that is not a subset, which would now raise.
+
+## Sixth round, 1 January 2027: the type of a column is a value of the one type
+
+Decided by the author of the library: there is one type of value for every cell and every header. A value is a subset of the possible in a declared set; the set may be a continuum or a discrete set without order, and for a discrete set narrowing means that fewer elements remain. The type of a column is such a value, and what is written as knowledge may refer to its table properties (the outer electrons of its element). I had read "interval" as "interval of numbers" and treated the type of a column as something outside the type of values; that was my narrowing, not the design.
+
+Tests added before the implementation: three in `test_domains.py`. No existing test is changed.
+
+### Predictions
+
+- `test_that_an_atom_is_uncharged_can_be_written_before_its_element_is_known` (failing since the fourth round) passes without being changed;
+- the three new tests pass;
+- nothing else changes: 23 failures out of 375.
+
+Unsure of: the group test. Whether "one nitrogen and one oxygen" is forced depends on the pairs inside the group being whole; I made that explicit in the record. And I know of a neighbouring case that would not come out right (the same group with four hydrogens also admits two oxygens, because a group is not examined inside); it is not asserted here and will be written down in the results.

@@ -70,3 +70,55 @@ def test_narrowing_cannot_widen_a_type():
 def test_the_sets_of_the_parameters_have_names():
     assert NATURALS == Param(min=0, whole=True)
     assert NONNEGATIVE == Param(min=0)
+
+
+# ---------- sixth round: the type of a column is a value like any other ------------------------------
+#
+# A value is a subset of the possible in a declared set. The set may be a continuum (a cell) or a
+# discrete set without order (the atoms). What is written as knowledge may refer to table properties of
+# the type of a column (how many outer electrons its element brings), and it tightens by itself when
+# the type is narrowed.
+
+from site_notation import BOND_AT_MOST_3, NEUTRAL_ATOMS, OCTET  # noqa: E402
+
+FACTS = (OCTET, NEUTRAL_ATOMS, BOND_AT_MOST_3)
+
+
+def _x_methyl(types, hydrogens_on_x):
+    """X-CH3, where X is one atom of the given type and carries the given number of hydrogens.
+    The pairs X keeps are not known."""
+    cols = [Column(types, 1), atom("C")] + [atom("H")] * (3 + hydrogens_on_x)
+    n = len(cols)
+    m = [[0] * n for _ in range(n)]
+    m[0][0] = aff(0, k=1)
+    for i, j in [(0, 1), (1, 2), (1, 3), (1, 4)] + [(0, 5 + t) for t in range(hydrogens_on_x)]:
+        m[i][j] = m[j][i] = 1
+    return Site(cols, m, parameters={"k": Param(min=0, max=4, whole=True)})
+
+
+def test_a_set_of_elements_that_are_not_neighbours_is_a_value_too():
+    """Carbon or oxygen, not nitrogen: a subset without order. Uncharged and with full shells, X with one
+    hydrogen is oxygen (methanol) and X with three is carbon (ethane)."""
+    c_or_o = {(6, 6), (8, 8)}
+    assert _x_methyl(c_or_o, 1).knowing(*FACTS).possible_elements(0) == [8]
+    assert _x_methyl(c_or_o, 3).knowing(*FACTS).possible_elements(0) == [6]
+
+
+def test_elements_from_different_rows_of_the_periodic_table():
+    """Oxygen or chlorine: the outer electrons are 6 and 7 and the numbers of protons 8 and 17, so nothing
+    here is a straight line in the number of protons. X with no hydrogen is chlorine (chloromethane), with
+    one it is oxygen."""
+    o_or_cl = {(8, 8), (17, 18)}
+    assert _x_methyl(o_or_cl, 0).knowing(*FACTS).possible_elements(0) == [17]
+    assert _x_methyl(o_or_cl, 1).knowing(*FACTS).possible_elements(0) == [8]
+
+
+def test_in_a_group_the_same_value_says_how_many_atoms_of_each_kind():
+    """Two atoms, each nitrogen or oxygen, carrying three hydrogens between them, uncharged, shells full,
+    no unpaired electron. The electrons only add up for one nitrogen and one oxygen (hydroxylamine)."""
+    cols = [Column([Type((7, 8), (7, 8))], 2)] + [atom("H")] * 3
+    m = [[aff(0, d=1), 1, 1, 1], [1, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0]]
+    s = Site(cols, m, parameters={"d": NATURALS}).knowing(*FACTS)
+    assert s.is_possible()
+    assert s.element_count_bounds(0, 7) == (1, 1)
+    assert s.element_count_bounds(0, 8) == (1, 1)

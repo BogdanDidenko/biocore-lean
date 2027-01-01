@@ -219,3 +219,7 @@ The interaction object was removed on the author's word (see `PREDICTIONS.md`): 
 After the removal: 392 tests, 369 pass, 22 fail, 1 skipped, as predicted.
 
 How weak contacts and the meeting of two sites are written is open again, to be decided step by step with the author, inside the one record: column identifiers and the matrix of pairs.
+
+## 2 January 2027: maleic and fumaric acid in place of the water dimer
+
+392 tests, 369 pass, 22 fail, 1 skipped, as predicted. The new test fails on its last line: the two records are equal. The checks before it (no charge, full shells possible) hold.

@@ -30,8 +30,6 @@ becomes a test.
   non-negative whole extents.
 - `ClosedSystemComesToRest` : a closed system that stays away from zero amounts approaches the states
   where no reaction runs (laws C and S and a Gibbs energy that is a function of state).
-- `YieldCeilingByElectronBalance` : with no oxidant among the species, the products observed hold at
-  most the available electrons of the start, for every pathway (law C).
 - `KineticModelConsistentIffCycles` : a kinetic model that declares a Haldane ratio for each reaction
   obeys law S for some standard potentials exactly when every cycle sums the logarithms of the ratios to
   zero (laws S and E).
@@ -86,29 +84,6 @@ def ClosedSystemComesToRest : Prop :=
     (∀ t, 0 ≤ t → HasDerivWithinAt c (S *ᵥ r (c t)) (Set.Ici 0) t) → (∀ t, 0 ≤ t → ∀ i, ε ≤ c t i) →
     (∃ x, (∀ i, ε ≤ x i) ∧ r x = 0) ∧
       Tendsto (fun t => Metric.infDist (c t) {x | (∀ i, ε ≤ x i) ∧ r x = 0}) atTop (𝓝 0)
-
-/-! ## 3. A ceiling on a yield from the balance of available electrons -/
-
-/-- **A ceiling on a yield from the balance of available electrons** (C). Let `w` weigh the conserved
-quantities so that no species of the list, present at the start or not, has a negative weighted total
-`(w ᵥ* A) i`: for the degree of reduction, 4 per carbon, 1 per hydrogen, -2 per oxygen, -3 per nitrogen
-and -1 per unit of charge, this says that no oxidant such as O₂ is among the species, and CO₂, H₂O, NH₃
-and H⁺ count zero. Then in every admissible world the products observed next to an unknown remainder
-hold at most the weighted total of the start. In particular, when every species of the start other than
-a substrate `s` has weight zero or amount zero (a second reduced substrate is excluded), the amount `y`
-of a product `q` of positive weight is at most the amount of `s` times the ratio of the two weights: at
-most 2 ethanol or 24/14 succinic acid per glucose. This is an upper bound on an amount; that it is
-attained is not claimed, and the yield as a ratio needs a positive amount of `s`. The bound uses
-conservation and this condition on the weights, and holds whatever the steps of the world are. Known
-result: the degree-of-reduction balance of fermentation (Erickson, Minkevich and Eroshin 1978; Roels
-1980). -/
-def YieldCeilingByElectronBalance : Prop :=
-  ∀ {k m : ℕ} (A : Matrix (Fin k) (Fin m) ℝ) (r : (Fin m → ℝ) → (Fin m → ℝ) → Prop) (w : Fin k → ℝ),
-    IsAdmissible A r → (∀ i, 0 ≤ (w ᵥ* A) i) →
-    ∀ a b : Fin m → ℝ, ReflTransGen r a b →
-      (∀ p, Observed p b → (w ᵥ* A) ⬝ᵥ p ≤ (w ᵥ* A) ⬝ᵥ a) ∧
-      ∀ (s q : Fin m) (y : ℝ), 0 < (w ᵥ* A) q → (∀ i, i ≠ s → (w ᵥ* A) i = 0 ∨ a i = 0) →
-        Observed (Pi.single q y) b → y ≤ a s * (w ᵥ* A) s / (w ᵥ* A) q
 
 /-! ## 4. A kinetic model is consistent with law S exactly when its cycles close -/
 

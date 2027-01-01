@@ -44,7 +44,7 @@ Tests: V verdict, U unknowns, F form, N not found formalized; y yes, p partly, n
 | a closed system comes to rest | C + S + state function | p | y | y | p | planned: `ClosedSystemComesToRest` |
 | coincidences of composition between peptides (material) | C | y | p | p | y | planned: `PeptideCompositionLattice`, to be restated |
 | whole-molecule reachability against whole extents | C | p | n | p | y | planned: `ReachIffExtentsUpToPool`, form open |
-| a ceiling on a yield from the balance of available electrons | C | y | y | y | p | planned: `YieldCeilingByElectronBalance` |
+| a ceiling on a yield from the balance of available electrons | C | y | y | y | p | proved: `yield_ceiling_by_electron_balance` |
 | a kinetic model against law S: Haldane ratios and cycles | S + E + ideal dilute model | y | p | y | p | planned: `KineticModelConsistentIffCycles` |
 | where the oxygen of an oxidised compound can go | C | y | y | y | y | proved: `oxidation_labelled_oxygen_iff`, `oxidation_labelled_oxygen_iff_of_unlabelled_dioxygen`, `oxidation_labelled_mass_mem_Icc` |
 
@@ -99,13 +99,6 @@ model or on the degree of reduction was found by a text search there and in Math
    composition matrix of the 21 residues to a triangular form, checked by kernel computation.
 3. **`ReachIffExtentsUpToPool`** (form open). It speaks about a listed set of reactions and may need
    further premises; lowest priority.
-4. **`YieldCeilingByElectronBalance`** (under a day). Route: the weighted total `(w ᵥ* A) ⬝ᵥ a` is
-   conserved along every chain (`vecMul_dotProduct_eq_of_reflTransGen`); a non-negative remainder adds a
-   non-negative amount of it (as in `coordinate_le_of_observed`); the yield form divides by the weight of
-   the product. To go with it in the material: the degree of reduction of the ChEBI species, and
-   glucose to ethanol, lactic acid and succinic acid as tests. The instance "at most 2 ethanol per
-   glucose" and the false variant with O₂ among the species were checked in Lean before the statement was
-   added.
 5. **`KineticModelConsistentIffCycles`** (2 to 3 days). Route: for a reaction with a nonzero column the
    logarithm of the reaction quotient takes every real value at positive amounts, so law S and the sign
    condition force `(Sᵀ *ᵥ μ₀) j = -RT * log (H j)`; a zero column forces `log (H j) = 0`; then `equilibriumConstants_consistent_iff` gives the cycles. With each `H j` known

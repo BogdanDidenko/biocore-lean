@@ -155,3 +155,25 @@ The word `ALL` is gone. The type of a column is a subset of `NUCLIDES` however i
 The table behind `NUCLIDES` has 2939 pairs and covers elements 1 to 118; 286 of them are marked as found in nature. It was taken from a software package, not from the original evaluation.
 
 Not done in this round: the number of protons is still not a value that a constraint can mention, so the failing test of the fourth round ("uncharged" written before the element is known) still fails.
+
+## Sixth round, 1 January 2027: the type of a column is a value; constraints may mention it
+
+380 tests: **357 passed, 23 failed**.
+
+The tests of this round were committed before the implementation in two commits, `49cf2c0` (three tests in `test_domains.py`) and `69fa894` (five in `test_kinds.py`), because the step was started twice; each has its own section of predictions above, and both are left as written. The second section counted 377 tests, not knowing of the first three. The suite was run once.
+
+Against the predictions:
+
+| | Predicted | Happened |
+|---|---|---|
+| "uncharged" written before the element is known (failing since the fourth round) | passes, unchanged | passes |
+| carbon or oxygen; oxygen or chlorine | pass | pass |
+| two atoms, nitrogen or oxygen, three hydrogens: one of each | passes | passes |
+| the same with two hydrogens: 4 to 5 pairs inside, 5 if oxygen, 4 if nitrogen | passes | passes |
+| existing tests on groups of several kinds | pass unchanged | pass unchanged |
+
+The 23 failures are the 24 of the fifth round less that one: 15 mirror images, 2 symmetry-class tests, alanine, but-2-ene, the water dimer, energy, the remainder of an ester group, the lone silicon atom under `OCTET`.
+
+A case that does not come out right, as the first section of predictions said: two atoms, each nitrogen or oxygen, with four hydrogens are admitted as two oxygens as well as two nitrogens. The totals allow it; a group is not examined inside.
+
+Housekeeping: compiled Python files had been committed since the first round by mistake; they are removed from the repository and ignored.

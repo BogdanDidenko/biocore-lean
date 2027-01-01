@@ -235,9 +235,17 @@ class Hypothesis:
         return self.name
 
 
+def _of(kind, i):
+    """What the table says of the atoms of column i, in total: a term a constraint may contain.
+    `outer`: the outer electrons they bring; `room`, `floor`: the most and the fewest pairs their
+    shells take. It is linear in the numbers of atoms of each element in the column, which the solver
+    keeps inside and which are not written in the record."""
+    return Affine(0, {f"{kind}@{i}": 1})
+
+
 class _Octet(Hypothesis):
-    """The octet rule: the number of pairs around an atom, counting the pairs it shares and the pairs
-    it keeps. Four for C, N, O, F and the halogens, one for H; a range for B, P, S, As, Se, which
+    """Every shell is full: the number of pairs around an atom, counting the pairs it shares and the
+    pairs it keeps. Four for C, N, O, F and the halogens, one for H; a range for B, P, S, As, Se, which
     are commonly drawn with fewer or more. A textbook rule, not a law."""
     name = "OCTET"
     table = {1: (1, 1), 5: (3, 4), 6: (4, 4), 7: (4, 4), 8: (4, 4), 9: (4, 4), 14: (4, 4),
@@ -246,19 +254,16 @@ class _Octet(Hypothesis):
     def conditions(self, site):
         out = []
         for i, col in enumerate(site.columns):
-            ps = col.protons()
-            if any(p not in self.table for p in ps):
+            if any(p not in self.table for p in col.protons()):
                 continue
-            lo = min(self.table[p][0] for p in ps)
-            hi = max(self.table[p][1] for p in ps)
-            shared, kept, n = site.shared_by(i), site.cell(i, i), _A(col.count)
-            if n == Affine(1):
-                out.append((shared + kept - lo, ">="))
-                out.append((shared + kept - hi, "<="))
+            shared, kept = site.shared_by(i), site.cell(i, i)
+            if _A(col.count) == Affine(1):
+                out.append((shared + kept - _of("floor", i), ">="))
+                out.append((shared + kept - _of("room", i), "<="))
             else:
                 # inside a group a kept pair is a lone pair (counted once) or a bond (counted for two atoms)
-                out.append((shared + kept - hi * n, "<="))
-                out.append((shared + 2 * kept - lo * n, ">="))
+                out.append((shared + kept - _of("room", i), "<="))
+                out.append((shared + 2 * kept - _of("floor", i), ">="))
         return out
 
 
@@ -271,11 +276,9 @@ class _Places(Hypothesis):
     def conditions(self, site):
         out = []
         for i, col in enumerate(site.columns):
-            ps = col.protons()
-            if any(p not in _Octet.table for p in ps):
+            if any(p not in _Octet.table for p in col.protons()):
                 continue
-            hi = max(_Octet.table[p][1] for p in ps)
-            out.append((site.shared_by(i) + site.cell(i, i) - hi * _A(col.count), "<="))
+            out.append((site.shared_by(i) + site.cell(i, i) - _of("room", i), "<="))
         return out
 
 
@@ -286,17 +289,9 @@ class _NeutralAtoms(Hypothesis):
     def conditions(self, site):
         out = []
         for i, col in enumerate(site.columns):
-            ps = col.protons()
-            if any(p not in OUTER_ELECTRONS for p in ps):
+            if any(p not in OUTER_ELECTRONS for p in col.protons()):
                 continue
-            lo = min(OUTER_ELECTRONS[p] for p in ps)
-            hi = max(OUTER_ELECTRONS[p] for p in ps)
-            assigned, n = 2 * site.cell(i, i) + site.shared_by(i), _A(col.count)
-            if lo == hi:
-                out.append((assigned - lo * n, "=="))
-            else:
-                out.append((assigned - lo * n, ">="))
-                out.append((assigned - hi * n, "<="))
+            out.append((2 * site.cell(i, i) + site.shared_by(i) - _of("outer", i), "=="))
         return out
 
 
@@ -324,6 +319,9 @@ class _BondAtMost3(Hypothesis):
 
 PLACES = _Places()
 OCTET = _Octet()
+_TABLES = {"outer": OUTER_ELECTRONS,
+           "room": {p: v[1] for p, v in _Octet.table.items()},
+           "floor": {p: v[0] for p, v in _Octet.table.items()}}
 NEUTRAL_ATOMS = _NeutralAtoms()
 BOND_AT_MOST_3 = _BondAtMost3()
 
@@ -470,8 +468,29 @@ class Site:
     def _used_names(self):
         used = self._letters()
         for c in self.constraints:
-            used.update(c.terms)
+            used.update(k for k in c.terms if "@" not in k)
         return used
+
+    def _expand(self, expr, mixed):
+        """Replace every mention of the kind of a column by what it is worth. For a column of one
+        element that is a multiple of its count. For a column of several elements it is a sum over the
+        numbers of atoms of each element, `n@i@p`, which become whole unknowns of the solver; `mixed`
+        collects such columns."""
+        expr = _A(expr)
+        out = Affine(expr.const, {k: c for k, c in expr.terms.items() if "@" not in k})
+        for k, c in expr.terms.items():
+            if "@" not in k:
+                continue
+            kind, i, *rest = k.split("@")
+            i = int(i)
+            table = {int(rest[0]): 1} if kind == "n" else _TABLES[kind]
+            ps = sorted(self.columns[i].protons())
+            if len(ps) == 1:
+                out = out + c * table.get(ps[0], 0) * self.count(i)
+            elif ps:
+                mixed.add(i)
+                out = out + Affine(0, {f"n@{i}@{p}": c * table[p] for p in ps if table.get(p)})
+        return out
 
     # ---- the set of admissible parameter values
 
@@ -504,7 +523,14 @@ class Site:
         whole = [self.parameters[k].whole for k in names]
         lo = [(-INF if self.parameters[k].min is None else self.parameters[k].min) for k in names]
         hi = [(INF if self.parameters[k].max is None else self.parameters[k].max) for k in names]
-        conds = list(self._conditions()) + list(extra)
+        mixed = set()
+        conds = [(self._expand(e, mixed), rel) for e, rel in list(self._conditions()) + list(extra)]
+        objective = self._expand(objective, mixed)
+        kinds = [f"n@{i}@{p}" for i in sorted(mixed) for p in sorted(self.columns[i].protons())]
+        for i in sorted(mixed):      # the atoms of each element in a column add up to its count
+            conds.append((Affine(0, {f"n@{i}@{p}": 1 for p in self.columns[i].protons()}) - self.count(i), "=="))
+        names = names + kinds
+        whole, lo, hi = whole + [True] * len(kinds), lo + [0] * len(kinds), hi + [INF] * len(kinds)
         # a count that is an expression must itself be whole: one auxiliary whole variable per such count
         aux = []
         for i in range(len(self.columns)):
@@ -675,7 +701,22 @@ class Site:
                     v = self.cell(r, c)
                 row.append(_plain(v))
             m.append(row)
-        return self._like(columns=new_cols, bonds=m)
+        # what was written of i or of j alone cannot be said of the merged column and is forgotten
+        # (merging is a loss of knowledge); the other mentions are renumbered
+        cons = []
+        for c in self.constraints:
+            cols_of = [int(k.split("@")[1]) for k in c.terms if "@" in k]
+            if i in cols_of or j in cols_of:
+                continue
+            terms = {}
+            for k, v in c.terms.items():
+                if "@" in k:
+                    q = k.split("@")
+                    q[1] = str(int(q[1]) - (1 if int(q[1]) > j else 0))
+                    k = "@".join(q)
+                terms[k] = v
+            cons.append(Constraint(terms, c.rel, c.value, c.because))
+        return self._like(columns=new_cols, bonds=m, constraints=cons)
 
     def by_type(self):
         """Merge the columns of one type: one column per type."""
@@ -710,7 +751,17 @@ class Site:
         m[i][n] = m[n][i] = _plain(_A(part_with_rest))
         params = dict(self.parameters)
         params.update(new_parameters or {})
-        return self._like(columns=cols, bonds=m, parameters=params)
+        # what the table says of column i is now the sum over the remainder and the part
+        cons = []
+        for c in self.constraints:
+            terms = dict(c.terms)
+            for k, v in c.terms.items():
+                q = k.split("@")
+                if len(q) > 1 and int(q[1]) == i:
+                    q[1] = str(n)
+                    terms["@".join(q)] = v
+            cons.append(Constraint(terms, c.rel, c.value, c.because))
+        return self._like(columns=cols, bonds=m, parameters=params, constraints=cons)
 
     # ---- what follows from an exact record
 
@@ -753,6 +804,10 @@ class Site:
             lo += int(round(c.const)) * min(col.protons())
             hi += int(round(c.const)) * max(col.protons())
         return (lo, hi)
+
+    def element_count_bounds(self, i, protons):
+        """How many atoms of the given element column i holds: least and greatest."""
+        return self.bounds(Affine(0, {f"n@{i}@{int(protons)}": 1}))
 
     def possible_elements(self, i):
         """The proton numbers that column i can have, given everything else."""

@@ -13,7 +13,7 @@ Reading order for someone who wants the limits: section 3 (what a record means),
 - **Site**: a part of one molecule by which the molecule can interact with others, and the record of the notation that describes it. A record stands for a set of pictures (section 3). A binding site and a functional group, in the senses of the IUPAC Gold Book, are sites; the per-reaction "reaction centre" of reaction databases is not (the README has the table of terms with references).
 - **Interaction**: a reaction or a binding: a meeting of two sites. It is the level above the notation and is not written in it.
 - **Column**: one entry of a site: some atoms described together.
-- **Value**: there is one type of value: an expression, a constant plus coefficients on letters. A known value is the expression with no letters; it stands for a set of one number. A value with parameters stands for the set of numbers it takes as the parameters range over their sets.
+- **Value**: there is one type of value, for every cell, every count and every column header: **a subset of what is possible in a declared set**. A known value is a subset with one element; learning something means that fewer elements remain. The set may be a continuum or a discrete set without order (section 2.3). Numbers are written as expressions, a constant plus coefficients on letters; a value with parameters is the set of numbers it takes as the parameters range over their sets.
 - **Letter**: either a **parameter** or a **formal symbol** (section 4). Never both.
 
 ## 2. What is written
@@ -32,8 +32,9 @@ pairs       = square matrix of value over the columns, written in full, symmetri
 value       = { const: number, terms: { letter: number, ... } }     (one type; with no terms it may be abbreviated to the bare number)
 parameters  = { name: set }
 set         = NATURALS  |  NONNEGATIVE  |  { min: number, max: number, whole: true or false }   (a bound may be left out: none on that side)
-constraints = list of { terms: { parameter: number }, rel: "==" | "<=" | ">=", value: number, because: text }
+constraints = list of { terms: { parameter or mention: number }, rel: "==" | "<=" | ">=", value: number, because: text }
 symbols     = set of names
+mention     = outer@i | room@i | floor@i        (what the table says of the atoms of column i, in total; section 7)
 ```
 
 In the prototype these are the Python objects `Site`, `Column`, `Type`, `NUCLIDES`, `NATURALS`, `NONNEGATIVE`, `aff(const, letter=coefficient, ...)`, `Param`, `Constraint`; the matrix is the argument `bonds`. There is no reader or writer of files yet (section 10).
@@ -66,7 +67,9 @@ The type of a column is a subset of `NUCLIDES`. It may be written as a list of p
 
 There is no word for "anything": "nothing is known" is the constant `NUCLIDES`, and because it is a finite set, every bound can still be computed (five atoms of which nothing is known have between 5 and 590 protons).
 
-What is not yet in this form: a parameter takes its values in an interval of numbers, and a type is a subset of `NUCLIDES`, but the number of protons of a column cannot appear inside a constraint (section 7, "A limit").
+The two kinds of set behave alike. On a continuum a value is narrowed by bounds and linear constraints. On the discrete set of atoms it is narrowed by removing elements, and there is no order to speak of: "carbon or oxygen, not nitrogen" is a subset like any other. What ties the two together is the table: every property of an element (its outer electrons, the places in its shell) is a number, so a constraint on cells may mention it (section 7), and it takes effect whatever the subset is and tightens by itself when the subset shrinks.
+
+A column of several atoms has the same kind of value: a subset of `NUCLIDES`, each atom being one of its elements. What the table says of the column is then a sum over its atoms, which is fixed by how many atoms of each element it holds. Those numbers are not written in the record; they are unknowns like any other and can be asked for (`element_count_bounds`). An atom is the case of one: exactly one of them is 1.
 
 ### 2.4 When a group is written
 
@@ -256,27 +259,36 @@ A record of something known completely needs no rule: an ion, a radical and a ne
 
 Rules matter only where a value is a parameter. Then what limits it is written **into the record**, as linear constraints over the parameters, each with its reason; this is what parameters and constraints are for. Every question of section 8 is asked of the record alone.
 
-For a column X write S(X) for the pairs it shares with all other columns, K(X) for its diagonal cell, n(X) for its count. Two readings of one row:
+For a column X write S(X) for the pairs it shares with all other columns, K(X) for its diagonal cell. Two readings of one row:
 
 - **places taken** around the atoms of X: S(X) + K(X) (the diagonal counted once);
 - **electrons assigned** to X: S(X) + 2 K(X) (the diagonal counted twice).
+
+And three things the table says of the atoms of X, in total, which a constraint may mention:
+
+- `outer(X)`: the outer electrons they bring;
+- `room(X)`, `floor(X)`: the most and the fewest pairs their shells take.
+
+For a column of one element these are a multiple of its count. For a column whose type has several elements they are sums over the numbers of atoms of each element, which are unknowns; so the constraint is the same sentence whatever is known of the type, and narrowing the type tightens it.
 
 The prototype has four writers of constraints. `site.knowing(A, B, ...)` returns the record with their conditions added to its constraints. They are a convenience outside the type; the same constraints can be written by hand.
 
 | Writer | Says | Condition on each column | Status |
 |---|---|---|---|
-| `PLACES` | an atom has no more pairs around it than its shell has places | S + K <= hi x n | a law for H (1) and for C, N, O, F (4); for B, P, S, As, Se the upper end of a disputed range |
-| `OCTET` | every shell is full | one atom: lo <= S + K <= hi; a group: S + K <= hi x n and S + 2K >= lo x n | knowledge about a site; false of radicals and single atoms |
-| `NEUTRAL_ATOMS` | no column carries a charge | S + 2K = outer electrons x n (between least and greatest when the element is uncertain) | knowledge about a site; false of ions |
+| `PLACES` | an atom has no more pairs around it than its shell has places | S + K <= room | a law for H (1) and for C, N, O, F (4); for B, P, S, As, Se the upper end of a disputed range |
+| `OCTET` | every shell is full | one atom: floor <= S + K <= room; a group: S + K <= room and S + 2K >= floor | knowledge about a site; false of radicals and single atoms |
+| `NEUTRAL_ATOMS` | no column carries a charge | S + 2K = outer | knowledge about a site; false of ions |
 | `BOND_AT_MOST_3` | two atoms share at most three pairs, an atom keeps at most four | cell <= 3 x c x (count of the other); diagonal <= 3c(c - 1)/2 + 4c, where a count c is a number | a textbook bound |
 
-Table of places (protons: least and greatest): 1: 1; 5: 3 to 4; 6, 7, 8, 9: 4; 14: 4; 15: 4 to 5; 16: 4 to 6; 17, 35, 53: 4; 33: 4 to 5; 34: 4 to 6. A column whose elements are not all in the table gets no condition.
+Table of places (protons: floor and room): 1: 1; 5: 3 to 4; 6, 7, 8, 9: 4; 14: 4; 15: 4 to 5; 16: 4 to 6; 17, 35, 53: 4; 33: 4 to 5; 34: 4 to 6. A column whose type holds an element outside the table gets no condition.
 
 `OCTET` and `NEUTRAL_ATOMS` together say what the textbook number of bonds per element says (C 4, N 3, O 2, H 1).
 
 For a record without parameters a written constraint is either true or false of it; if false, the record stands for nothing (hydroxide with "no atom carries a charge").
 
-**A limit.** The conditions are computed from the columns as they are when the constraint is written. "This atom is uncharged" means "its electrons are the outer electrons of its element"; while the element is one of two, only "between five and six" can be written, and learning the element later does not tighten it. The element of a column is not a parameter, so a fact that depends on it is not linear in the parameters. Write the knowledge after the element is fixed, or write it again (`test_textbook`: uncharged before the element is known).
+Examples from the tests. An atom that is nitrogen or oxygen, bonded to a carbon, uncharged: with two hydrogens it is nitrogen, with one it is oxygen, and the answer is the same whether "uncharged" is written before or after the element is asked. Oxygen or chlorine (different rows of the periodic table, nothing linear in the number of protons): with no hydrogen it is chlorine. Two atoms, each nitrogen or oxygen, with three hydrogens between them: exactly one of each.
+
+When columns are merged, what was written of either of them alone is forgotten (merging is a loss of knowledge). When a column is split, what was written of it holds of the remainder and the part together.
 
 ## 8. What can be asked
 
@@ -287,6 +299,7 @@ For a record without parameters a written constraint is either true or false of 
 | `is_possible()` | is any assignment admissible, and can the record be one molecule | |
 | `bounds(expr)`, `count_bounds`, `cell_bounds`, `total_pairs_bounds`, `shared_pairs_bounds` | least and greatest value of an expression over the admissible assignments and over the formal symbols; infinity when unbounded | a site that is possible |
 | `admits(name=value, ...)`, `at(name=value, ...)` | are these parameter values admissible; the site with them filled in | |
+| `element_count_bounds(i, protons)` | how many atoms of that element column i holds: least and greatest | |
 | `possible_elements(i)` | the proton numbers column i can have, tried one at a time | |
 | `solutions()` | every one-molecule site without parameters that the record admits, one per renumbering class | all parameters whole and bounded |
 | `elements()` | atoms by element | exact counts; one element per non-empty column |
@@ -319,11 +332,10 @@ Each line names a test that shows it, in `tests/`.
 | Wanted | What the notation gives | Why |
 |---|---|---|
 | "all of these atoms are of kind A, or all of kind B", number unknown | not expressible | needs the product of a count and a 0-or-1 parameter |
-| how many atoms of each kind in an unknown part | separate columns, one per kind | a column has one count |
+| that an unknown part holds a given number of atoms of one kind | it can be asked (`element_count_bounds`); to write it, separate columns, one per kind | the numbers of atoms of each kind in a column are not letters of the record |
 | which atom of a group holds a pair; whether a pair inside a group is kept or shared | not expressible without splitting the atom out | a cell with a group is a total |
 | a set of elements that are not neighbours | a list of types | a range of protons is an interval |
 | the limit on pairs between two groups both of unknown size | no condition is imposed | product of unknowns |
-| a fact about an atom that depends on its element, written before the element is known | only its weakest form; not tightened when the element is learned | the element of a column is not a parameter |
 | sameness of two records with parameters | not defined | no canonical form is known for records that are sets |
 | an alternative between two whole structures | two separate records, with "one of these" said outside the notation | linear constraints describe a convex set and its whole points, not a union |
 | a pair smeared over several atoms in more than one independent way | one formal symbol per independent share | the shares must be found by the writer of the record |
@@ -347,8 +359,10 @@ And one direction where the written knowledge is too weak: structures that satis
 - A formal symbol may appear only with a numeric coefficient; products of a symbol and a parameter cannot be written.
 - `mass_number_bounds` and `elements` refuse sites with counts that are expressions. The four writers of section 7 are the only ones; any other knowledge is written as constraints by hand.
 - From a structure file (`convert.from_smiles`) the pairs an atom keeps are computed from its outer electrons, the formal charge given in the file and its bonds. With `kekulize=False` aromatic bonds are 1.5 and the kept pairs of ring atoms such as the nitrogen of pyrrole come out as fractions that are not meant chemically; that form is used only to compare symmetry.
+- The numbers of atoms of each kind in a column are kept per element, not per isotope, and only the three table properties of section 7 can be mentioned. `solutions` lists the values of the parameters and does not list the kinds.
+- A group is not examined inside: two atoms, each nitrogen or oxygen, with four hydrogens are admitted as two nitrogens and also as two oxygens, although no single molecule H4O2 exists.
 - Numbers are floating point; equalities are tested with a tolerance of 1e-7.
 
 ## 11. Open, as of this commit
 
-Where weak contacts and energy are written, which goes with the level of interactions; whether mirror forms are ever written; the number of places for P, S and heavier elements; facts that depend on an element not yet known; a notion of sameness for records with parameters; bounds that respect "one molecule"; how a site unfolds into the matrix of the library beyond the formula; a reader and writer of files.
+Where weak contacts and energy are written, which goes with the level of interactions; whether mirror forms are ever written; the number of places for P, S and heavier elements; a notion of sameness for records with parameters; bounds that respect "one molecule"; how a site unfolds into the matrix of the library beyond the formula; a reader and writer of files.

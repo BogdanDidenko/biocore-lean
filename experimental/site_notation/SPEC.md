@@ -13,7 +13,7 @@ Reading order for someone who wants the limits: section 3 (what a record means),
 - **Site**: a part of one molecule by which the molecule can interact with others, and the record of the notation that describes it. A record stands for a set of pictures (section 3). A binding site and a functional group, in the senses of the IUPAC Gold Book, are sites; the per-reaction "reaction centre" of reaction databases is not (the README has the table of terms with references).
 - **Interaction**: a reaction or a binding: a meeting of two sites. It is the level above the notation and is not written in it.
 - **Column**: one entry of a site: some atoms described together.
-- **Value**: a number, or an expression: a number plus coefficients on letters.
+- **Value**: there is one type of value: an expression, a constant plus coefficients on letters. A known value is the expression with no letters; it stands for a set of one number. A value with parameters stands for the set of numbers it takes as the parameters range over their sets.
 - **Letter**: either a **parameter** or a **formal symbol** (section 4). Never both.
 
 ## 2. What is written
@@ -29,7 +29,7 @@ type        = { protons: range, neutrons: range }
 range       = whole number  |  [lo, hi] with whole lo <= hi
 count       = value                               (no formal symbol)
 pairs       = square matrix of value over the columns, written in full, symmetric
-value       = number  |  { const: number, terms: { letter: number, ... } }
+value       = { const: number, terms: { letter: number, ... } }     (one type; with no terms it may be abbreviated to the bare number)
 parameters  = { name: set }
 set         = NATURALS  |  NONNEGATIVE  |  { min: number, max: number, whole: true or false }   (a bound may be left out: none on that side)
 constraints = list of { terms: { parameter: number }, rel: "==" | "<=" | ">=", value: number, because: text }

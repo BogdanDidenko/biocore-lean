@@ -2,7 +2,7 @@
 import pytest
 
 from conftest import atom, bonds_unknown, exact, formaldehyde, methanol, water
-from site_notation import (ALL, BOND_AT_MOST_3, NEUTRAL_ATOMS, OCTET, Column, Constraint,
+from site_notation import (NUCLIDES, BOND_AT_MOST_3, NEUTRAL_ATOMS, OCTET, Column, Constraint,
                            Param, Site, Type, aff)
 
 HYP = (OCTET, BOND_AT_MOST_3)
@@ -69,7 +69,7 @@ def test_the_total_of_shared_pairs_is_fixed_under_the_octet_rule():
 
 
 def test_split_keeps_the_three_equalities():
-    cols = [atom("C"), atom("H"), Column(types=ALL, count=aff(0, k=1))]
+    cols = [atom("C"), atom("H"), Column(types=NUCLIDES, count=aff(0, k=1))]
     params = {"k": Param(min=1, whole=True), "p": Param(min=0), "x": Param(min=0, max=3)}
     m = [[0, 1, aff(0, x=1)],
          [1, 0, 0],
@@ -87,7 +87,7 @@ def test_split_keeps_the_three_equalities():
 
 
 def test_merge_undoes_split():
-    cols = [atom("C"), atom("H"), Column(types=ALL, count=aff(0, k=1))]
+    cols = [atom("C"), atom("H"), Column(types=NUCLIDES, count=aff(0, k=1))]
     params = {"k": Param(min=1, whole=True), "p": Param(min=0), "x": Param(min=0, max=3)}
     m = [[0, 1, aff(0, x=1)],
          [1, 0, 0],

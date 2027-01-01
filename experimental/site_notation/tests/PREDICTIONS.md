@@ -135,3 +135,20 @@ New passes, expected: the hydroxyl radical; all 40 cases of `PLACES` on ChEBI, t
 Unsure: `PLACES` for the ChEBI compounds of P, S, As, Se, where the number of places is a range in the table and the upper end is used.
 
 Expected total: 24 failures out of 364 (the 24 of the third round, less the radical, plus the new one).
+
+## Fifth round, 1 January 2027: every kind of value has a declared set
+
+Decided by the author of the library: the word `ALL` is not a value and no mathematics follows from it; "no upper bound" written as an absent number is not a set either. Every kind of value gets a declared set; a value in a record is a subset of it. Some sets are mathematical (whole numbers from 0, an interval), some are constants of the library: `ELEMENTS` (1 to 118) and `NUCLIDES`, the set of all atoms, as pairs (protons, neutrons) that exist.
+
+Changes to the tests, before the implementation:
+
+- `ALL` is replaced by `NUCLIDES` everywhere;
+- new file `test_domains.py` (9 tests).
+
+At this commit the suite does not import.
+
+### Predictions
+
+All 9 new tests pass, and nothing else changes: 24 failures out of 372.
+
+Unsure of: the exact content of the table of nuclides (whether hydrogen with 40 neutrons is absent is certain; whether every pair I assert is present depends on the table chosen); and whether any existing test narrows a type to something that is not a subset, which would now raise.

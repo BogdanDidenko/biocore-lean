@@ -8,7 +8,7 @@ import pytest
 
 from conftest import (ammonium, atom, benzene, bonds_unknown, exact, formaldehyde, formate,
                       hydrogen_molecule, hydronium, hydroxide, methane, methanol, together, water)
-from site_notation import (ALL, BOND_AT_MOST_3, NEUTRAL_ATOMS, OCTET, PLACES, Column, Constraint,
+from site_notation import (NUCLIDES, BOND_AT_MOST_3, NEUTRAL_ATOMS, OCTET, PLACES, Column, Constraint,
                            Param, Site, Type, aff)
 
 # Knowledge about a site is written into the record as constraints: `site.knowing(...)`.
@@ -281,7 +281,7 @@ def _two_hydroxyls(with_r):
          [0, 0, 1, 0]]
     if not with_r:
         return Site(columns=cols, bonds=m)
-    cols.append(Column(types=ALL, count=aff(0, u=1)))
+    cols.append(Column(types=NUCLIDES, count=aff(0, u=1)))
     m = [row + [0] for row in m] + [[0, 0, 0, 0, aff(0, p=1)]]
     m[0][4] = m[4][0] = 1
     m[2][4] = m[4][2] = 1
@@ -414,14 +414,14 @@ def _methyl_with_group(types, **extra):
 
 def test_a_group_that_an_atom_is_bonded_to_is_not_empty():
     """A bond needs an atom at its other end."""
-    s = _methyl_with_group(ALL)
+    s = _methyl_with_group(NUCLIDES)
     lo, hi = s.knowing(BOND_AT_MOST_3).count_bounds(4)
     assert lo >= 1
 
 
 def test_an_empty_group_has_no_pairs():
     """Nothing can be shared with, or kept by, a group with no atoms in it."""
-    cols = [atom("O"), atom("H"), atom("H"), Column(types=ALL, count=0)]
+    cols = [atom("O"), atom("H"), atom("H"), Column(types=NUCLIDES, count=0)]
     ok = Site(columns=cols, bonds=[[2, 1, 1, 0], [1, 0, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0]])
     bad = Site(columns=cols, bonds=[[2, 1, 1, 1], [1, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0]])
     worse = Site(columns=cols, bonds=[[2, 1, 1, 0], [1, 0, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1]])
@@ -432,7 +432,7 @@ def test_an_empty_group_has_no_pairs():
 
 def test_water_with_an_empty_group_is_water():
     """Adding an empty group changes nothing."""
-    cols = [atom("O"), atom("H"), atom("H"), Column(types=ALL, count=0)]
+    cols = [atom("O"), atom("H"), atom("H"), Column(types=NUCLIDES, count=0)]
     s = Site(columns=cols, bonds=[[2, 1, 1, 0], [1, 0, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0]])
     assert s.elements() == {8: 1, 1: 2}
     assert s.knowing(*HYP).is_possible()
@@ -455,7 +455,7 @@ def test_a_group_of_carbons_and_hydrogens_on_a_methyl_carbon_is_not_empty_and_ha
 
 def _ester(x, y, extra_params=None):
     """R-C(=O)-O-C: four known atoms and the group R, with x and y pairs from the two carbons into R."""
-    cols = [atom("C"), atom("O"), atom("O"), atom("C"), Column(types=ALL, count=aff(0, k=1))]
+    cols = [atom("C"), atom("O"), atom("O"), atom("C"), Column(types=NUCLIDES, count=aff(0, k=1))]
     params = {"k": Param(min=0, whole=True), "p": Param(min=0)}
     params.update(extra_params or {})
     m = [[0, 2, 1, 0, x],

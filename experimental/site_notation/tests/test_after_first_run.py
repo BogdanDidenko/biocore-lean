@@ -1,12 +1,12 @@
 """Tests added after the first run. Each says why it was added. The tests of the first run are unchanged."""
 from conftest import atom
-from site_notation import ALL, BOND_AT_MOST_3, OCTET, Column, Param, Site, aff
+from site_notation import NUCLIDES, BOND_AT_MOST_3, OCTET, Column, Param, Site, aff
 
 HYP = (OCTET, BOND_AT_MOST_3)
 
 
 def _hydroxyl_with_remainder():
-    cols = [atom("O"), atom("H"), Column(types=ALL, count=aff(0, u=1))]
+    cols = [atom("O"), atom("H"), Column(types=NUCLIDES, count=aff(0, u=1))]
     m = [[2, 1, 1],
          [1, 0, 0],
          [1, 0, aff(0, p=1)]]

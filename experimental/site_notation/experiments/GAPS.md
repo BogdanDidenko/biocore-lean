@@ -2,6 +2,13 @@
 
 2 January 2027. Each gap has its smallest example and its cause: **format** (no cell can hold it), **solver** (a cell holds it, the method does not draw the conclusion), **data** (the numbers put into the cells), **code** (my slip). Gaps of the format are recorded and not repaired: the design is the author's. The lines "possible way out" are Claude's suggestions and nobody has agreed to them.
 
+## The author's answers (2 January 2027, after reading the results)
+
+- **F2 withdrawn.** Not a gap: a site belongs to one molecule (the specification already said so). Two molecules are two sites and two data points; their interaction is described separately.
+- **F5 withdrawn.** Atoms are not merged; known ones are taken out of a group.
+- **D1 is a fault of these experiments and not of the format.** "Impossible" will not be declared from margins or gathered ranges. Every "impossible" below that rests on such a range (E0, E0b, E7, E8, and the lengths in E3 to E5) holds only under the condition that the lengths lie in that range.
+- **Impossibility is to be sought in both matrices and the columns together.** First example: `e12_both.py`. Ends of a group 15 angstrom apart, one atom of it within 3.5 of a point 12 to the side, 10 pairs inside the group. Pairs alone: possible. Geometry alone: possible. Together: impossible unless the mean bond is at least 22.67 / 12 = 1.889 angstrom. The length is a letter; no threshold is used. It assumes that n atoms in one piece need n - 1 pairs, which a pair shared by three atoms breaks (boranes): allowing that, the condition falls to 1.031.
+
 ## Format
 
 **F1. Linked and knotted.** Smallest example: two rings of 30 atoms, once interlocked (linking number 1) and once side by side (0). The same record holds both: distances inside each ring, and "between rings 3 to 96 angstrom". The same for a trefoil knot and a plain ring of 60 equal steps. Being linked is a fact about the whole curve and not about any fixed number of atoms. When every distance is written narrowly the other shape is excluded, but the fact "linked" itself cannot be written. In proteins it matters for knots, for lassos, and for a chain threaded through a polymerase clamp.

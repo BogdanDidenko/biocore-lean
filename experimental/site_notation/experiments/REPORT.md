@@ -8,6 +8,8 @@
 
 These are results on a few dozen known protein structures, without hydrogens, and not on biology as a whole.
 
+**Read with the author's answers at the top of `GAPS.md`:** two of the gaps are withdrawn, and "impossible" will not be declared from ranges of lengths. Where this report says so, read "impossible if the lengths lie in the range used".
+
 ## The four stop conditions
 
 | | condition | what happened |

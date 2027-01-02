@@ -1,0 +1,7 @@
+pairs alone, 10: possible
+geometry alone, b<=1.6: possible
+both, b<=1.6: empty
+least path 22.67156809750927 n from geometry at b=1.6 >= 13.169730060943293  least mean bond with n<=11: 1.8892973414591057
+both, b<= 1.88 empty
+both, b<= 1.9 possible
+a pair may join three atoms, b<=1.6: possible  n<=21, least mean bond 1.0305258226140577

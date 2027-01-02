@@ -389,6 +389,8 @@ Where weak contacts and energy are written, which goes with the level of interac
 
 ## 12. The matrix of geometry (decided 2 January 2027, not implemented)
 
+> **Under revision.** Written before the author's rules in `CLAUDE.md` of the same day, and wrong in two places: the cells (i, j) and (j, i) are filled independently and are not each other's opposite by definition; and a cell holds parametrised intervals like every other cell, not a region described by rules in a separate list. To be rewritten once the form of the cell is agreed.
+
 ### 12.1 What is added
 
 One more square table over **the same columns**. The cell (i, j) is the vector from an atom of column i to an atom of column j, and what is written of it is the **region** in which it may lie. Nothing else is added: no second list of columns, no coordinates of atoms, no time.

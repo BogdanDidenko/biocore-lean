@@ -7,6 +7,7 @@ public import BioCore.Theory.Balance
 public import BioCore.Theory.Impossibility
 public import BioCore.Theory.Conservation
 public import BioCore.Theory.Budget
+public import BioCore.Theory.Yield
 public import BioCore.Theory.Certificate
 public import BioCore.Theory.ExactMass
 public import BioCore.Theory.PolymerMass

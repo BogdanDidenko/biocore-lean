@@ -2,6 +2,26 @@
 
 These are the author's design rules. They stand above `SPEC.md` wherever the two disagree, and above any idea of yours.
 
+## What we describe (read this before the rules)
+
+Added on the author's word after a mistake that "came from not understanding well enough what we are doing" ("ця помилка випливла з того що ми недостатньо розуміємо що робимо").
+
+- **The thing described is a site: a part of one molecule by which that molecule can interact.** It is described by itself. It is there whether or not a partner is near: the pocket of streptavidin is there when it is empty.
+- **One record says what one molecule can do. It does not say what happened.** No reaction, no binding, no partner, no distance to another molecule is in it.
+- **A reaction or a binding needs two records**, one for the site of each molecule, and a separate description of their meeting: how they stand to each other, which pairs of electrons moved. That description is not part of this format and is not being designed now.
+- **Ligand is a role, not a kind of thing.** A molecule that binds to another (biotin to streptavidin, a drug to a protein). It is a molecule with a site and a record of its own, written like any other. No column, field or word for "ligand".
+- **What decides one record or two is the shared pairs.** Atoms joined by a path of shared pairs are one molecule. A partner held without shared pairs is another molecule. If a covalent bond forms, there is one molecule afterwards and so a new record (aspirin leaves its acetyl group on cyclooxygenase: two records before, and after it a new record of the enzyme with the acetyl group). Two protein chains with no shared pair between them are two molecules, also when together they form one active site.
+
+| Question | Where it belongs |
+|---|---|
+| which atoms, which pairs, what shape the pocket can have | the record |
+| can this molecule take part at all, what is impossible for it | follows from the record |
+| does it bind this partner, how do the two stand, what is exchanged | the description of the meeting, later |
+
+**Mistakes already made here, not to be repeated:** a wrapper "Interaction" above the record; two water molecules in one record as a test; "without two molecules no site with a ligand can be written", and the proposal of columns from two molecules. All three come from one confusion, of the site with its meeting.
+
+**Before proposing any change of the format, answer in one line:** is this a property of one molecule by itself? If not, it does not belong here, and its absence is not a gap.
+
 ## How it works, in the author's words (2 January 2027)
 
 > в матриці не може бути жодного значення окрім того як наш constraint network та interval constraint propagation (те що ми до цього називали поліедр) може робити з комірками

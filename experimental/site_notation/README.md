@@ -112,3 +112,7 @@ A failing test is a finding about the notation and is left as it is. `tests/RESU
 Run with `python -m pytest experimental/site_notation/tests` (needs `numpy`, `scipy`, `rdkit`, `pytest`).
 
 ChEBI data are licensed CC BY 4.0 (https://www.ebi.ac.uk/chebi/).
+
+## Stress tests of the geometry
+
+[`experiments/REPORT.md`](experiments/REPORT.md) gives the verdicts, [`experiments/GAPS.md`](experiments/GAPS.md) every failure with its smallest example. They test the idea of the second matrix; the prototype does not implement it yet.

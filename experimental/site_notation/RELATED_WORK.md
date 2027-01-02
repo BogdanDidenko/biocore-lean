@@ -110,10 +110,15 @@ Considered as the one type of value for all cells; not yet decided by the author
 | Source | What it has | Read |
 |---|---|---|
 | Dress, Havel 1993, "Distance geometry and geometric algebra", Found. Phys. 23, 1357-1374 | the link itself, by one of the founders of distance geometry for molecules | title only, from a reference list |
-| Andrioni 2013, [arXiv:1305.1596](https://arxiv.org/abs/1305.1596) | a Clifford algebra model of the discretizable molecular distance geometry problem | abstract |
+| Andrioni 2013, [arXiv:1305.1596](https://arxiv.org/abs/1305.1596) | places each next atom by turning and shifting; the second candidate is the mirror image in the plane of the three atoms before it; exact distances only, no experiments | account of the full text |
 | Alves, Lavor 2017, [10.1007/s00006-016-0653-2](https://doi.org/10.1007/s00006-016-0653-2); Alves, Lavor, Souza, Souza 2018, "Clifford algebra and discretizable distance geometry" | geometric algebra for uncertain distances | title; abstract |
-| Lavor et al. 2020, [10.1515/cmb-2020-0103](https://doi.org/10.1515/cmb-2020-0103) | conformal geometric algebra used to **shrink distance intervals** before the search | abstract |
+| Lavor et al. 2020, [10.1515/cmb-2020-0103](https://doi.org/10.1515/cmb-2020-0103) | conformal geometric algebra used to **shrink a distance interval** before the search; an empty intersection discards the branch; one worked example of five atoms ([0.7, 1.0] to [0.861, 0.963]) | account of the full text |
+| "orthospheres" of arcs, 2019, [10.1007/s00006-019-0959-y](https://doi.org/10.1007/s00006-019-0959-y) | an arc (a piece of a ring) as one element of the conformal algebra; intersections of arcs; notes that from the sixth atom on the places are not spread evenly and the problem becomes one of probability | account of the full text |
 | Costa, Bouwmeester, Lodwick, Lavor 2017, Inf. Sci. 415-416, 41-52 | possible conformations from uncertain distances by constraint interval analysis | title only |
 | Wieser, Song 2022, [10.1007/s00006-021-01164-1](https://doi.org/10.1007/s00006-021-01164-1); Mathlib `LinearAlgebra.CliffordAlgebra` | Clifford algebra over any commutative ring, in Lean | abstract; the Mathlib file used |
 
 So geometric algebra together with intervals of distances for known atoms of a protein is not new. Not found: the same algebra as the type of value of the electron-pair matrix as well, and groups of unknown atoms.
+
+What the full texts add. These works use the **conformal** algebra: two more letters beside the three directions. There a point, a sphere and a circle are single elements, a circle is the product of two spheres, and the product of two points gives their distance. They need it because they place atoms in one common space, where shifts matter. In the site notation a cell is a vector from one atom to another, shifts cancel, and three directions are enough. Two limits of the conformal form for our use (from general knowledge, not from these papers): it has no ellipsoid among its elements, and our region of a chain between two atoms is one. In Mathlib both are the same definition with another quadratic form, so a later change would not change the type.
+
+In all of them every atom is known and placed in a fixed order from the three before it, and the bond lengths and angles are exact. Electrons, unknown atoms and proofs of impossibility do not appear.

@@ -16,6 +16,7 @@ These are the author's design rules. They stand above `SPEC.md` wherever the two
 
 1. The template is three things: the columns (objects), the matrix of electron pairs, the matrix of geometry. Nothing beside them: no wrapper, no second structure, no separate list of knowledge.
 2. Every cell everywhere is of one type: N parametrised intervals over the continuum of polynomials. Rational and whole numbers are a special case, not another kind. An interval may be squeezed to a constant; several such give a discrete set.
+   - A value is **one polynomial**, the same data type as for shared pairs, never a tuple of numbers. In the author's words: "комірка це обтиснуті інтервали на континіумі поліномів / значення це поліном, той тип даних який у нас використовувався при описі пар що ділять електрон / якщо цього математичної множини не достатньо можемо піднятися на більш загальний математичний тип". So where polynomials are not enough, the one type is made more general for all cells; no second type is added.
 3. Parameters are shared across the whole data type. The same letter in a column and in both matrices is what ties them together.
 4. Nothing else may stand in a cell: no words, no "nearest", no "at least one", no named shape, no flag. If something seems to need that, the design is not understood yet: stop and ask.
 5. The geometry matrix is not symmetric. The row is who looks, the column is at whom. The two opposite cells are filled independently, and the evidence in one may be stronger.

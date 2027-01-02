@@ -1,0 +1,257 @@
+{
+ "published": {
+  "ours": [
+   [
+    4.2,
+    4.5691
+   ],
+   [
+    6.0226,
+    6.2
+   ],
+   [
+    7.7219,
+    7.7762
+   ]
+  ],
+  "printed": [
+   [
+    4.2,
+    4.569
+   ],
+   [
+    6.023,
+    6.2
+   ],
+   [
+    7.722,
+    7.776
+   ]
+  ]
+ },
+ "three_shells": {
+  "ours": "empty",
+  "z3": "empty",
+  "codac": "empty",
+  "proved_in_lean": "empty"
+ },
+ "e2": {
+  "cases": [
+   {
+    "case": "four points, all distances 1",
+    "truth": "possible",
+    "answer": "possible",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.0
+   },
+   {
+    "case": "five points, all distances 1",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.8200000000000001
+   },
+   {
+    "case": "five points, all distances 1, slack 0.1",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.34
+   },
+   {
+    "case": "six points, all distances 1, slack 0.1",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.66
+   },
+   {
+    "case": "two spheres of radius 1, centres 2 + 0",
+    "truth": "possible",
+    "answer": "possible",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.01
+   },
+   {
+    "case": "two spheres of radius 1, centres 2 + 0.001",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.13
+   },
+   {
+    "case": "two spheres of radius 1, centres 2 + 1e-06",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.19
+   },
+   {
+    "case": "two spheres of radius 1, centres 2 + 1e-09",
+    "truth": "empty",
+    "answer": "possible",
+    "right": false,
+    "wrong": true,
+    "seconds": 0.01
+   },
+   {
+    "case": "flat star, arms +0 from flat",
+    "truth": "possible",
+    "answer": "possible",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.01
+   },
+   {
+    "case": "flat star, arms +0.001 from flat",
+    "truth": "possible",
+    "answer": "possible",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.01
+   },
+   {
+    "case": "flat star, arms -0.001 from flat",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.23
+   },
+   {
+    "case": "flat star, arms -1e-05 from flat",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.2
+   },
+   {
+    "case": "five atoms in one line, exact",
+    "truth": "possible",
+    "answer": "possible",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.93
+   },
+   {
+    "case": "the same, ends 0.01 too far",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 7.380000000000001
+   },
+   {
+    "case": "every rule five times",
+    "truth": "possible",
+    "answer": "possible",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.01
+   },
+   {
+    "case": "one distance both 1 and 2",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.12000000000000001
+   },
+   {
+    "case": "size 100000",
+    "truth": "possible",
+    "answer": "possible",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.11
+   },
+   {
+    "case": "size 0.000001, five points",
+    "truth": "empty",
+    "answer": "possible",
+    "right": false,
+    "wrong": true,
+    "seconds": 0.0
+   },
+   {
+    "case": "five points and flat within 0.1",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.79
+   },
+   {
+    "case": "five points and flat within 0.0001",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 1.0
+   },
+   {
+    "case": "five points and flat within 1e-08",
+    "truth": "empty",
+    "answer": "empty",
+    "right": true,
+    "wrong": false,
+    "seconds": 0.9700000000000001
+   }
+  ],
+  "wrong": [
+   {
+    "case": "two spheres of radius 1, centres 2 + 1e-09",
+    "truth": "empty",
+    "answer": "possible",
+    "right": false,
+    "wrong": true,
+    "seconds": 0.01
+   },
+   {
+    "case": "size 0.000001, five points",
+    "truth": "empty",
+    "answer": "possible",
+    "right": false,
+    "wrong": true,
+    "seconds": 0.0
+   }
+  ],
+  "not_decided": [],
+  "order": {
+   "shuffled": 48,
+   "contradictions": 0,
+   "changed_only_between_decided_and_not": 0
+  }
+ },
+ "e1": {
+  "cases": 300,
+  "answers_ours_z3_codac": {
+   "possible|possible|not decided": 84,
+   "possible|not decided|not decided": 169,
+   "empty|not decided|empty": 25,
+   "empty|empty|empty": 8,
+   "empty|not decided|not decided": 7,
+   "not decided|not decided|not decided": 6,
+   "empty|empty|not decided": 1
+  },
+  "contradictions": [],
+  "not_decided": {
+   "ours": 6,
+   "z3": 207,
+   "codac": 267
+  },
+  "seconds": {
+   "ours": 81.9,
+   "z3": 673.3000000000001,
+   "codac": 303.0
+  }
+ }
+}

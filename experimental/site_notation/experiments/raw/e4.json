@@ -1,0 +1,252 @@
+{
+ "hands": {
+  "entries": {
+   "1EJG": {
+    "residues": 43,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 43,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "3NIR": {
+    "residues": 44,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 44,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1US0": {
+    "residues": 297,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 297,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1GCI": {
+    "residues": 234,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 234,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1IXH": {
+    "residues": 287,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 287,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1IUA": {
+    "residues": 76,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 76,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1MC2": {
+    "residues": 113,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 113,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1R6J": {
+    "residues": 74,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 74,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1UCS": {
+    "residues": 61,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 61,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "2DSX": {
+    "residues": 47,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 47,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1N55": {
+    "residues": 233,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 233,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1NWZ": {
+    "residues": 112,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 112,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1YK4": {
+    "residues": 47,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 47,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "2PVE": {
+    "residues": 141,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 141,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1X6Z": {
+    "residues": 106,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 106,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1W0N": {
+    "residues": 108,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 108,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1VB0": {
+    "residues": 56,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 56,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "3PTB": {
+    "residues": 198,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 198,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "2VB1": {
+    "residues": 117,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 117,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "3NU3": {
+    "residues": 172,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 172,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "3RY2": {
+    "residues": 211,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 211,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1LFC": {
+    "residues": 24,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 24,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1D1H": {
+    "residues": 32,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 32,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1BA4": {
+    "residues": 34,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 34,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1C56": {
+    "residues": 37,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 37,
+    "planted_D_caught_by_local_distances": 0
+   },
+   "1MMC": {
+    "residues": 23,
+    "not_L": 0,
+    "planted_D_caught_with_sign": 23,
+    "planted_D_caught_by_local_distances": 0
+   }
+  },
+  "signed_volume": [
+   1.709,
+   2.519,
+   2.986
+  ],
+  "total": 2927,
+  "not_L": 0,
+  "caught_with_sign": 2927,
+  "caught_by_distances": 0
+ },
+ "helix": {
+  "largest_difference_of_distances": 0.0,
+  "signs_right": 43.06,
+  "signs_left": -43.06,
+  "told_apart_by_distances": false,
+  "told_apart_with_sign": true
+ },
+ "linked": {
+  "interlocked": {
+   "least_between_rings": 7.32,
+   "greatest_between_rings": 21.96,
+   "linking_number": -1.0
+  },
+  "separate": {
+   "least_between_rings": 3.5,
+   "greatest_between_rings": 32.77,
+   "linking_number": -0.0
+  },
+  "one_record": "inside each ring: the same distances; between rings: [3, 96]",
+  "both_obey": true
+ },
+ "cyclohexane": {
+  "angles within 2": {
+   "flat (every volume within 0.05)": "empty",
+   "chair": "possible",
+   "other chair": "possible",
+   "boat (two volumes near 0)": "possible",
+   "cuts of the alternating sum": {
+    "2": "possible",
+    "4": "possible",
+    "6": "possible",
+    "8": "possible",
+    "9": "possible",
+    "10": "possible",
+    "11": "possible",
+    "12": "possible",
+    "13": "possible"
+   },
+   "chair is an island of its own (some cut proved empty below the chair)": false,
+   "flat, angle written through directions": "empty"
+  },
+  "angles within 4": {
+   "flat (every volume within 0.05)": "possible",
+   "chair": "possible",
+   "other chair": "possible",
+   "boat (two volumes near 0)": "possible",
+   "cuts of the alternating sum": {
+    "2": "possible",
+    "4": "possible",
+    "6": "possible",
+    "8": "possible",
+    "9": "possible",
+    "10": "possible",
+    "11": "possible",
+    "12": "possible",
+    "13": "possible"
+   },
+   "chair is an island of its own (some cut proved empty below the chair)": false,
+   "flat, angle written through directions": "empty"
+  },
+  "angles within 8": {
+   "flat (every volume within 0.05)": "possible",
+   "chair": "possible",
+   "other chair": "possible",
+   "boat (two volumes near 0)": "possible",
+   "cuts of the alternating sum": {
+    "2": "possible",
+    "4": "possible",
+    "6": "possible",
+    "8": "possible",
+    "9": "possible",
+    "10": "possible",
+    "11": "possible",
+    "12": "possible",
+    "13": "possible"
+   },
+   "chair is an island of its own (some cut proved empty below the chair)": false,
+   "flat, angle written through directions": "not decided"
+  }
+ },
+ "seconds": 85.2
+}

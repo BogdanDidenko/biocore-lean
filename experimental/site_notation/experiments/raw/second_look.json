@@ -1,0 +1,17 @@
+{
+ "flat ring, angles within 2, distances": {
+  "z3": "not decided",
+  "codac": "empty",
+  "least_violation_in_400_searches": 0.038000000000000006
+ },
+ "flat ring, angles within 2, directions": {
+  "z3": "not decided",
+  "codac": "empty",
+  "least_violation_in_400_searches": 0.19890000000000002
+ },
+ "flat ring, angles within 4, directions": {
+  "z3": "not decided",
+  "codac": "empty",
+  "least_violation_in_400_searches": 0.13620000000000002
+ }
+}

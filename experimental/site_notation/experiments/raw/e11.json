@@ -1,0 +1,96 @@
+{
+ "cis_trans": {
+  "angles within 2, turning free": {
+   "ends 2.5 to 3.1": "possible",
+   "ends 3.3 to 3.4": "possible",
+   "ends 3.6 to 4.1": "possible"
+  },
+  "angles within 2, flat within 0.1 A^3": {
+   "ends 2.5 to 3.1": "possible",
+   "ends 3.3 to 3.4": "empty",
+   "ends 3.6 to 4.1": "possible"
+  },
+  "angles within 2, flat within 0.5 A^3": {
+   "ends 2.5 to 3.1": "possible",
+   "ends 3.3 to 3.4": "empty",
+   "ends 3.6 to 4.1": "possible"
+  },
+  "angles within 5, turning free": {
+   "ends 2.5 to 3.1": "possible",
+   "ends 3.3 to 3.4": "possible",
+   "ends 3.6 to 4.1": "possible"
+  },
+  "angles within 5, flat within 0.1 A^3": {
+   "ends 2.5 to 3.1": "possible",
+   "ends 3.3 to 3.4": "empty",
+   "ends 3.6 to 4.1": "possible"
+  },
+  "angles within 5, flat within 0.5 A^3": {
+   "ends 2.5 to 3.1": "possible",
+   "ends 3.3 to 3.4": "empty",
+   "ends 3.6 to 4.1": "possible"
+  },
+  "deposited structures": {
+   "trans": {
+    "number": 952,
+    "least": 3.64,
+    "greatest": 3.91
+   }
+  }
+ },
+ "knot": {
+  "atoms": 60,
+  "knotted": {
+   "step": [
+    3.79,
+    3.81
+   ],
+   "across_one": [
+    7.46,
+    7.61
+   ],
+   "least_other": 9.63
+  },
+  "plain": {
+   "step": [
+    3.8,
+    3.8
+   ],
+   "across_one": [
+    7.59,
+    7.59
+   ],
+   "least_other": 11.36
+  },
+  "both_obey_local_record": true,
+  "local_record": "step 3.6 to 3.9, across one 5 to 7.8, all others over 4",
+  "greatest_difference_of_one_distance": 60.0,
+  "note": "if all distances were written narrowly the plain ring would be excluded; but no cell says 'knotted'"
+ },
+ "turning": {
+  "trials": 500,
+  "greatest_relative_change": {
+   "turned": 2.0774577751744606e-15,
+   "mirrored_lengths": 0.0,
+   "mirrored_volume_sum": 0.0
+  }
+ },
+ "merging": {
+  "records": 80,
+  "both_possible": 68,
+  "both_empty": 2,
+  "lost_by_merging": 8,
+  "WRONG": 0,
+  "not_decided": 2
+ },
+ "exchanged": {
+  "histidines": 15,
+  "caught_by_lengths_by_margin": {
+   "0": 14,
+   "0.05": 7,
+   "0.1": 1,
+   "0.2": 0
+  },
+  "caught_by_pairs": "not run: hydrogens are not in these files, and without them both readings fill the shells"
+ }
+}

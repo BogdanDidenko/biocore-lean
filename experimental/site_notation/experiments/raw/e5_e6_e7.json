@@ -1,0 +1,2030 @@
+{
+ "e5": {
+  "3PTB": {
+   "atoms": 1629,
+   "site_atoms": 51,
+   "site_residues": 17,
+   "pieces_along_chain": 4,
+   "chains_in_site": 1,
+   "pairs": 1202,
+   "true_median": 7.65,
+   "stages": {
+    "K0 count of atoms only": {
+     "upper_over_true_median": 483.49,
+     "upper_over_true_90": 847.85,
+     "no_upper_bound": 0,
+     "wrong": 0
+    },
+    "K1 order along the chain": {
+     "upper_over_true_median": 8.44,
+     "upper_over_true_90": 17.75,
+     "no_upper_bound": 0,
+     "wrong": 0
+    },
+    "K2 and disulfides": {
+     "upper_over_true_median": 3.06,
+     "upper_over_true_90": 7.09,
+     "no_upper_bound": 0,
+     "wrong": 0
+    },
+    "K3 and distances from 3 atoms within 1": {
+     "upper_over_true_median": 1.45,
+     "upper_over_true_90": 2.04,
+     "no_upper_bound": 0,
+     "wrong": 0,
+     "wrong_lower": 0,
+     "width_median": 7.17
+    },
+    "K4 all but the pair within 0.5, triangles only": {
+     "upper_over_true_median": 1.19,
+     "upper_over_true_90": 1.41,
+     "no_upper_bound": 0,
+     "wrong": 0,
+     "wrong_lower": 0,
+     "width_median": 3.02
+    }
+   }
+  },
+  "3NU3": {
+   "atoms": 1512,
+   "site_atoms": 110,
+   "site_residues": 33,
+   "pieces_along_chain": 15,
+   "chains_in_site": 2,
+   "pairs": 5819,
+   "true_median": 10.94,
+   "stages": {
+    "K0 count of atoms only": {
+     "upper_over_true_median": 173.43,
+     "upper_over_true_90": 356.3,
+     "no_upper_bound": 3016,
+     "wrong": 0
+    },
+    "K1 order along the chain": {
+     "upper_over_true_median": 7.8,
+     "upper_over_true_90": 20.67,
+     "no_upper_bound": 3016,
+     "wrong": 0
+    },
+    "K2 and disulfides": {
+     "upper_over_true_median": 7.8,
+     "upper_over_true_90": 20.67,
+     "no_upper_bound": 3016,
+     "wrong": 0
+    },
+    "K3 and distances from 3 atoms within 1": {
+     "upper_over_true_median": 1.4,
+     "upper_over_true_90": 2.22,
+     "no_upper_bound": 0,
+     "wrong": 0,
+     "wrong_lower": 0,
+     "width_median": 11.63
+    },
+    "K4 all but the pair within 0.5, triangles only": {
+     "upper_over_true_median": 1.12,
+     "upper_over_true_90": 1.28,
+     "no_upper_bound": 0,
+     "wrong": 0,
+     "wrong_lower": 0,
+     "width_median": 2.73
+    }
+   }
+  },
+  "3RY2": {
+   "atoms": 1814,
+   "site_atoms": 73,
+   "site_residues": 19,
+   "pieces_along_chain": 14,
+   "chains_in_site": 1,
+   "pairs": 2470,
+   "true_median": 9.1,
+   "stages": {
+    "K0 count of atoms only": {
+     "upper_over_true_median": 225.74,
+     "upper_over_true_90": 413.51,
+     "no_upper_bound": 0,
+     "wrong": 0
+    },
+    "K1 order along the chain": {
+     "upper_over_true_median": 16.44,
+     "upper_over_true_90": 31.55,
+     "no_upper_bound": 0,
+     "wrong": 0
+    },
+    "K2 and disulfides": {
+     "upper_over_true_median": 16.44,
+     "upper_over_true_90": 31.55,
+     "no_upper_bound": 0,
+     "wrong": 0
+    },
+    "K3 and distances from 3 atoms within 1": {
+     "upper_over_true_median": 1.74,
+     "upper_over_true_90": 3.41,
+     "no_upper_bound": 0,
+     "wrong": 0,
+     "wrong_lower": 0,
+     "width_median": 11.68
+    },
+    "K4 all but the pair within 0.5, triangles only": {
+     "upper_over_true_median": 1.15,
+     "upper_over_true_90": 1.33,
+     "no_upper_bound": 0,
+     "wrong": 0,
+     "wrong_lower": 0,
+     "width_median": 2.85
+    }
+   }
+  },
+  "2VB1": {
+   "atoms": 1001,
+   "site_atoms": 65,
+   "site_residues": 15,
+   "pieces_along_chain": 6,
+   "chains_in_site": 1,
+   "pairs": 1925,
+   "true_median": 8.5,
+   "stages": {
+    "K0 count of atoms only": {
+     "upper_over_true_median": 267.27,
+     "upper_over_true_90": 520.99,
+     "no_upper_bound": 0,
+     "wrong": 0
+    },
+    "K1 order along the chain": {
+     "upper_over_true_median": 10.15,
+     "upper_over_true_90": 32.69,
+     "no_upper_bound": 0,
+     "wrong": 0
+    },
+    "K2 and disulfides": {
+     "upper_over_true_median": 7.72,
+     "upper_over_true_90": 14.04,
+     "no_upper_bound": 0,
+     "wrong": 0
+    },
+    "K3 and distances from 3 atoms within 1": {
+     "upper_over_true_median": 1.54,
+     "upper_over_true_90": 2.77,
+     "no_upper_bound": 0,
+     "wrong": 0,
+     "wrong_lower": 0,
+     "width_median": 8.95
+    },
+    "K4 all but the pair within 0.5, triangles only": {
+     "upper_over_true_median": 1.15,
+     "upper_over_true_90": 1.4,
+     "no_upper_bound": 0,
+     "wrong": 0,
+     "wrong_lower": 0,
+     "width_median": 2.7
+    }
+   }
+  }
+ },
+ "e7": {
+  "2VB1": {
+   "contacts": 258,
+   "far_pairs": 68198,
+   "chain and disulfides only; margin 0.2": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 0.0,
+    "lower_bound_wrong": 0
+   },
+   "every 4th alpha carbon within 1; margin 0.2": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 64.6,
+    "lower_bound_wrong": 0
+   },
+   "every alpha carbon within 1; margin 0.2": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 88.4,
+    "lower_bound_wrong": 0
+   },
+   "every alpha carbon within 0.3; margin 0.2": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 90.4,
+    "lower_bound_wrong": 0
+   },
+   "chain and disulfides only; margin 0.05": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 0.0,
+    "lower_bound_wrong": 0
+   },
+   "every 4th alpha carbon within 1; margin 0.05": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 68.0,
+    "lower_bound_wrong": 0
+   },
+   "every alpha carbon within 1; margin 0.05": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 89.9,
+    "lower_bound_wrong": 0
+   },
+   "every alpha carbon within 0.3; margin 0.05": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 91.6,
+    "lower_bound_wrong": 0
+   }
+  },
+  "3PTB": {
+   "contacts": 307,
+   "far_pairs": 176997,
+   "chain and disulfides only; margin 0.2": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 0.0,
+    "lower_bound_wrong": 0
+   },
+   "every 4th alpha carbon within 1; margin 0.2": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 75.8,
+    "lower_bound_wrong": 0
+   },
+   "every alpha carbon within 1; margin 0.2": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 93.9,
+    "lower_bound_wrong": 0
+   },
+   "every alpha carbon within 0.3; margin 0.2": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 95.1,
+    "lower_bound_wrong": 0
+   },
+   "chain and disulfides only; margin 0.05": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 0.0,
+    "lower_bound_wrong": 0
+   },
+   "every 4th alpha carbon within 1; margin 0.05": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 78.7,
+    "lower_bound_wrong": 0
+   },
+   "every alpha carbon within 1; margin 0.05": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 94.7,
+    "lower_bound_wrong": 0
+   },
+   "every alpha carbon within 0.3; margin 0.05": {
+    "contacts_wrongly_excluded": 0,
+    "far_excluded_percent": 95.8,
+    "lower_bound_wrong": 0
+   }
+  }
+ },
+ "e6": {
+  "one atom of R looks, one interval": 340583.18399999995,
+  "one_group": {
+   "parts": 1,
+   "volume": 7508.6,
+   "sample_points": 17381,
+   "true_places_inside": true
+  },
+  "chains": {
+   "parts": 2,
+   "volume": 881.3,
+   "sample_points": 9500,
+   "true_places_inside": true
+  },
+  "ten_residues": {
+   "parts": 25,
+   "volume": 52.1,
+   "sample_points": 73999,
+   "true_places_inside": true
+  },
+  "residues": {
+   "parts": 243,
+   "volume": 20.0,
+   "sample_points": 28399,
+   "true_places_inside": true
+  },
+  "atoms": {
+   "parts": 1814,
+   "volume": 11.2,
+   "sample_points": 15945,
+   "true_places_inside": true
+  },
+  "volume of the ligand itself (atoms of radius 1.7)": 193.9,
+  "size from the count": {
+   "atoms": 1814,
+   "true_width": 57.2,
+   "least": 6.4,
+   "greatest": 4079.0
+  }
+ },
+ "e5_coordinates": {
+  "3PTB": {
+   "median_width": {
+    "triangles": 9.8,
+    "proved": 8.82,
+    "seen_possible": 6.11
+   },
+   "wrong": 0,
+   "rows": [
+    {
+     "true": 12.44,
+     "triangles": [
+      1.6,
+      14.73
+     ],
+     "proved": [
+      1.6,
+      14.15
+     ],
+     "seen_possible": [
+      3.02,
+      12.45
+     ],
+     "wrong": false
+    },
+    {
+     "true": 10.36,
+     "triangles": [
+      5.18,
+      12.53
+     ],
+     "proved": [
+      6.48,
+      12.53
+     ],
+     "seen_possible": [
+      9.85,
+      11.38
+     ],
+     "wrong": false
+    },
+    {
+     "true": 10.36,
+     "triangles": [
+      1.81,
+      12.23
+     ],
+     "proved": [
+      1.81,
+      12.23
+     ],
+     "seen_possible": [
+      3.45,
+      11.51
+     ],
+     "wrong": false
+    },
+    {
+     "true": 3.56,
+     "triangles": [
+      0.12,
+      11.84
+     ],
+     "proved": [
+      0.12,
+      9.77
+     ],
+     "seen_possible": [
+      0.95,
+      8.68
+     ],
+     "wrong": false
+    },
+    {
+     "true": 13.42,
+     "triangles": [
+      7.97,
+      14.9
+     ],
+     "proved": [
+      10.7,
+      14.9
+     ],
+     "seen_possible": [
+      13.42,
+      14.21
+     ],
+     "wrong": false
+    },
+    {
+     "true": 7.74,
+     "triangles": [
+      3.61,
+      11.63
+     ],
+     "proved": [
+      4.64,
+      10.65
+     ],
+     "seen_possible": [
+      6.14,
+      9.49
+     ],
+     "wrong": false
+    },
+    {
+     "true": 6.22,
+     "triangles": [
+      2.76,
+      16.65
+     ],
+     "proved": [
+      2.76,
+      16.65
+     ],
+     "seen_possible": [
+      6.06,
+      15.45
+     ],
+     "wrong": false
+    },
+    {
+     "true": 10.33,
+     "triangles": [
+      7.82,
+      12.31
+     ],
+     "proved": [
+      7.82,
+      12.31
+     ],
+     "seen_possible": [
+      9.79,
+      11.9
+     ],
+     "wrong": false
+    },
+    {
+     "true": 6.21,
+     "triangles": [
+      3.32,
+      13.12
+     ],
+     "proved": [
+      3.32,
+      13.12
+     ],
+     "seen_possible": [
+      5.86,
+      12.99
+     ],
+     "wrong": false
+    },
+    {
+     "true": 2.56,
+     "triangles": [
+      0.32,
+      10.13
+     ],
+     "proved": [
+      0.32,
+      8.24
+     ],
+     "seen_possible": [
+      1.17,
+      3.42
+     ],
+     "wrong": false
+    },
+    {
+     "true": 8.15,
+     "triangles": [
+      4.81,
+      13.64
+     ],
+     "proved": [
+      5.65,
+      13.64
+     ],
+     "seen_possible": [
+      7.55,
+      12.64
+     ],
+     "wrong": false
+    },
+    {
+     "true": 12.09,
+     "triangles": [
+      4.19,
+      14.02
+     ],
+     "proved": [
+      4.19,
+      14.02
+     ],
+     "seen_possible": [
+      5.85,
+      13.25
+     ],
+     "wrong": false
+    }
+   ]
+  },
+  "3NU3": {
+   "median_width": {
+    "triangles": 10.16,
+    "proved": 8.0,
+    "seen_possible": 2.67
+   },
+   "wrong": 0,
+   "rows": [
+    {
+     "true": 4.86,
+     "triangles": [
+      1.28,
+      14.79
+     ],
+     "proved": [
+      1.28,
+      14.79
+     ],
+     "seen_possible": [
+      2.5,
+      10.54
+     ],
+     "wrong": false
+    },
+    {
+     "true": 14.12,
+     "triangles": [
+      7.82,
+      16.02
+     ],
+     "proved": [
+      9.39,
+      16.02
+     ],
+     "seen_possible": [
+      13.43,
+      15.86
+     ],
+     "wrong": false
+    },
+    {
+     "true": 14.02,
+     "triangles": [
+      9.45,
+      17.79
+     ],
+     "proved": [
+      9.45,
+      16.84
+     ],
+     "seen_possible": [
+      12.05,
+      14.94
+     ],
+     "wrong": false
+    },
+    {
+     "true": 5.26,
+     "triangles": [
+      3.92,
+      10.89
+     ],
+     "proved": [
+      3.92,
+      8.07
+     ],
+     "seen_possible": [
+      4.71,
+      5.84
+     ],
+     "wrong": false
+    },
+    {
+     "true": 12.37,
+     "triangles": [
+      6.07,
+      17.01
+     ],
+     "proved": [
+      6.07,
+      14.69
+     ],
+     "seen_possible": [
+      8.17,
+      13.54
+     ],
+     "wrong": false
+    },
+    {
+     "true": 12.47,
+     "triangles": [
+      10.23,
+      18.42
+     ],
+     "proved": [
+      10.23,
+      16.93
+     ],
+     "seen_possible": [
+      12.47,
+      14.82
+     ],
+     "wrong": false
+    },
+    {
+     "true": 9.15,
+     "triangles": [
+      5.26,
+      14.64
+     ],
+     "proved": [
+      5.26,
+      14.64
+     ],
+     "seen_possible": [
+      7.91,
+      13.11
+     ],
+     "wrong": false
+    },
+    {
+     "true": 14.28,
+     "triangles": [
+      4.77,
+      16.77
+     ],
+     "proved": [
+      7.15,
+      16.15
+     ],
+     "seen_possible": [
+      12.72,
+      14.7
+     ],
+     "wrong": false
+    },
+    {
+     "true": 8.8,
+     "triangles": [
+      3.9,
+      12.3
+     ],
+     "proved": [
+      5.12,
+      11.42
+     ],
+     "seen_possible": [
+      8.64,
+      10.94
+     ],
+     "wrong": false
+    },
+    {
+     "true": 14.54,
+     "triangles": [
+      7.86,
+      19.49
+     ],
+     "proved": [
+      11.2,
+      18.25
+     ],
+     "seen_possible": [
+      13.22,
+      15.68
+     ],
+     "wrong": false
+    },
+    {
+     "true": 5.71,
+     "triangles": [
+      2.34,
+      22.55
+     ],
+     "proved": [
+      2.34,
+      14.13
+     ],
+     "seen_possible": [
+      3.35,
+      7.0
+     ],
+     "wrong": false
+    },
+    {
+     "true": 4.46,
+     "triangles": [
+      1.93,
+      21.64
+     ],
+     "proved": [
+      1.93,
+      21.64
+     ],
+     "seen_possible": [
+      2.41,
+      20.53
+     ],
+     "wrong": false
+    }
+   ]
+  },
+  "3RY2": {
+   "median_width": {
+    "triangles": 9.93,
+    "proved": 9.28,
+    "seen_possible": 3.87
+   },
+   "wrong": 0,
+   "rows": [
+    {
+     "true": 14.19,
+     "triangles": [
+      8.82,
+      17.34
+     ],
+     "proved": [
+      10.16,
+      16.55
+     ],
+     "seen_possible": [
+      12.35,
+      14.88
+     ],
+     "wrong": false
+    },
+    {
+     "true": 11.12,
+     "triangles": [
+      9.8,
+      16.47
+     ],
+     "proved": [
+      9.8,
+      16.47
+     ],
+     "seen_possible": [
+      11.12,
+      13.57
+     ],
+     "wrong": false
+    },
+    {
+     "true": 3.38,
+     "triangles": [
+      1.7,
+      17.37
+     ],
+     "proved": [
+      1.7,
+      17.37
+     ],
+     "seen_possible": [
+      2.97,
+      13.1
+     ],
+     "wrong": false
+    },
+    {
+     "true": 11.22,
+     "triangles": [
+      8.01,
+      17.01
+     ],
+     "proved": [
+      8.01,
+      17.01
+     ],
+     "seen_possible": [
+      8.18,
+      14.46
+     ],
+     "wrong": false
+    },
+    {
+     "true": 15.01,
+     "triangles": [
+      2.89,
+      16.68
+     ],
+     "proved": [
+      5.92,
+      16.68
+     ],
+     "seen_possible": [
+      11.93,
+      15.59
+     ],
+     "wrong": false
+    },
+    {
+     "true": 7.89,
+     "triangles": [
+      2.84,
+      17.87
+     ],
+     "proved": [
+      2.84,
+      15.37
+     ],
+     "seen_possible": [
+      2.98,
+      12.53
+     ],
+     "wrong": false
+    },
+    {
+     "true": 6.78,
+     "triangles": [
+      3.3,
+      19.04
+     ],
+     "proved": [
+      3.3,
+      19.04
+     ],
+     "seen_possible": [
+      6.76,
+      18.77
+     ],
+     "wrong": false
+    },
+    {
+     "true": 7.23,
+     "triangles": [
+      2.36,
+      8.7
+     ],
+     "proved": [
+      2.36,
+      8.7
+     ],
+     "seen_possible": [
+      7.23,
+      8.6
+     ],
+     "wrong": false
+    },
+    {
+     "true": 11.33,
+     "triangles": [
+      6.08,
+      16.94
+     ],
+     "proved": [
+      7.39,
+      16.94
+     ],
+     "seen_possible": [
+      9.7,
+      16.06
+     ],
+     "wrong": false
+    },
+    {
+     "true": 5.58,
+     "triangles": [
+      4.0,
+      10.36
+     ],
+     "proved": [
+      4.0,
+      10.36
+     ],
+     "seen_possible": [
+      5.47,
+      7.79
+     ],
+     "wrong": false
+    },
+    {
+     "true": 7.58,
+     "triangles": [
+      4.21,
+      20.12
+     ],
+     "proved": [
+      4.21,
+      20.12
+     ],
+     "seen_possible": [
+      7.58,
+      11.65
+     ],
+     "wrong": false
+    },
+    {
+     "true": 7.31,
+     "triangles": [
+      3.53,
+      8.39
+     ],
+     "proved": [
+      3.53,
+      8.39
+     ],
+     "seen_possible": [
+      5.98,
+      8.22
+     ],
+     "wrong": false
+    }
+   ]
+  },
+  "2VB1": {
+   "median_width": {
+    "triangles": 8.29,
+    "proved": 6.94,
+    "seen_possible": 3.87
+   },
+   "wrong": 0,
+   "rows": [
+    {
+     "true": 9.07,
+     "triangles": [
+      5.0,
+      13.99
+     ],
+     "proved": [
+      6.02,
+      13.99
+     ],
+     "seen_possible": [
+      7.67,
+      12.46
+     ],
+     "wrong": false
+    },
+    {
+     "true": 4.99,
+     "triangles": [
+      1.54,
+      8.35
+     ],
+     "proved": [
+      1.54,
+      7.51
+     ],
+     "seen_possible": [
+      2.5,
+      5.72
+     ],
+     "wrong": false
+    },
+    {
+     "true": 8.11,
+     "triangles": [
+      4.06,
+      13.91
+     ],
+     "proved": [
+      4.06,
+      13.91
+     ],
+     "seen_possible": [
+      5.95,
+      10.14
+     ],
+     "wrong": false
+    },
+    {
+     "true": 3.91,
+     "triangles": [
+      2.53,
+      8.03
+     ],
+     "proved": [
+      2.53,
+      7.0
+     ],
+     "seen_possible": [
+      3.62,
+      5.99
+     ],
+     "wrong": false
+    },
+    {
+     "true": 10.19,
+     "triangles": [
+      9.0,
+      17.39
+     ],
+     "proved": [
+      9.0,
+      15.59
+     ],
+     "seen_possible": [
+      10.19,
+      13.75
+     ],
+     "wrong": false
+    },
+    {
+     "true": 10.26,
+     "triangles": [
+      2.91,
+      11.68
+     ],
+     "proved": [
+      2.91,
+      11.68
+     ],
+     "seen_possible": [
+      6.1,
+      10.28
+     ],
+     "wrong": false
+    },
+    {
+     "true": 5.55,
+     "triangles": [
+      4.35,
+      9.27
+     ],
+     "proved": [
+      4.35,
+      8.34
+     ],
+     "seen_possible": [
+      5.19,
+      7.1
+     ],
+     "wrong": false
+    },
+    {
+     "true": 10.91,
+     "triangles": [
+      6.32,
+      14.51
+     ],
+     "proved": [
+      6.32,
+      13.61
+     ],
+     "seen_possible": [
+      8.59,
+      11.58
+     ],
+     "wrong": false
+    },
+    {
+     "true": 10.48,
+     "triangles": [
+      7.24,
+      12.37
+     ],
+     "proved": [
+      7.24,
+      12.37
+     ],
+     "seen_possible": [
+      8.88,
+      11.87
+     ],
+     "wrong": false
+    },
+    {
+     "true": 10.03,
+     "triangles": [
+      6.23,
+      14.25
+     ],
+     "proved": [
+      6.23,
+      13.19
+     ],
+     "seen_possible": [
+      7.35,
+      11.72
+     ],
+     "wrong": false
+    },
+    {
+     "true": 7.59,
+     "triangles": [
+      1.15,
+      20.09
+     ],
+     "proved": [
+      1.15,
+      20.09
+     ],
+     "seen_possible": [
+      1.85,
+      16.49
+     ],
+     "wrong": false
+    },
+    {
+     "true": 14.63,
+     "triangles": [
+      8.05,
+      16.61
+     ],
+     "proved": [
+      9.69,
+      16.61
+     ],
+     "seen_possible": [
+      10.69,
+      15.48
+     ],
+     "wrong": false
+    }
+   ]
+  }
+ },
+ "e5_sdp": {
+  "3PTB": {
+   "median_width": {
+    "6": 6.29,
+    "12": 4.01,
+    "24": 3.01
+   },
+   "wrong": 0,
+   "rows": [
+    {
+     "true": 12.44,
+     "6": [
+      2.23,
+      13.88
+     ],
+     "wrong6": false,
+     "12": [
+      7.92,
+      13.71
+     ],
+     "wrong12": false,
+     "24": [
+      10.74,
+      13.71
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 8.7,
+     "6": [
+      4.05,
+      14.68
+     ],
+     "wrong6": false,
+     "12": [
+      6.11,
+      12.52
+     ],
+     "wrong12": false,
+     "24": [
+      7.07,
+      10.37
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 3.56,
+     "6": [
+      2.33,
+      8.8
+     ],
+     "wrong6": false,
+     "12": [
+      2.33,
+      5.95
+     ],
+     "wrong12": false,
+     "24": [
+      2.33,
+      5.94
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 6.7,
+     "6": [
+      1.93,
+      10.87
+     ],
+     "wrong6": false,
+     "12": [
+      5.01,
+      9.0
+     ],
+     "wrong12": false,
+     "24": [
+      5.5,
+      8.2
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 8.42,
+     "6": [
+      5.98,
+      11.26
+     ],
+     "wrong6": false,
+     "12": [
+      6.44,
+      10.2
+     ],
+     "wrong12": false,
+     "24": [
+      6.84,
+      9.8
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 8.22,
+     "6": [
+      5.41,
+      10.25
+     ],
+     "wrong6": false,
+     "12": [
+      6.21,
+      10.12
+     ],
+     "wrong12": false,
+     "24": [
+      6.55,
+      9.88
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 8.04,
+     "6": [
+      5.12,
+      10.38
+     ],
+     "wrong6": false,
+     "12": [
+      6.22,
+      10.28
+     ],
+     "wrong12": false,
+     "24": [
+      6.36,
+      9.54
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 8.65,
+     "6": [
+      6.6,
+      11.92
+     ],
+     "wrong6": false,
+     "12": [
+      6.74,
+      10.04
+     ],
+     "wrong12": false,
+     "24": [
+      7.18,
+      10.03
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 10.55,
+     "6": [
+      5.09,
+      12.87
+     ],
+     "wrong6": false,
+     "12": [
+      7.74,
+      12.46
+     ],
+     "wrong12": false,
+     "24": [
+      9.31,
+      12.13
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 11.08,
+     "6": [
+      8.55,
+      16.04
+     ],
+     "wrong6": false,
+     "12": [
+      8.93,
+      12.68
+     ],
+     "wrong12": false,
+     "24": [
+      9.26,
+      12.31
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 6.87,
+     "6": [
+      4.69,
+      8.79
+     ],
+     "wrong6": false,
+     "12": [
+      4.75,
+      8.79
+     ],
+     "wrong12": false,
+     "24": [
+      5.65,
+      8.54
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 5.7,
+     "6": [
+      2.58,
+      8.7
+     ],
+     "wrong6": false,
+     "12": [
+      4.01,
+      8.59
+     ],
+     "wrong12": false,
+     "24": [
+      4.31,
+      7.69
+     ],
+     "wrong24": false
+    }
+   ]
+  },
+  "3NU3": {
+   "median_width": {
+    "6": 7.03,
+    "12": 3.84,
+    "24": 3.2
+   },
+   "wrong": 0,
+   "rows": [
+    {
+     "true": 4.86,
+     "6": [
+      1.28,
+      12.57
+     ],
+     "wrong6": false,
+     "12": [
+      3.21,
+      7.51
+     ],
+     "wrong12": false,
+     "24": [
+      3.31,
+      6.97
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 8.7,
+     "6": [
+      3.83,
+      11.57
+     ],
+     "wrong6": false,
+     "12": [
+      5.89,
+      11.33
+     ],
+     "wrong12": false,
+     "24": [
+      6.64,
+      10.0
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 20.57,
+     "6": [
+      17.09,
+      22.08
+     ],
+     "wrong6": false,
+     "12": [
+      18.2,
+      21.86
+     ],
+     "wrong12": false,
+     "24": [
+      18.85,
+      21.77
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 10.34,
+     "6": [
+      7.02,
+      13.93
+     ],
+     "wrong6": false,
+     "12": [
+      8.45,
+      12.14
+     ],
+     "wrong12": false,
+     "24": [
+      8.82,
+      11.37
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 14.82,
+     "6": [
+      12.52,
+      19.67
+     ],
+     "wrong6": false,
+     "12": [
+      13.21,
+      18.15
+     ],
+     "wrong12": false,
+     "24": [
+      13.23,
+      16.16
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 10.73,
+     "6": [
+      6.75,
+      14.14
+     ],
+     "wrong6": false,
+     "12": [
+      8.56,
+      13.25
+     ],
+     "wrong12": false,
+     "24": [
+      8.98,
+      12.73
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 18.29,
+     "6": [
+      16.3,
+      20.14
+     ],
+     "wrong6": false,
+     "12": [
+      16.3,
+      19.72
+     ],
+     "wrong12": false,
+     "24": [
+      16.48,
+      19.59
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 10.01,
+     "6": [
+      6.08,
+      20.53
+     ],
+     "wrong6": false,
+     "12": [
+      7.74,
+      13.01
+     ],
+     "wrong12": false,
+     "24": [
+      8.22,
+      11.8
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 8.25,
+     "6": [
+      4.19,
+      10.19
+     ],
+     "wrong6": false,
+     "12": [
+      6.55,
+      9.96
+     ],
+     "wrong12": false,
+     "24": [
+      6.59,
+      9.96
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 15.8,
+     "6": [
+      12.13,
+      17.23
+     ],
+     "wrong6": false,
+     "12": [
+      13.96,
+      17.19
+     ],
+     "wrong12": false,
+     "24": [
+      14.69,
+      16.88
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 14.15,
+     "6": [
+      11.33,
+      19.52
+     ],
+     "wrong6": false,
+     "12": [
+      11.72,
+      15.54
+     ],
+     "wrong12": false,
+     "24": [
+      12.54,
+      15.54
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 8.79,
+     "6": [
+      4.68,
+      10.77
+     ],
+     "wrong6": false,
+     "12": [
+      6.9,
+      10.77
+     ],
+     "wrong12": false,
+     "24": [
+      7.1,
+      10.39
+     ],
+     "wrong24": false
+    }
+   ]
+  },
+  "3RY2": {
+   "median_width": {
+    "6": 5.42,
+    "12": 3.47,
+    "24": 3.0
+   },
+   "wrong": 0,
+   "rows": [
+    {
+     "true": 14.19,
+     "6": [
+      10.63,
+      15.73
+     ],
+     "wrong6": false,
+     "12": [
+      12.03,
+      15.67
+     ],
+     "wrong12": false,
+     "24": [
+      12.55,
+      15.65
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 13.2,
+     "6": [
+      7.82,
+      15.57
+     ],
+     "wrong6": false,
+     "12": [
+      11.53,
+      14.81
+     ],
+     "wrong12": false,
+     "24": [
+      11.56,
+      14.78
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 10.06,
+     "6": [
+      4.13,
+      12.05
+     ],
+     "wrong6": false,
+     "12": [
+      7.4,
+      11.89
+     ],
+     "wrong12": false,
+     "24": [
+      7.6,
+      11.84
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 7.26,
+     "6": [
+      4.68,
+      9.14
+     ],
+     "wrong6": false,
+     "12": [
+      5.7,
+      8.89
+     ],
+     "wrong12": false,
+     "24": [
+      5.7,
+      8.81
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 9.64,
+     "6": [
+      5.7,
+      11.81
+     ],
+     "wrong6": false,
+     "12": [
+      8.24,
+      11.13
+     ],
+     "wrong12": false,
+     "24": [
+      8.24,
+      11.03
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 10.3,
+     "6": [
+      8.39,
+      12.07
+     ],
+     "wrong6": false,
+     "12": [
+      8.79,
+      11.63
+     ],
+     "wrong12": false,
+     "24": [
+      8.87,
+      11.63
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 11.62,
+     "6": [
+      8.63,
+      15.0
+     ],
+     "wrong6": false,
+     "12": [
+      9.48,
+      13.04
+     ],
+     "wrong12": false,
+     "24": [
+      10.36,
+      13.03
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 12.89,
+     "6": [
+      10.5,
+      16.25
+     ],
+     "wrong6": false,
+     "12": [
+      11.25,
+      15.63
+     ],
+     "wrong12": false,
+     "24": [
+      11.25,
+      14.14
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 9.54,
+     "6": [
+      8.08,
+      11.79
+     ],
+     "wrong6": false,
+     "12": [
+      8.11,
+      11.5
+     ],
+     "wrong12": false,
+     "24": [
+      8.47,
+      11.24
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 16.74,
+     "6": [
+      14.34,
+      18.54
+     ],
+     "wrong6": false,
+     "12": [
+      14.64,
+      18.23
+     ],
+     "wrong12": false,
+     "24": [
+      14.72,
+      18.06
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 7.53,
+     "6": [
+      5.9,
+      15.05
+     ],
+     "wrong6": false,
+     "12": [
+      5.9,
+      9.8
+     ],
+     "wrong12": false,
+     "24": [
+      5.9,
+      9.41
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 9.31,
+     "6": [
+      7.76,
+      10.93
+     ],
+     "wrong6": false,
+     "12": [
+      7.76,
+      10.67
+     ],
+     "wrong12": false,
+     "24": [
+      7.76,
+      10.67
+     ],
+     "wrong24": false
+    }
+   ]
+  },
+  "2VB1": {
+   "median_width": {
+    "6": 6.79,
+    "12": 3.61,
+    "24": 3.11
+   },
+   "wrong": 0,
+   "rows": [
+    {
+     "true": 9.07,
+     "6": [
+      6.68,
+      13.22
+     ],
+     "wrong6": false,
+     "12": [
+      7.14,
+      10.69
+     ],
+     "wrong12": false,
+     "24": [
+      7.91,
+      10.08
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 4.84,
+     "6": [
+      3.48,
+      19.71
+     ],
+     "wrong6": false,
+     "12": [
+      3.58,
+      7.15
+     ],
+     "wrong12": false,
+     "24": [
+      3.58,
+      6.86
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 3.74,
+     "6": [
+      2.14,
+      24.38
+     ],
+     "wrong6": false,
+     "12": [
+      2.35,
+      10.25
+     ],
+     "wrong12": false,
+     "24": [
+      2.65,
+      7.3
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 12.46,
+     "6": [
+      10.26,
+      13.56
+     ],
+     "wrong6": false,
+     "12": [
+      10.26,
+      13.56
+     ],
+     "wrong12": false,
+     "24": [
+      10.48,
+      13.49
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 11.26,
+     "6": [
+      7.23,
+      14.26
+     ],
+     "wrong6": false,
+     "12": [
+      9.25,
+      12.86
+     ],
+     "wrong12": false,
+     "24": [
+      9.62,
+      12.36
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 9.65,
+     "6": [
+      8.25,
+      12.41
+     ],
+     "wrong6": false,
+     "12": [
+      8.4,
+      12.22
+     ],
+     "wrong12": false,
+     "24": [
+      8.4,
+      11.37
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 4.46,
+     "6": [
+      1.7,
+      15.02
+     ],
+     "wrong6": false,
+     "12": [
+      2.66,
+      14.65
+     ],
+     "wrong12": false,
+     "24": [
+      2.82,
+      7.14
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 12.48,
+     "6": [
+      9.66,
+      14.44
+     ],
+     "wrong6": false,
+     "12": [
+      9.94,
+      14.01
+     ],
+     "wrong12": false,
+     "24": [
+      10.74,
+      13.89
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 13.34,
+     "6": [
+      9.84,
+      15.22
+     ],
+     "wrong6": false,
+     "12": [
+      11.54,
+      15.15
+     ],
+     "wrong12": false,
+     "24": [
+      11.64,
+      14.72
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 4.54,
+     "6": [
+      2.88,
+      13.93
+     ],
+     "wrong6": false,
+     "12": [
+      2.91,
+      8.14
+     ],
+     "wrong12": false,
+     "24": [
+      3.19,
+      6.32
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 2.79,
+     "6": [
+      0.96,
+      10.01
+     ],
+     "wrong6": false,
+     "12": [
+      1.53,
+      4.83
+     ],
+     "wrong12": false,
+     "24": [
+      1.53,
+      4.83
+     ],
+     "wrong24": false
+    },
+    {
+     "true": 9.21,
+     "6": [
+      5.73,
+      10.59
+     ],
+     "wrong6": false,
+     "12": [
+      7.9,
+      10.43
+     ],
+     "wrong12": false,
+     "24": [
+      7.96,
+      10.43
+     ],
+     "wrong24": false
+    }
+   ]
+  }
+ }
+}

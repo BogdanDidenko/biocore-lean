@@ -223,3 +223,15 @@ Prediction after the removal: 392 tests; 22 fail (19 about shape in space, the w
 On the author's word. The old test put two molecules into one record, which the design does not allow. The new one stays within one molecule: maleic and fumaric acid have the same atoms and bonds, and only in maleic acid can the two acid groups form a hydrogen bond with each other. The cause is the arrangement at the double bond, so the test belongs with those about shape in space.
 
 Prediction: it fails on its last line (the two records are equal), not on the checks of charge and of full shells before it. Totals unchanged: 392 tests, 22 fail (20 about shape in space, energy, the remainder of an ester group), 1 skipped, 369 pass.
+
+## 2 January 2027: the matrix of geometry, tests before any implementation
+
+Design decided by the author in discussion on 2 January: a second table over the same columns, a cell being the region of a vector, rules made of `dot(r, r)`, `dot(r, s)`, `det(r, s, t)`. Written in SPEC section 12. Tests: `test_geometry.py`, 14 tests (first counted as 15 and corrected after the run below).
+
+At this commit nothing is implemented. Prediction: all 14 fail, 12 because `geometry_rules` does not exist and 2 because the prototype sets no limit on products of unknowns (it answers infinity; seen in a trial on 2 January). Total 406: 36 do not pass, 1 skipped, 369 pass.
+
+After an implementation, predicted in advance:
+
+- Should pass: paths, triangle, mirror forms (three tests), ring, bent region, the group that must be long enough, the number of atoms from a distance, the two limits on pairs. A trial outside this repository on 2 January gave the islands, n >= 14 and a separation of at least 3.66 for fumaric acid, by cutting boxes.
+- Least sure of: five equal distances (an equality with no slack: cutting boxes may end in "not decided"); the acids with all lengths free at once (a first trial with every variable together was too slow, and only building the region of one atom first worked); ethane to within 0.05.
+- The old failing tests on mirror forms, but-2-ene and the acids do not turn green by this alone: their records carry no geometry. They need the converter to read it, which is a further step.

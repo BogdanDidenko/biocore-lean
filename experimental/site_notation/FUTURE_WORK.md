@@ -8,7 +8,7 @@ Ideas that are not to be lost. Nothing here is part of the format; the format is
 - **A second matrix for geometry** (author). It is allowed, with the same size and the same column identifiers as the matrix of electron pairs. This relaxes the earlier rule "column identifiers and one matrix, nothing else". The condition he set: it must pay for itself, by letting weak interactions follow from geometry and the kinds of atoms.
 - **Weak interactions are not written in the cells of shared pairs** (author).
 
-## 2. Open now: what a cell of the geometry matrix holds
+## 2. What a cell of the geometry matrix holds (settled: see SPEC section 12; kept for the reasons)
 
 The author objects to distances alone and wants direction to be part of what is written. The objection has a hard reason: distances do not tell a molecule from its mirror image, so direction can be computed from them only up to that choice.
 

@@ -1,6 +1,6 @@
 # Site notation: specification of the draft
 
-This file says exactly what the notation is at this commit: what can be written, in every combination, what each record means, what can be asked of it, and what cannot be written at all. It describes the draft as it is, not as it is hoped to become. Where the Python prototype does less than the notation allows, section 10 says so.
+This file says exactly what the notation is at this commit: what can be written, in every combination, what each record means, what can be asked of it, and what cannot be written at all. It describes the draft as it is, not as it is hoped to become, with one exception: section 12, the matrix of geometry, is decided and not yet implemented, and sections 1 to 11 do not use it. Where the Python prototype does less than the notation allows, section 10 says so.
 
 Reading order for someone who wants the limits: section 3 (what a record means), section 4 (the three kinds of "no answer"), section 5 (every combination), section 9 (what cannot be said).
 
@@ -386,3 +386,59 @@ And one direction where the written knowledge is too weak: structures that satis
 ## 11. Open, as of this commit
 
 Where weak contacts and energy are written, which goes with the level of interactions; whether mirror forms are ever written; the number of places for P, S and heavier elements; a notion of sameness for records with parameters; bounds that respect "one molecule"; how a site unfolds into the matrix of the library beyond the formula; a reader and writer of files.
+
+## 12. The matrix of geometry (decided 2 January 2027, not implemented)
+
+### 12.1 What is added
+
+One more square table over **the same columns**. The cell (i, j) is the vector from an atom of column i to an atom of column j, and what is written of it is the **region** in which it may lie. Nothing else is added: no second list of columns, no coordinates of atoms, no time.
+
+Three levels are kept apart. A *value* is a number of the notation (section 2.3); a vector is a point with three such coordinates. The *region* of a cell is the set of its possible values. The *rules* tie regions together; they stand in the one list of constraints of the record, beside those about pairs. For geometry the rules are polynomial and not only linear, so the set a record stands for is no longer a union of polyhedra; polyhedra are the special case of degree one.
+
+### 12.2 What a rule is made of
+
+A rule says that an expression lies in a list of intervals. The expression is a polynomial, with rational coefficients, in the parameters of the record and in three operations on cells:
+
+| Operation | Degree in the coordinates | Says |
+|---|---|---|
+| `dot(r, r)` | 2 | how far |
+| `dot(r, s)` | 2 | at what angle |
+| `det(r, s, t)` | 3 | which hand: its sign changes in the mirror |
+
+None of them changes when the whole molecule is moved or turned. So no frame of reference is written, and that the atom a cell is seen from moves itself does not matter.
+
+Always in force: **paths add up**, r(i, k) = r(i, j) + r(j, k), and r(j, i) = -r(i, j), for single atoms at one moment.
+
+### 12.3 Regions and how they are written
+
+| What is known | Region | Rules |
+|---|---|---|
+| nothing but that two atoms are not in one place | all of space without a small ball | `dot(r, r)` from below |
+| a distance | spherical shell | `dot(r, r)` in an interval |
+| a distance and an angle to an axis: turning about a bond | ring | and `dot(r, a)` in an interval |
+| the same, turned only so far | piece of a ring, bent | and `dot(r, b)` in an interval |
+| on a chain of length L between P and Q | ellipsoid | `p + q <= L` with `p^2 = dot(r_P, r_P)`, `q^2 = dot(r_Q, r_Q)`, p and q not negative |
+| which mirror form | one of two separate parts | `det` in an interval on one side of 0 |
+| everything | a point | every interval is one point |
+
+An unknown mirror form is the two intervals together: the ordinary list of intervals.
+
+### 12.4 Groups
+
+For a group the cell speaks of **any** atom of the group: every one of its atoms lies in the region. The number of atoms need not be known, and it may appear in the rules as the parameter it already is (`L = b (n + 1)` for a chain of n atoms and bonds not longer than b). Narrowing shrinks the region. "Three of them here, the others there" is a split into two columns whose counts add up. "At least one atom of the group is bonded to this one" is a split that takes that atom out. Merging unites the regions and loses knowledge. The diagonal cell of a group is the vector between two different atoms of it; an atom by itself has none.
+
+What one representative cannot say: how the atoms of a group get in each other's way. The answer may then be "possible" where it is not; never the other way round.
+
+### 12.5 What follows and is not written
+
+- **Same or different compounds**: two shapes are one compound when a path inside the admissible set leads from one to the other, different compounds when none does, under the conditions for which the rules were written.
+- **Whether a weak contact is possible**: the region in which it would occur does or does not meet the admissible set.
+- **Limits of its strength**: from the distances, the kinds of atoms and the charge, with constants from a table. Such constants are fitted and not laws; each is an interval with a source, and a statement made with them holds "given these constants". Not part of this step.
+
+### 12.6 Answers
+
+*Impossible* (the set is shown to be empty), *possible* (an example is given), or *not decided*. Every interval used for an answer "impossible" must be wide enough and have a source.
+
+### 12.7 Not said here
+
+How often a shape occurs and how fast it changes (see `FUTURE_WORK.md` for distributions).

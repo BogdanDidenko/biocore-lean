@@ -24,6 +24,21 @@ A vector would be one value of the existing kind: a point of a space with three 
 
 To settle: groups of unknown atoms (the cell would be a region that holds every atom of the group); what fixes a frame; how a record is compared with another (equal up to turning and moving, but not up to reflection).
 
+### 2.1 The cell as a region of space (author, 2 January 2027)
+
+The author's idea: for a group of atoms of which only the number is bounded (say more than 10 and fewer than 100), do not write one distance, nor as many distances as there are atoms, but the region of space in which its atoms may be. It starts as "a ball turned inside out": all of space except the small ball that our atom takes up. It shrinks from outside, first to the greatest length the molecule can have, and then to ellipsoids as more is known. The atom may be on one side of the group, on the other, or in the middle of it.
+
+Notes by Claude, not decided:
+
+- As a rule: for every atom x of the group, x lies in D. The number of atoms is not needed to write it. A single known atom is the case in which D is small.
+- The inside-out ball is |x|^2 >= r^2, the outer limit |x|^2 <= R^2: polynomial rules of degree two. R follows from the count: for a connected group bonded to the atom, R = (longest bond) x (number of atoms).
+- Ellipsoids do arise by themselves. If an atom lies on a chain of total length L between two known atoms P and Q, then |x - P| + |x - Q| <= L, which is an ellipsoid with foci P and Q. For an atom on a side branch the branch must be added to L.
+- Two kinds of statement are needed: "every atom of the group is in D" and "at least one atom of the group is in E". The second comes from the first matrix: a pair shared with the group means that one of its atoms is within a bond length.
+- The count limits the region from below: many atoms do not fit into a small one (the number grows as the cube of the size).
+- "On one side" needs a reference. With one known atom it can be said that all atoms of the group lie in some half-space, the direction being an unknown; relative to R it can be said that the group and R lie on opposite sides.
+- Level II fits: a distribution over D is a density of the group in space.
+- To be checked before any claim of novelty: domains of single, known atoms with excluded regions in constraint programming for proteins (PSICO), and shape envelopes from scattering experiments. Not checked: whether a region was used for a group of unknown number inside such a matrix.
+
 ## 3. Levels II and III: distributions over shapes
 
 Brought in by the author on 2 January 2027 from a text he collected; the formulas are from that text.

@@ -12,7 +12,7 @@ A record stands for one molecule: several separate molecules are several records
 
 Not in the format yet: shape in space, weak contacts, energy.
 
-Prior work, and what is and is not new here: `RELATED_WORK.md`.
+Prior work, and what is and is not new here: `RELATED_WORK.md`. Ideas kept for later: `FUTURE_WORK.md`.
 
 ## Terms, to avoid confusion
 

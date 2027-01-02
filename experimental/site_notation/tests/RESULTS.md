@@ -227,3 +227,7 @@ How weak contacts and the meeting of two sites are written is open again, to be 
 ## 2 January 2027: the matrix of geometry, before any implementation
 
 406 tests: 369 pass, 24 fail, 12 stop with an error (the module of rules does not exist), 1 skipped. All 14 new tests are among the 36 that do not pass, for the two reasons predicted. The number of new tests had been miscounted by one in the prediction.
+
+## 2 January 2027: examples from outside
+
+`test_outside_examples.py`, 3 tests of the comparison code (not of the site notation): all pass. Written after the comparison had been run, so there is no prediction for them.

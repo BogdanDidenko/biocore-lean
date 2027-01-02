@@ -113,7 +113,7 @@ Considered as the one type of value for all cells; not yet decided by the author
 | Andrioni 2013, [arXiv:1305.1596](https://arxiv.org/abs/1305.1596) | places each next atom by turning and shifting; the second candidate is the mirror image in the plane of the three atoms before it; exact distances only, no experiments | account of the full text |
 | Alves, Lavor 2017, [10.1007/s00006-016-0653-2](https://doi.org/10.1007/s00006-016-0653-2); Alves, Lavor, Souza, Souza 2018, "Clifford algebra and discretizable distance geometry" | geometric algebra for uncertain distances | title; abstract |
 | Lavor et al. 2020, [10.1515/cmb-2020-0103](https://doi.org/10.1515/cmb-2020-0103) | conformal geometric algebra used to **shrink a distance interval** before the search; an empty intersection discards the branch; one worked example of five atoms ([0.7, 1.0] to [0.861, 0.963]) | account of the full text |
-| "orthospheres" of arcs, 2019, [10.1007/s00006-019-0959-y](https://doi.org/10.1007/s00006-019-0959-y) | an arc (a piece of a ring) as one element of the conformal algebra; intersections of arcs; notes that from the sixth atom on the places are not spread evenly and the problem becomes one of probability | account of the full text |
+| Dorst 2019, "Boolean Combination of Circular Arcs using Orthogonal Spheres", [10.1007/s00006-019-0959-y](https://doi.org/10.1007/s00006-019-0959-y) | an arc (a piece of a ring) as one element of the conformal algebra; intersections of arcs; notes that from the sixth atom on the places are not spread evenly and the problem becomes one of probability | account of the full text |
 | Costa, Bouwmeester, Lodwick, Lavor 2017, Inf. Sci. 415-416, 41-52 | possible conformations from uncertain distances by constraint interval analysis | title only |
 | Wieser, Song 2022, [10.1007/s00006-021-01164-1](https://doi.org/10.1007/s00006-021-01164-1); Mathlib `LinearAlgebra.CliffordAlgebra` | Clifford algebra over any commutative ring, in Lean | abstract; the Mathlib file used |
 
@@ -122,3 +122,16 @@ So geometric algebra together with intervals of distances for known atoms of a p
 What the full texts add. These works use the **conformal** algebra: two more letters beside the three directions. There a point, a sphere and a circle are single elements, a circle is the product of two spheres, and the product of two points gives their distance. They need it because they place atoms in one common space, where shifts matter. In the site notation a cell is a vector from one atom to another, shifts cancel, and three directions are enough. Two limits of the conformal form for our use (from general knowledge, not from these papers): it has no ellipsoid among its elements, and our region of a chain between two atoms is one. In Mathlib both are the same definition with another quadratic form, so a later change would not change the type.
 
 In all of them every atom is known and placed in a fixed order from the three before it, and the bond lengths and angles are exact. Electrons, unknown atoms and proofs of impossibility do not appear.
+
+### What came after Dorst 2019 (searched 2 January 2027)
+
+OpenAlex counts nine citing works and its list gave eight; the two of 2026 below were found by search.
+
+| Source | Step | Read |
+|---|---|---|
+| Lavor, Alves, Fernandes 2022, [10.1016/j.eswa.2021.115993](https://doi.org/10.1016/j.eswa.2021.115993) | spheres with one spherical shell, in any dimension; linear algebra against geometric algebra | abstract |
+| da Rocha, Lavor, Liberti, de Melo Costa, Secchin, Malliavin 2026, J. Glob. Optim., [10.1007/s10898-026-01651-4](https://doi.org/10.1007/s10898-026-01651-4), [arXiv:2508.09143](https://arxiv.org/abs/2508.09143) | for one atom the **exact** set of admissible angles, a finite union of intervals (arcs), before sampling; the sign of a torsion angle is the sign of a triple product; 21 proteins. Says itself that exhausting a sampled tree does not certify that the continuous problem has no solution | account of most of the text |
+| Alves, Lavor 2026, Phil. Trans. R. Soc. A 384, 20250101, [10.1098/rsta.2025.0101](https://doi.org/10.1098/rsta.2025.0101); notebooks on [Dryad](https://datadryad.org/dataset/doi:10.5061/dryad.rxwdbrvrh) | spherical shells as objects in their own right: tighten each, reconcile in pairs, until **emptiness is certified** or a consistent family of intervals remains. The nearest known relative of our network | abstract, through the Dryad page |
+| Pepe, Lasenby 2023, [10.1002/mma.9608](https://doi.org/10.1002/mma.9608) | geometric algebra features for predicting protein coordinates | title |
+
+Left open by Dorst and not found solved in this search: "arcs of arcs", the region of an atom when the atoms it is measured from are themselves only known to lie in regions. He proposed a probabilistic description. In the site notation this is the ordinary case (a cell is a vector between two atoms that both may move, and a group is a region), and it is handled by the rule that paths add up; whether the bounds stay narrow enough to be useful is not tested.

@@ -102,3 +102,18 @@ Why it is here: the author's design now separates three levels (a value; the set
 Not new, therefore: intervals in a matrix over atoms, their tightening by rules, the use of constraint networks for structures and for shapes, and kernel-checked refutation by cutting boxes. Not found in this search (which does not show that it does not exist): columns that stand for unknown atoms in unknown number inside such a matrix; one network that ties electron pairs, counts, kinds of atoms and distances together; impossibility proofs about molecules checked by a proof assistant this way.
 
 A warning from Cassioli et al.: bounds that are slightly too tight make everything "impossible". For statements of impossibility every bound must err on the wide side and carry its source.
+
+## Clifford (geometric) algebra and molecules (searched 2 January 2027)
+
+Considered as the one type of value for all cells; not yet decided by the author.
+
+| Source | What it has | Read |
+|---|---|---|
+| Dress, Havel 1993, "Distance geometry and geometric algebra", Found. Phys. 23, 1357-1374 | the link itself, by one of the founders of distance geometry for molecules | title only, from a reference list |
+| Andrioni 2013, [arXiv:1305.1596](https://arxiv.org/abs/1305.1596) | a Clifford algebra model of the discretizable molecular distance geometry problem | abstract |
+| Alves, Lavor 2017, [10.1007/s00006-016-0653-2](https://doi.org/10.1007/s00006-016-0653-2); Alves, Lavor, Souza, Souza 2018, "Clifford algebra and discretizable distance geometry" | geometric algebra for uncertain distances | title; abstract |
+| Lavor et al. 2020, [10.1515/cmb-2020-0103](https://doi.org/10.1515/cmb-2020-0103) | conformal geometric algebra used to **shrink distance intervals** before the search | abstract |
+| Costa, Bouwmeester, Lodwick, Lavor 2017, Inf. Sci. 415-416, 41-52 | possible conformations from uncertain distances by constraint interval analysis | title only |
+| Wieser, Song 2022, [10.1007/s00006-021-01164-1](https://doi.org/10.1007/s00006-021-01164-1); Mathlib `LinearAlgebra.CliffordAlgebra` | Clifford algebra over any commutative ring, in Lean | abstract; the Mathlib file used |
+
+So geometric algebra together with intervals of distances for known atoms of a protein is not new. Not found: the same algebra as the type of value of the electron-pair matrix as well, and groups of unknown atoms.
